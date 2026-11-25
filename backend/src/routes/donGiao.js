@@ -91,4 +91,81 @@ router.patch('/:id/gan-shipper', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, 
   res.json(don);
 }));
 
+// Bảng chuyển trạng thái hợp lệ theo vai trò: trạng thái hiện tại -> các trạng thái được chuyển tới
+const CHUYEN_TRANG_THAI = {
+  SHIPPER: {
+    DA_GAN: ['DA_LAY_HANG'],
+    DA_LAY_HANG: ['DANG_GIAO'],
+    DANG_GIAO: ['THANH_CONG', 'THAT_BAI'],
+  },
+  DIEU_PHOI: {
+    THAT_BAI: ['CHO_GIAO_LAI', 'DA_HOAN_TRA'],   // xử lý đơn giao thất bại
+    CHUA_GAN: ['DA_HUY'],
+  },
+};
+
+// PATCH /don-giao/:id/trang-thai   body: { trangThai, lyDoId?, ghiChu?, anhUrl? }
+// Shipper cập nhật tiến trình giao; điều phối quyết định giao lại / hoàn trả đơn thất bại.
+router.patch('/:id/trang-thai', xacThuc, choPhep('SHIPPER', 'DIEU_PHOI'), boc(async (req, res) => {
+  const donId = Number(req.params.id);
+  const { trangThai, lyDoId, ghiChu, anhUrl } = req.body;
+  if (!Number.isInteger(donId)) throw loi(400, 'Mã đơn không hợp lệ');
+  if (typeof trangThai !== 'string' || !trangThai) throw loi(400, 'Thiếu trạng thái mới');
+  if (ghiChu !== undefined && (typeof ghiChu !== 'string' || ghiChu.length > 500))
+    throw loi(400, 'Ghi chú không hợp lệ (tối đa 500 ký tự)');
+  if (anhUrl !== undefined && (typeof anhUrl !== 'string' || !/^https?:\/\//.test(anhUrl)))
+    throw loi(400, 'Đường dẫn ảnh không hợp lệ');
+
+  const vaiTro = req.nguoiDung.vaiTro;
+
+  const don = await trongGiaoDich(async (client) => {
+    // 1. Khóa dòng đơn để hai lần cập nhật cùng lúc không đè lên nhau
+    const d = (await client.query(
+      `SELECT d.id, d.trang_thai, d.shipper_id, s.nguoi_dung_id
+         FROM don_giao d
+         LEFT JOIN shipper s ON s.id = d.shipper_id
+        WHERE d.id = $1
+          FOR UPDATE OF d`,
+      [donId])).rows[0];
+    if (!d) throw loi(404, 'Không tìm thấy đơn');
+
+    // 2. Shipper chỉ được cập nhật đơn của chính mình (lấy từ token, không tin app gửi lên)
+    if (vaiTro === 'SHIPPER' && d.nguoi_dung_id !== req.nguoiDung.id)
+      throw loi(403, 'Đơn này không được gán cho bạn');
+
+    // 3. Kiểm tra bước chuyển có nằm trong bảng hợp lệ không
+    const duocPhep = (CHUYEN_TRANG_THAI[vaiTro][d.trang_thai] || []);
+    if (!duocPhep.includes(trangThai))
+      throw loi(409, 'Không thể chuyển trạng thái', { tu: d.trang_thai, den: trangThai, duocPhep });
+
+    // 4. Giao thất bại thì bắt buộc chọn lý do trong danh mục chuẩn
+    let ghiChuLichSu = ghiChu || null;
+    if (trangThai === 'THAT_BAI') {
+      if (!Number.isInteger(lyDoId)) throw loi(400, 'Giao thất bại phải chọn lý do');
+      const ld = (await client.query(
+        'SELECT ma, mo_ta FROM ly_do_that_bai WHERE id = $1', [lyDoId])).rows[0];
+      if (!ld) throw loi(400, 'Lý do thất bại không tồn tại');
+      ghiChuLichSu = `[${ld.ma}] ${ld.mo_ta}` + (ghiChu ? ` - ${ghiChu}` : '');
+    }
+
+    // 5. Cập nhật đơn. Chờ giao lại thì bỏ shipper cũ để điều phối gán lại từ đầu
+    const capNhat = await client.query(
+      `UPDATE don_giao
+          SET trang_thai = $1,
+              shipper_id = CASE WHEN $3 THEN NULL ELSE shipper_id END
+        WHERE id = $2 RETURNING *`,
+      [trangThai, donId, trangThai === 'CHO_GIAO_LAI']);
+
+    // 6. Ghi lịch sử: chỉ INSERT dòng mới, không sửa dòng cũ
+    await client.query(
+      `INSERT INTO lich_su_trang_thai (don_id, trang_thai, nguoi_cap_nhat, ghi_chu, anh_url)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [donId, trangThai, req.nguoiDung.id, ghiChuLichSu, anhUrl || null]);
+
+    return capNhat.rows[0];
+  });
+
+  res.json(don);
+}));
+
 module.exports = router;
