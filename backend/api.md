@@ -79,6 +79,8 @@ Mật khẩu chung: `123456`
 | PATCH | `/don-giao/:id/gan-shipper` | DIEU_PHOI | App Admin – gán đơn |
 | GET | `/shipper` | DIEU_PHOI | App Admin – chọn shipper khi gán |
 | GET | `/shipper/toi/don` | SHIPPER | App Flutter – đơn được gán |
+| PATCH | `/don-giao/:id/trang-thai` | SHIPPER, DIEU_PHOI | Flutter – cập nhật tiến trình giao; Admin – xử lý đơn thất bại |
+| GET | `/ly-do-that-bai` | Cả hai | Flutter – danh sách lý do khi giao thất bại |
 
 ### GET /health
 
@@ -212,13 +214,73 @@ Các đơn shipper đang đăng nhập đang cầm (`DA_GAN`, `DA_LAY_HANG`, `DA
 
 Phản hồi 200: mảng đơn, cùng các trường như `GET /don-giao` (không có `ten_shipper`).
 
+### PATCH /don-giao/:id/trang-thai
+
+Đổi trạng thái đơn. Máy chủ chỉ cho các bước chuyển sau, mỗi lần đổi đều thêm một dòng vào `lich_su_trang_thai` (không sửa dòng cũ):
+
+| Vai trò | Từ | Sang |
+|---|---|---|
+| SHIPPER | `DA_GAN` | `DA_LAY_HANG` |
+| SHIPPER | `DA_LAY_HANG` | `DANG_GIAO` |
+| SHIPPER | `DANG_GIAO` | `THANH_CONG` hoặc `THAT_BAI` |
+| DIEU_PHOI | `THAT_BAI` | `CHO_GIAO_LAI` (đơn quay về chờ gán, bỏ shipper cũ) hoặc `DA_HOAN_TRA` |
+| DIEU_PHOI | `CHUA_GAN` | `DA_HUY` |
+
+Shipper chỉ cập nhật được đơn đang gán cho chính mình.
+
+Body:
+
+| Trường | Bắt buộc | Ghi chú |
+|---|---|---|
+| `trangThai` | Có | Trạng thái mới |
+| `lyDoId` | Khi `THAT_BAI` | `id` lấy từ `GET /ly-do-that-bai` |
+| `ghiChu` | Không | Tối đa 500 ký tự |
+| `anhUrl` | Không | Link ảnh bằng chứng, phải bắt đầu bằng `http://` hoặc `https://` |
+
+Ví dụ giao thất bại:
+
+```json
+{ "trangThai": "THAT_BAI", "lyDoId": 1, "ghiChu": "Gọi 3 lần không nghe" }
+```
+
+Phản hồi 200: đơn sau khi cập nhật (các trường như `GET /don-giao`, không có `ten_shipper`).
+
+| Lỗi | Khi nào |
+|---|---|
+| 400 `Mã đơn không hợp lệ` / `Thiếu trạng thái mới` | Sai định dạng |
+| 400 `Giao thất bại phải chọn lý do` / `Lý do thất bại không tồn tại` | Thiếu hoặc sai `lyDoId` |
+| 400 `Ghi chú không hợp lệ...` / `Đường dẫn ảnh không hợp lệ` | `ghiChu` quá dài, `anhUrl` sai |
+| 403 `Đơn này không được gán cho bạn` | Shipper cập nhật đơn của người khác |
+| 404 `Không tìm thấy đơn` | Mã đơn không tồn tại |
+| 409 `Không thể chuyển trạng thái` | Bước chuyển không hợp lệ, kèm `tu`, `den`, `duocPhep` |
+
+Ví dụ lỗi 409, app dùng `duocPhep` để biết nút nào được bấm:
+
+```json
+{ "loi": "Không thể chuyển trạng thái", "tu": "DA_GAN", "den": "THANH_CONG", "duocPhep": ["DA_LAY_HANG"] }
+```
+
+### GET /ly-do-that-bai
+
+Danh mục lý do chuẩn để shipper chọn khi giao thất bại.
+
+Phản hồi 200:
+
+```json
+[
+  { "id": 1, "ma": "KHONG_LIEN_LAC", "mo_ta": "Không liên lạc được" },
+  { "id": 2, "ma": "KHACH_TU_CHOI", "mo_ta": "Khách từ chối nhận" }
+]
+```
+
 ---
 
 ## 6. Sắp có
 
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
-| PATCH | `/don-giao/:id/trang-thai` | Shipper cập nhật trạng thái, kèm ảnh bằng chứng và lý do thất bại |
+| POST | upload ảnh | Upload ảnh bằng chứng lên Supabase Storage, trả về `anhUrl` |
+| GET | `/don-giao/:id` | Chi tiết đơn kèm lịch sử trạng thái |
 | POST | `/don-giao` | Điều phối tạo đơn |
 | PATCH | `/shipper/toi/trang-thai` | Shipper bật/tắt nhận đơn |
 | GET | `/doi-soat`, POST `/doi-soat/:id/xac-nhan` | Đối soát COD |
