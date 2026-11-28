@@ -2,6 +2,7 @@ const express = require('express');
 const { truyVan, trongGiaoDich } = require('../db');
 const { xacThuc, choPhep } = require('../middleware/auth');
 const { loi, boc } = require('../loi');
+const { linkCongKhai } = require('./upload');
 
 const router = express.Router();
 
@@ -115,6 +116,10 @@ router.patch('/:id/trang-thai', xacThuc, choPhep('SHIPPER', 'DIEU_PHOI'), boc(as
     throw loi(400, 'Ghi chú không hợp lệ (tối đa 500 ký tự)');
   if (anhUrl !== undefined && (typeof anhUrl !== 'string' || !/^https?:\/\//.test(anhUrl)))
     throw loi(400, 'Đường dẫn ảnh không hợp lệ');
+  // Đã cấu hình Supabase thì ảnh bằng chứng phải là ảnh đã upload qua POST /upload/anh,
+  // không nhận link ảnh lấy từ chỗ khác
+  if (anhUrl !== undefined && process.env.SUPABASE_URL && !anhUrl.startsWith(linkCongKhai('')))
+    throw loi(400, 'Ảnh bằng chứng phải tải lên qua POST /upload/anh');
 
   const vaiTro = req.nguoiDung.vaiTro;
 
