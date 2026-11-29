@@ -36,6 +36,7 @@ app.use('/don-giao', require('./routes/donGiao'));
 app.use('/shipper', require('./routes/shipper'));
 app.use('/ly-do-that-bai', require('./routes/lyDo'));
 app.use('/upload', require('./routes/upload').router);
+app.use('/danh-muc', require('./routes/danhMuc'));
 
 app.use((req, res) => res.status(404).json({ loi: 'Không tìm thấy đường dẫn' }));
 
