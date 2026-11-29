@@ -84,6 +84,7 @@ Mật khẩu chung: `123456`
 | POST | `/upload/anh` | SHIPPER | Flutter – tải ảnh bằng chứng, nhận `anhUrl` |
 | GET | `/shipper/toi` | SHIPPER | Flutter – hồ sơ + trạng thái nhận đơn hiện tại |
 | PATCH | `/shipper/toi/trang-thai` | SHIPPER | Flutter – bật/tắt nhận đơn |
+| GET | `/danh-muc` | Cả hai | Mọi danh mục: trạng thái đơn, trạng thái shipper, lý do thất bại, khu vực |
 
 ### GET /health
 
@@ -276,6 +277,23 @@ Phản hồi 200:
   { "id": 2, "ma": "KHACH_TU_CHOI", "mo_ta": "Khách từ chối nhận" }
 ]
 ```
+
+### GET /danh-muc
+
+Gom mọi danh mục vào một lần gọi. Cần đăng nhập (vai trò nào cũng được). App dùng để đổ ô chọn và bộ lọc, hiển thị tên tiếng Việt thay cho mã.
+
+Phản hồi 200:
+
+```json
+{
+  "trangThaiDon": [ { "ma": "CHUA_GAN", "ten": "Chưa gán" }, { "ma": "DA_GAN", "ten": "Đã gán" } ],
+  "trangThaiShipper": [ { "ma": "RANH", "ten": "Rảnh" }, { "ma": "BAN", "ten": "Bận" }, { "ma": "NGHI", "ten": "Nghỉ" } ],
+  "lyDoThatBai": [ { "id": 1, "ma": "KHONG_LIEN_LAC", "mo_ta": "Không liên lạc được" } ],
+  "khuVuc": [ { "id": 1, "ten": "Quận 1", "phuong_xa": "Bến Nghé" } ]
+}
+```
+
+`trangThaiDon` đủ 9 mã, ví dụ trên chỉ trích một phần.
 
 ### POST /upload/anh
 
