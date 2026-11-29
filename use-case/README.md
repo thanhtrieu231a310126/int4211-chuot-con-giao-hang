@@ -4,8 +4,8 @@ Thư mục này chứa bộ Use Case hoàn chỉnh của **Hệ thống điều 
 
 ## Tài liệu chính
 
-- [Bản PDF](Tai-lieu-dac-ta-use-case.pdf): dùng để đọc, duyệt và nộp bài.
-- [Bản Word](Tai-lieu-dac-ta-use-case.docx): dùng khi cần chỉnh sửa nội dung.
+- [Bản PDF](Bao-cao-dac-ta-use-case.pdf): dùng để đọc, duyệt và nộp bài.
+- [Bản Word](Bao-cao-dac-ta-use-case.docx): dùng khi cần chỉnh sửa nội dung.
 
 ## Sơ đồ
 
@@ -42,8 +42,8 @@ Sau khi chỉnh sửa, render lại tệp SVG tương ứng và lưu trong thư 
 ```text
 use-case/
 ├── README.md
-├── Tai-lieu-dac-ta-use-case.docx
-├── Tai-lieu-dac-ta-use-case.pdf
+├── Bao-cao-dac-ta-use-case.docx
+├── Bao-cao-dac-ta-use-case.pdf
 ├── diagrams/
 │   ├── use-case-tong-quan.svg
 │   ├── use-case-dieu-phoi.svg
