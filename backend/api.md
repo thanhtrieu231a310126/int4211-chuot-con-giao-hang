@@ -79,6 +79,12 @@ Mật khẩu chung: `123456`
 | PATCH | `/don-giao/:id/gan-shipper` | DIEU_PHOI | App Admin – gán đơn |
 | GET | `/shipper` | DIEU_PHOI | App Admin – chọn shipper khi gán |
 | GET | `/shipper/toi/don` | SHIPPER | App Flutter – đơn được gán |
+| PATCH | `/don-giao/:id/trang-thai` | SHIPPER, DIEU_PHOI | Flutter – cập nhật tiến trình giao; Admin – xử lý đơn thất bại |
+| GET | `/ly-do-that-bai` | Cả hai | Flutter – danh sách lý do khi giao thất bại |
+| POST | `/upload/anh` | SHIPPER | Flutter – tải ảnh bằng chứng, nhận `anhUrl` |
+| GET | `/shipper/toi` | SHIPPER | Flutter – hồ sơ + trạng thái nhận đơn hiện tại |
+| PATCH | `/shipper/toi/trang-thai` | SHIPPER | Flutter – bật/tắt nhận đơn |
+| GET | `/danh-muc` | Cả hai | Mọi danh mục: trạng thái đơn, trạng thái shipper, lý do thất bại, khu vực |
 
 ### GET /health
 
@@ -212,14 +218,173 @@ Các đơn shipper đang đăng nhập đang cầm (`DA_GAN`, `DA_LAY_HANG`, `DA
 
 Phản hồi 200: mảng đơn, cùng các trường như `GET /don-giao` (không có `ten_shipper`).
 
+### PATCH /don-giao/:id/trang-thai
+
+Đổi trạng thái đơn. Máy chủ chỉ cho các bước chuyển sau, mỗi lần đổi đều thêm một dòng vào `lich_su_trang_thai` (không sửa dòng cũ):
+
+| Vai trò | Từ | Sang |
+|---|---|---|
+| SHIPPER | `DA_GAN` | `DA_LAY_HANG` |
+| SHIPPER | `DA_LAY_HANG` | `DANG_GIAO` |
+| SHIPPER | `DANG_GIAO` | `THANH_CONG` hoặc `THAT_BAI` |
+| DIEU_PHOI | `THAT_BAI` | `CHO_GIAO_LAI` (đơn quay về chờ gán, bỏ shipper cũ) hoặc `DA_HOAN_TRA` |
+| DIEU_PHOI | `CHUA_GAN` | `DA_HUY` |
+
+Shipper chỉ cập nhật được đơn đang gán cho chính mình.
+
+Body:
+
+| Trường | Bắt buộc | Ghi chú |
+|---|---|---|
+| `trangThai` | Có | Trạng thái mới |
+| `lyDoId` | Khi `THAT_BAI` | `id` lấy từ `GET /ly-do-that-bai` |
+| `ghiChu` | Không | Tối đa 500 ký tự |
+| `anhUrl` | Không | Link ảnh bằng chứng, **phải lấy từ `POST /upload/anh`** (link ảnh ở chỗ khác bị từ chối) |
+
+Ví dụ giao thất bại:
+
+```json
+{ "trangThai": "THAT_BAI", "lyDoId": 1, "ghiChu": "Gọi 3 lần không nghe" }
+```
+
+Phản hồi 200: đơn sau khi cập nhật (các trường như `GET /don-giao`, không có `ten_shipper`).
+
+| Lỗi | Khi nào |
+|---|---|
+| 400 `Mã đơn không hợp lệ` / `Thiếu trạng thái mới` | Sai định dạng |
+| 400 `Giao thất bại phải chọn lý do` / `Lý do thất bại không tồn tại` | Thiếu hoặc sai `lyDoId` |
+| 400 `Ghi chú không hợp lệ...` / `Đường dẫn ảnh không hợp lệ` | `ghiChu` quá dài, `anhUrl` sai |
+| 400 `Ảnh bằng chứng phải tải lên qua POST /upload/anh` | `anhUrl` không phải ảnh đã upload |
+| 403 `Đơn này không được gán cho bạn` | Shipper cập nhật đơn của người khác |
+| 404 `Không tìm thấy đơn` | Mã đơn không tồn tại |
+| 409 `Không thể chuyển trạng thái` | Bước chuyển không hợp lệ, kèm `tu`, `den`, `duocPhep` |
+
+Ví dụ lỗi 409, app dùng `duocPhep` để biết nút nào được bấm:
+
+```json
+{ "loi": "Không thể chuyển trạng thái", "tu": "DA_GAN", "den": "THANH_CONG", "duocPhep": ["DA_LAY_HANG"] }
+```
+
+### GET /ly-do-that-bai
+
+Danh mục lý do chuẩn để shipper chọn khi giao thất bại.
+
+Phản hồi 200:
+
+```json
+[
+  { "id": 1, "ma": "KHONG_LIEN_LAC", "mo_ta": "Không liên lạc được" },
+  { "id": 2, "ma": "KHACH_TU_CHOI", "mo_ta": "Khách từ chối nhận" }
+]
+```
+
+### GET /danh-muc
+
+Gom mọi danh mục vào một lần gọi. Cần đăng nhập (vai trò nào cũng được). App dùng để đổ ô chọn và bộ lọc, hiển thị tên tiếng Việt thay cho mã.
+
+Phản hồi 200:
+
+```json
+{
+  "trangThaiDon": [ { "ma": "CHUA_GAN", "ten": "Chưa gán" }, { "ma": "DA_GAN", "ten": "Đã gán" } ],
+  "trangThaiShipper": [ { "ma": "RANH", "ten": "Rảnh" }, { "ma": "BAN", "ten": "Bận" }, { "ma": "NGHI", "ten": "Nghỉ" } ],
+  "lyDoThatBai": [ { "id": 1, "ma": "KHONG_LIEN_LAC", "mo_ta": "Không liên lạc được" } ],
+  "khuVuc": [ { "id": 1, "ten": "Quận 1", "phuong_xa": "Bến Nghé" } ]
+}
+```
+
+`trangThaiDon` đủ 9 mã, ví dụ trên chỉ trích một phần.
+
+### POST /upload/anh
+
+Tải ảnh bằng chứng lên kho ảnh (Supabase Storage). App **không** giữ key Supabase, mọi ảnh đi qua backend.
+
+- Gửi dạng `multipart/form-data`, một file ở trường tên **`anh`**
+- Chỉ nhận `jpg`, `png`, `webp`, tối đa **5 MB** (nên nén ảnh trước khi gửi, ví dụ `imageQuality: 70`)
+- Tên file do máy chủ tự đặt
+
+Phản hồi 200:
+
+```json
+{ "anhUrl": "https://<du-an>.supabase.co/storage/v1/object/public/anh-bang-chung/2/1795596584281-918d7454e140.jpg" }
+```
+
+| Lỗi | Khi nào |
+|---|---|
+| 400 `Thiếu ảnh hoặc sai định dạng...` | Không có file, hoặc file không phải ảnh |
+| 400 `Ảnh vượt quá 5 MB` | Ảnh quá lớn |
+| 400 `Dữ liệu ảnh không hợp lệ...` | Sai tên trường (phải là `anh`) |
+| 502 `Không tải được ảnh lên kho lưu trữ` | Supabase lỗi, thử lại |
+| 503 `Máy chủ chưa cấu hình lưu trữ ảnh` | Server thiếu cấu hình, báo Bình |
+
+### GET /shipper/toi
+
+Hồ sơ shipper đang đăng nhập, dùng để hiện công tắc "Nhận đơn" đúng trạng thái khi mở app.
+
+Phản hồi 200:
+
+```json
+{
+  "id": 1, "ho_ten": "Shipper Một", "bien_so": "59A1-11111", "khu_vuc_phu_trach": 1,
+  "trang_thai": "RANH", "so_don_toi_da": 2, "nhan_don": true, "so_don_dang_cam": 2
+}
+```
+
+`nhan_don` là `false` khi `trang_thai` là `NGHI`.
+
+### PATCH /shipper/toi/trang-thai
+
+Bật/tắt nhận đơn. Bật → `RANH`, tắt → `NGHI`. Khi đang tắt, điều phối gán đơn mới sẽ bị lỗi 409 `Shipper đang nghỉ, không thể nhận đơn`. Các đơn đang cầm vẫn giao tiếp bình thường.
+
+Body:
+
+```json
+{ "nhanDon": false }
+```
+
+Phản hồi 200: giống `GET /shipper/toi` (đã cập nhật).
+
+| Lỗi | Khi nào |
+|---|---|
+| 400 `nhanDon phải là true hoặc false` | Thiếu hoặc gửi chuỗi `"false"` thay vì `false` |
+| 404 `Tài khoản chưa có hồ sơ shipper` | Tài khoản shipper chưa có dòng trong bảng `shipper` |
+
 ---
 
-## 6. Sắp có
+## 6. Luồng giao hàng cho app shipper (Flutter)
+
+1. `POST /auth/dang-nhap` → lưu `token`
+   - `GET /shipper/toi` → hiện công tắc "Nhận đơn" theo `nhan_don`; gạt công tắc gọi `PATCH /shipper/toi/trang-thai`
+2. `GET /shipper/toi/don` → danh sách đơn
+3. Bấm "Đã lấy hàng": `PATCH /don-giao/:id/trang-thai` với `{ "trangThai": "DA_LAY_HANG" }`
+4. Bấm "Bắt đầu giao": `{ "trangThai": "DANG_GIAO" }`
+5. Giao xong:
+   - Chụp ảnh → `POST /upload/anh` → nhận `anhUrl`
+   - Thành công: `{ "trangThai": "THANH_CONG", "anhUrl": "..." }`
+   - Thất bại: lấy lý do từ `GET /ly-do-that-bai` cho chọn, rồi gửi `{ "trangThai": "THAT_BAI", "lyDoId": 1, "anhUrl": "...", "ghiChu": "..." }`
+
+Gợi ý code upload (gói `http` và `image_picker`):
+
+```dart
+final anh = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 70);
+if (anh == null) return;
+final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/upload/anh'))
+  ..headers['Authorization'] = 'Bearer $token'
+  ..files.add(await http.MultipartFile.fromPath('anh', anh.path,
+      contentType: MediaType('image', 'jpeg')));   // MediaType từ gói http_parser
+final res = await http.Response.fromStream(await req.send());
+final anhUrl = jsonDecode(res.body)['anhUrl'];
+```
+
+Phải ghi rõ `contentType`, vì nếu không, một số máy gửi ảnh dạng `application/octet-stream` và máy chủ sẽ từ chối.
+
+---
+
+## 7. Sắp có
 
 | Phương thức | Đường dẫn | Ghi chú |
 |---|---|---|
-| PATCH | `/don-giao/:id/trang-thai` | Shipper cập nhật trạng thái, kèm ảnh bằng chứng và lý do thất bại |
+| GET | `/don-giao/:id` | Chi tiết đơn kèm lịch sử trạng thái |
 | POST | `/don-giao` | Điều phối tạo đơn |
-| PATCH | `/shipper/toi/trang-thai` | Shipper bật/tắt nhận đơn |
 | GET | `/doi-soat`, POST `/doi-soat/:id/xac-nhan` | Đối soát COD |
 | GET | `/bao-cao/hieu-suat` | Báo cáo |
