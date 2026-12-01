@@ -38,6 +38,14 @@ public interface ApiService {
             @Body GanShipperRequest request
     );
 
+    // 5. Cập nhật trạng thái đơn (Giao lại, Hoàn trả, Hủy đơn)
+    @PATCH("don-giao/{id}/trang-thai")
+    Call<Object> capNhatTrangThaiDon(
+            @Header("Authorization") String token,
+            @Path("id") int donHangId,
+            @Body CapNhatTrangThaiRequest request
+    );
+
     class DangNhapRequest {
         public String email;
         public String matKhau;
@@ -81,6 +89,17 @@ public interface ApiService {
         public int so_don_toi_da;
         public int so_don_dang_cam;
         public String trang_thai;
+    }
+
+    // Khuôn dữ liệu gửi lên khi đổi trạng thái đơn (UC-02, UC-13)
+    class CapNhatTrangThaiRequest {
+        public String trangThai;
+        public String ghiChu;
+
+        public CapNhatTrangThaiRequest(String trangThai, String ghiChu) {
+            this.trangThai = trangThai;
+            this.ghiChu = ghiChu;
+        }
     }
 
     // Khuôn dữ liệu gửi lên khi gán đơn cho Shipper

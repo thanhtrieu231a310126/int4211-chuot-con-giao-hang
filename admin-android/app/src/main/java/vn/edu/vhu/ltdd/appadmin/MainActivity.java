@@ -132,7 +132,8 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "Bắt đầu gọi API lấy danh sách đơn chưa gán");
 
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
-        apiService.layDanhSachDon("Bearer " + token, "CHUA_GAN").enqueue(new Callback<List<ApiService.DonHangApi>>() {
+        // Lấy tất cả rồi lọc CHUA_GAN + CHO_GIAO_LAI để gán
+        apiService.layDanhSachDon("Bearer " + token, null).enqueue(new Callback<List<ApiService.DonHangApi>>() {
             @Override
             public void onResponse(Call<List<ApiService.DonHangApi>> call, Response<List<ApiService.DonHangApi>> response) {
                 // Trạng thái 2: THÀNH CÔNG
@@ -142,6 +143,11 @@ public class MainActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     danhSachGoc.clear();
                     for (ApiService.DonHangApi apiItem : response.body()) {
+                        // Chỉ nhận đơn Chưa gán hoặc Chờ giao lại
+                        if (!"CHUA_GAN".equals(apiItem.trang_thai) && !"CHO_GIAO_LAI".equals(apiItem.trang_thai)) {
+                            continue;
+                        }
+
                         double kg = 0.0;
                         int cod = 0;
                         try {
@@ -161,11 +167,8 @@ public class MainActivity extends AppCompatActivity {
                         ));
                     }
 
-                    danhSachHienThi.clear();
-                    danhSachHienThi.addAll(danhSachGoc);
-                    adapter.notifyDataSetChanged();
-                    capNhatSoLuong();
-                    Log.d(TAG, "Tải thành công " + danhSachGoc.size() + " đơn từ Render");
+                    locDonHang();
+                    Log.d(TAG, "Tải thành công " + danhSachGoc.size() + " đơn chờ gán từ Render");
                 } else {
                     // Token hết hạn (401) -> Tự động đăng xuất
                     if (response.code() == 401) {
@@ -275,7 +278,14 @@ public class MainActivity extends AppCompatActivity {
                     String[] tenShippers = new String[danhSachShipper.size()];
                     for (int i = 0; i < danhSachShipper.size(); i++) {
                         ApiService.ShipperApi s = danhSachShipper.get(i);
-                        String trangThai = s.so_don_dang_cam >= s.so_don_toi_da ? "ĐẦY ĐƠN" : "Rảnh";
+                        String trangThai;
+                        if ("NGHI".equals(s.trang_thai)) {
+                            trangThai = "ĐANG NGHỈ";
+                        } else if (s.so_don_dang_cam >= s.so_don_toi_da) {
+                            trangThai = "ĐẦY ĐƠN";
+                        } else {
+                            trangThai = "Rảnh";
+                        }
                         tenShippers[i] = s.ho_ten + " (" + s.so_don_dang_cam + "/" + s.so_don_toi_da + " đơn - " + trangThai + ")";
                     }
 
@@ -302,6 +312,15 @@ public class MainActivity extends AppCompatActivity {
 
     // Hộp thoại xác nhận trước khi gán đơn
     private void xacNhanVaGanDon(DonHang donHang, ApiService.ShipperApi shipper) {
+        // Kiểm tra nếu Shipper đang nghỉ
+        if ("NGHI".equals(shipper.trang_thai)) {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Không thể gán đơn!")
+                    .setMessage(shipper.ho_ten + " hiện đang ở trạng thái Nghỉ (tắt nhận đơn). Vui lòng chọn Shipper khác!")
+                    .setPositiveButton("Đã hiểu", null)
+                    .show();
+            return;
+        }
         // Kiểm tra nếu Shipper đã đầy đơn (Kiểm soát tải trọng theo Đề tài 6)
         if (shipper.so_don_dang_cam >= shipper.so_don_toi_da) {
             new androidx.appcompat.app.AlertDialog.Builder(this)
