@@ -123,6 +123,15 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Khi từ màn hình Giám sát quay lại, tự động tải lại danh sách mới nhất
+        if (token != null && !token.isEmpty()) {
+            goiApiLayDanhSachDonThat();
+        }
+    }
+
     private void goiApiLayDanhSachDonThat() {
         // Trạng thái 1: ĐANG TẢI
         progressBar.setVisibility(View.VISIBLE);

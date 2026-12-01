@@ -59,7 +59,7 @@ public class DonTheoDoiAdapter extends RecyclerView.Adapter<DonTheoDoiAdapter.Vi
             holder.tvShipper.setTextColor(Color.parseColor("#71717A")); // Xám
         }
 
-        // Đổi màu trạng thái
+        // Đổi màu Soft Badge đủ cả 9 trạng thái theo backend/api.md
         String tt = don.trang_thai != null ? don.trang_thai : "CHUA_GAN";
         if ("THANH_CONG".equals(tt)) {
             holder.tvTrangThai.setText("Thành công");
@@ -69,14 +69,30 @@ public class DonTheoDoiAdapter extends RecyclerView.Adapter<DonTheoDoiAdapter.Vi
             holder.tvTrangThai.setText("Đang giao");
             holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvTrangThai.setTextColor(Color.parseColor("#B45309"));
+        } else if ("DA_LAY_HANG".equals(tt)) {
+            holder.tvTrangThai.setText("Đã lấy hàng");
+            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#EDE9FE"));
+            holder.tvTrangThai.setTextColor(Color.parseColor("#6D28D9"));
         } else if ("DA_GAN".equals(tt)) {
             holder.tvTrangThai.setText("Đã gán");
             holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#DBEAFE"));
             holder.tvTrangThai.setTextColor(Color.parseColor("#1D4ED8"));
+        } else if ("CHO_GIAO_LAI".equals(tt)) {
+            holder.tvTrangThai.setText("Chờ giao lại");
+            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEF9C3"));
+            holder.tvTrangThai.setTextColor(Color.parseColor("#A16207"));
         } else if ("THAT_BAI".equals(tt)) {
             holder.tvTrangThai.setText("Thất bại");
             holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
             holder.tvTrangThai.setTextColor(Color.parseColor("#B91C1C"));
+        } else if ("DA_HOAN_TRA".equals(tt)) {
+            holder.tvTrangThai.setText("Đã hoàn trả");
+            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FCE7F3"));
+            holder.tvTrangThai.setTextColor(Color.parseColor("#9D174D"));
+        } else if ("DA_HUY".equals(tt)) {
+            holder.tvTrangThai.setText("Đã hủy");
+            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#E4E4E7"));
+            holder.tvTrangThai.setTextColor(Color.parseColor("#3F3F46"));
         } else {
             // Mặc định: Chưa gán
             holder.tvTrangThai.setText("Chưa gán");

@@ -85,60 +85,96 @@
             app:selectionRequired="true"
             app:chipSpacingHorizontal="6dp">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipTatCa"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:checked="true"
-                android:text="Tất cả" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipTatCa"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:checked="true"
+            android:text="Tất cả" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipChuaGan"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:text="Chưa gán" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipChuaGan"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Chưa gán" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipDaGan"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:text="Đã gán" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDaGan"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Đã gán" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipDangGiao"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:text="Đang giao" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDaLayHang"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Đã lấy hàng" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipThanhCong"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:text="Thành công" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDangGiao"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Đang giao" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipThatBai"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipMinTouchTargetSize="0dp"
-                android:paddingHorizontal="4dp"
-                android:text="Thất bại" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipThanhCong"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Thành công" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipThatBai"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Thất bại" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipChoGiaoLai"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Chờ giao lại" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHoanTra"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Đã hoàn trả" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipDaHuy"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipMinTouchTargetSize="0dp"
+            android:paddingHorizontal="4dp"
+            android:text="Đã hủy" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 

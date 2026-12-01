@@ -87,6 +87,7 @@ public class TheoDoiDonActivity extends AppCompatActivity {
         Log.d(TAG, "Bắt đầu gọi API lấy toàn bộ đơn hàng giám sát");
 
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
+
         // Tham số trangThai = null nghĩa là lấy TOÀN BỘ đơn hàng không phân biệt trạng thái
         apiService.layDanhSachDon("Bearer " + token, null).enqueue(new Callback<List<ApiService.DonHangApi>>() {
             @Override
@@ -126,12 +127,20 @@ public class TheoDoiDonActivity extends AppCompatActivity {
                 if ("CHUA_GAN".equals(tt)) danhSachHienThi.add(don);
             } else if (idNutChon == R.id.chipDaGan) {
                 if ("DA_GAN".equals(tt)) danhSachHienThi.add(don);
+            } else if (idNutChon == R.id.chipDaLayHang) {
+                if ("DA_LAY_HANG".equals(tt)) danhSachHienThi.add(don);
             } else if (idNutChon == R.id.chipDangGiao) {
                 if ("DANG_GIAO".equals(tt)) danhSachHienThi.add(don);
             } else if (idNutChon == R.id.chipThanhCong) {
                 if ("THANH_CONG".equals(tt)) danhSachHienThi.add(don);
             } else if (idNutChon == R.id.chipThatBai) {
                 if ("THAT_BAI".equals(tt)) danhSachHienThi.add(don);
+            } else if (idNutChon == R.id.chipChoGiaoLai) {
+                if ("CHO_GIAO_LAI".equals(tt)) danhSachHienThi.add(don);
+            } else if (idNutChon == R.id.chipHoanTra) {
+                if ("DA_HOAN_TRA".equals(tt)) danhSachHienThi.add(don);
+            } else if (idNutChon == R.id.chipDaHuy) {
+                if ("DA_HUY".equals(tt)) danhSachHienThi.add(don);
             } else {
                 // Mặc định: Nút "Tất cả"
                 danhSachHienThi.add(don);
@@ -150,21 +159,83 @@ public class TheoDoiDonActivity extends AppCompatActivity {
         }
     }
 
-    // Hiển thị chi tiết đơn khi chạm vào ô đơn hàng
+    // Hiển thị chi tiết đơn + các nút xử lý nghiệp vụ cho Điều phối
     private void hienThiChiTietDon(ApiService.DonHangApi don) {
         String shipper = don.ten_shipper != null && !don.ten_shipper.isEmpty() ? don.ten_shipper : "Chưa có";
+        String tt = don.trang_thai != null ? don.trang_thai : "CHUA_GAN";
+
         String thongTin = "Mã đơn: #" + don.ma_van_don + "\n"
                 + "Khách nhận: " + don.nguoi_nhan + " (" + (don.sdt_nhan != null ? don.sdt_nhan : "") + ")\n"
                 + "Địa chỉ: " + don.dia_chi + ", " + don.phuong_xa + "\n"
                 + "Trọng lượng: " + don.trong_luong + " kg\n"
                 + "Tiền COD: " + don.tien_cod + " đ\n"
-                + "Trạng thái: " + don.trang_thai + "\n"
+                + "Trạng thái: " + tt + "\n"
                 + "Shipper phụ trách: " + shipper;
 
-        new AlertDialog.Builder(this)
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle("Chi tiết đơn hàng")
-                .setMessage(thongTin)
-                .setPositiveButton("Đóng", null)
+                .setMessage(thongTin);
+
+        if ("THAT_BAI".equals(tt)) {
+            // Xử lý đơn giao thất bại -> Cho giao lại hoặc Hoàn trả
+            builder.setPositiveButton("Cho giao lại", (d, w) -> {
+                xacNhanDoiTrangThai(don, "CHO_GIAO_LAI",
+                        "Xác nhận cho giao lại đơn #" + don.ma_van_don + "? (Shipper cũ sẽ được gỡ để gán lại)");
+            });
+            builder.setNeutralButton("Hoàn trả", (d, w) -> {
+                xacNhanDoiTrangThai(don, "DA_HOAN_TRA",
+                        "Xác nhận hoàn trả đơn #" + don.ma_van_don + " về kho?");
+            });
+            builder.setNegativeButton("Đóng", null);
+        } else if ("CHUA_GAN".equals(tt)) {
+            // UC-02: Hủy đơn khi còn ở trạng thái Chưa gán
+            builder.setNeutralButton("Hủy đơn", (d, w) -> {
+                xacNhanDoiTrangThai(don, "DA_HUY",
+                        "Bạn có chắc chắn muốn hủy đơn #" + don.ma_van_don + "?");
+            });
+            builder.setPositiveButton("Đóng", null);
+        } else {
+            builder.setPositiveButton("Đóng", null);
+        }
+
+        builder.show();
+    }
+
+    // Hộp thoại xác nhận trước khi gọi API đổi trạng thái
+    private void xacNhanDoiTrangThai(ApiService.DonHangApi don, String trangThaiMoi, String loiHoi) {
+        new AlertDialog.Builder(this)
+                .setTitle("Xác nhận thao tác")
+                .setMessage(loiHoi)
+                .setPositiveButton("Đồng ý", (d, w) -> goiApiDoiTrangThai(don.id, trangThaiMoi))
+                .setNegativeButton("Quay lại", null)
                 .show();
+    }
+
+    // Gọi API PATCH /don-giao/:id/trang-thai lên máy chủ Render
+    private void goiApiDoiTrangThai(int donId, String trangThaiMoi) {
+        Toast.makeText(this, "Đang cập nhật trạng thái...", Toast.LENGTH_SHORT).show();
+        Log.d(TAG, "Đổi trạng thái đơn id=" + donId + " -> " + trangThaiMoi);
+
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+        ApiService.CapNhatTrangThaiRequest body = new ApiService.CapNhatTrangThaiRequest(trangThaiMoi, "Điều phối xử lý");
+
+        apiService.capNhatTrangThaiDon("Bearer " + token, donId, body).enqueue(new Callback<Object>() {
+            @Override
+            public void onResponse(Call<Object> call, Response<Object> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(TheoDoiDonActivity.this, "Cập nhật thành công!", Toast.LENGTH_SHORT).show();
+                    goiApiLayTatCaDon(); // Tải lại danh sách mới nhất từ Render
+                } else {
+                    Log.e(TAG, "Lỗi đổi trạng thái, mã: " + response.code());
+                    Toast.makeText(TheoDoiDonActivity.this, "Không thể cập nhật (Mã: " + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Object> call, Throwable t) {
+                Log.e(TAG, "Lỗi mạng khi đổi trạng thái: " + t.getMessage(), t);
+                Toast.makeText(TheoDoiDonActivity.this, "Lỗi mạng khi kết nối Render!", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
