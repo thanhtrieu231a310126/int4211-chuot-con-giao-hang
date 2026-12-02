@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn hình Bàn điều phối -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FAF7F2">
+
+    <!-- Header tiêu đề có nút Đăng xuất -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Bàn Điều Phối"
+                android:textColor="#18181B"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSoLuongDon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Đơn chưa gán: 0"
+                android:textColor="#71717A"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Nút Đăng xuất -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDangXuat"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Đăng xuất"
+            android:textColor="#71717A"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Hộp tìm kiếm lọc theo Phường/Xã -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="10dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#E4DFD7"
+        app:strokeWidth="1dp"
+        app:cardBackgroundColor="#FFFDF9">
+
+        <EditText
+            android:id="@+id/edtLocPhuong"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@null"
+            android:paddingHorizontal="14dp"
+            android:hint="🔍 Lọc theo Phường/Xã..."
+            android:textColor="#18181B"
+            android:textColorHint="#A1A1AA"
+            android:textSize="13sp"
+            android:inputType="text" />
+
+    </com.google.android.material.card.MaterialCardView>
+    <!-- Hàng nút lọc theo Trọng lượng -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="8dp">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupTrongLuong"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleSelection="true"
+            app:selectionRequired="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipTatCa"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Tất cả" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipNhe"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Dưới 2kg" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipVua"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2 - 5kg" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipNang"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Trên 5kg" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+    <!-- Vòng xoay tiến trình khi đang kết nối API Render -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginVertical="24dp"
+        android:indeterminateTint="#F97316"
+        android:visibility="gone" />
+
+    <!-- Danh sách đơn hàng bằng RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDonHang"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+
+    <!-- Dòng thông báo khi danh sách rỗng -->
+    <TextView
+        android:id="@+id/tvDanhSachRong"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Không có đơn hàng nào phù hợp"
+        android:textColor="#A1A1AA"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+
+    <!-- Đường kẻ ngăn cách thanh điều hướng -->
+<View
+android:layout_width="match_parent"
+android:layout_height="1dp"
+android:background="#E4DFD7" />
+
+    <!-- Thanh điều hướng 3 chức năng ở đáy màn hình -->
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="horizontal"
+android:background="#FFFDF9"
+android:paddingHorizontal="12dp"
+android:paddingVertical="8dp">
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnTabDieuPhoi"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginEnd="6dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Điều phối"
+    android:textColor="#FFFFFF"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:backgroundTint="#F97316"
+    app:cornerRadius="10dp" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnTheoDoiDon"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginHorizontal="3dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Giám sát"
+    android:textColor="#52525B"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    app:cornerRadius="10dp" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnBaoCao"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginStart="6dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Báo cáo"
+    android:textColor="#52525B"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    app:cornerRadius="10dp" />
+    </LinearLayout>
+</LinearLayout>
