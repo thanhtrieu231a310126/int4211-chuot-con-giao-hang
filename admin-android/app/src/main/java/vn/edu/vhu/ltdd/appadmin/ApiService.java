@@ -77,6 +77,7 @@ public interface ApiService {
         public String trong_luong;
         public String tien_cod;
         public String trang_thai;
+        public Integer shipper_id;
         public String ten_shipper;
     }
 
