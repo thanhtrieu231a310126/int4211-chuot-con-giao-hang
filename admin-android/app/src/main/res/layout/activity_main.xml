@@ -41,17 +41,6 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Nút Giám sát toàn bộ đơn hàng -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTheoDoiDon"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:text="Giám sát"
-            android:textColor="#F97316"
-            android:textSize="13sp" />
-
         <!-- Nút Đăng xuất -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDangXuat"
@@ -168,4 +157,65 @@
         android:textSize="15sp"
         android:visibility="gone" />
 
+
+    <!-- Đường kẻ ngăn cách thanh điều hướng -->
+<View
+android:layout_width="match_parent"
+android:layout_height="1dp"
+android:background="#E4DFD7" />
+
+    <!-- Thanh điều hướng 3 chức năng ở đáy màn hình -->
+<LinearLayout
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:orientation="horizontal"
+android:background="#FFFDF9"
+android:paddingHorizontal="12dp"
+android:paddingVertical="8dp">
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnTabDieuPhoi"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginEnd="6dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Điều phối"
+    android:textColor="#FFFFFF"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:backgroundTint="#F97316"
+    app:cornerRadius="10dp" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnTheoDoiDon"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginHorizontal="3dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Giám sát"
+    android:textColor="#52525B"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    app:cornerRadius="10dp" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnBaoCao"
+    style="@style/Widget.Material3.Button.TextButton"
+    android:layout_width="0dp"
+    android:layout_height="40dp"
+    android:layout_weight="1"
+    android:layout_marginStart="6dp"
+    android:insetTop="0dp"
+    android:insetBottom="0dp"
+    android:text="Báo cáo"
+    android:textColor="#52525B"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    app:cornerRadius="10dp" />
+    </LinearLayout>
 </LinearLayout>

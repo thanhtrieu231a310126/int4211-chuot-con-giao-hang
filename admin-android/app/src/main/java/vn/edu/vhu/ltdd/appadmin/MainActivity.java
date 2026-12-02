@@ -65,6 +65,11 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(MainActivity.this, TheoDoiDonActivity.class));
         });
 
+        // Bắt sự kiện bấm tab Báo cáo -> Mở màn hình Biểu đồ & Đối soát COD
+        findViewById(R.id.btnBaoCao).setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, BaoCaoActivity.class));
+        });
+
         rvDonHang.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new DonHangAdapter(danhSachHienThi, donHang -> {

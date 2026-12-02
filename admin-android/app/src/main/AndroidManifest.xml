@@ -38,6 +38,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Màn hình 4: Báo cáo biểu đồ & Đối soát COD -->
+        <activity
+            android:name=".BaoCaoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
