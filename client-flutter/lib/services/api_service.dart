@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
@@ -17,6 +17,26 @@ class PhienDangNhapHetHan implements Exception {
 class ApiService {
   static String? token;
 
+  @visibleForTesting
+  static http.Client Function()? taoClientKiemThu;
+
+  static Future<http.Response> _request(
+    String method,
+    Uri uri, {
+    Map<String, String>? headers,
+    String? body,
+  }) async {
+    final req = http.Request(method, uri);
+    if (headers != null) req.headers.addAll(headers);
+    if (body != null) req.body = body;
+    final client = taoClientKiemThu?.call() ?? http.Client();
+    try {
+      return await http.Response.fromStream(await client.send(req));
+    } finally {
+      client.close();
+    }
+  }
+
   static void dangXuat() => token = null;
 
   // render free khoi dong lai cham nen de timeout 60s
@@ -31,7 +51,8 @@ class ApiService {
   static Future<void> dangNhap(String email, String matKhau) async {
     dangXuat();
     final res = await _goi(
-      () => http.post(
+      () => _request(
+        'POST',
         Uri.parse(ApiConfig.baseUrl + ApiConfig.dangNhap),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'matKhau': matKhau}),
@@ -55,7 +76,8 @@ class ApiService {
   static Future<List<DonHang>> layDonCuaToi() async {
     if (token == null) throw PhienDangNhapHetHan();
     final res = await _goi(
-      () => http.get(
+      () => _request(
+        'GET',
         Uri.parse(ApiConfig.baseUrl + ApiConfig.donCuaToi),
         headers: _header(),
       ),
@@ -86,7 +108,8 @@ class ApiService {
   static Future<bool> layTrangThaiNhanDon() async {
     if (token == null) throw PhienDangNhapHetHan();
     final res = await _goi(
-      () => http.get(
+      () => _request(
+        'GET',
         Uri.parse('${ApiConfig.baseUrl}/shipper/toi'),
         headers: _header(),
       ),
@@ -97,7 +120,8 @@ class ApiService {
   static Future<bool> doiTrangThaiNhanDon(bool nhanDon) async {
     if (token == null) throw PhienDangNhapHetHan();
     final res = await _goi(
-      () => http.patch(
+      () => _request(
+        'PATCH',
         Uri.parse('${ApiConfig.baseUrl}/shipper/toi/trang-thai'),
         headers: _header(),
         body: jsonEncode({'nhanDon': nhanDon}),
@@ -121,7 +145,8 @@ class ApiService {
       );
     }
     final res = await _goi(
-      () => http.patch(
+      () => _request(
+        'PATCH',
         Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId/trang-thai'),
         headers: _header(),
         body: jsonEncode({'trangThai': trangThai}),
@@ -143,7 +168,8 @@ class ApiService {
   static Future<List<LyDoThatBai>> layLyDoThatBai() async {
     if (token == null) throw PhienDangNhapHetHan();
     final res = await _goi(
-      () => http.get(
+      () => _request(
+        'GET',
         Uri.parse('${ApiConfig.baseUrl}/ly-do-that-bai'),
         headers: _header(),
       ),
@@ -204,7 +230,7 @@ class ApiService {
             ),
           );
     final res = await _goi(() async {
-      final client = http.Client();
+      final client = taoClientKiemThu?.call() ?? http.Client();
       try {
         return await http.Response.fromStream(await client.send(req));
       } finally {
@@ -243,7 +269,8 @@ class ApiService {
     }
     final trangThai = thanhCong ? 'THANH_CONG' : 'THAT_BAI';
     final res = await _goi(
-      () => http.patch(
+      () => _request(
+        'PATCH',
         Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId/trang-thai'),
         headers: _header(),
         body: jsonEncode({
