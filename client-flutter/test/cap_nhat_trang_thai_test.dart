@@ -197,6 +197,9 @@ void main() {
           trangThai = 'DA_LAY_HANG';
           return traDon(trangThai);
         }
+        if (request.url.path == '/shipper/toi') {
+          return http.Response('{"nhan_don":true}', 200);
+        }
         soLanTai++;
         return http.Response(
           jsonEncode([duLieuDon(trangThai)]),

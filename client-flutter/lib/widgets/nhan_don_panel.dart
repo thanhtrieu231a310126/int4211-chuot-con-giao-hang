@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+
+import '../services/api_service.dart';
+
+class NhanDonPanel extends StatefulWidget {
+  final int lanTai;
+  final VoidCallback onHetPhien;
+
+  const NhanDonPanel({
+    super.key,
+    required this.lanTai,
+    required this.onHetPhien,
+  });
+
+  @override
+  State<NhanDonPanel> createState() => _NhanDonPanelState();
+}
+
+class _NhanDonPanelState extends State<NhanDonPanel> {
+  bool? _nhanDon;
+  bool _dangTai = false;
+  bool _dangGui = false;
+  String? _loi;
+
+  @override
+  void initState() {
+    super.initState();
+    _taiLai();
+  }
+
+  @override
+  void didUpdateWidget(covariant NhanDonPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.lanTai != widget.lanTai) _taiLai();
+  }
+
+  void _baoLoi(Object e) {
+    if (!mounted) return;
+    if (e is PhienDangNhapHetHan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onHetPhien();
+      });
+    } else {
+      setState(() => _loi = e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  Future<void> _taiLai() async {
+    if (_dangTai || _dangGui) return;
+    setState(() {
+      _dangTai = true;
+      _loi = null;
+    });
+    try {
+      final nhanDon = await ApiService.layTrangThaiNhanDon();
+      if (mounted) setState(() => _nhanDon = nhanDon);
+    } catch (e) {
+      _baoLoi(e);
+    } finally {
+      if (mounted) setState(() => _dangTai = false);
+    }
+  }
+
+  Future<void> _doi(bool nhanDon) async {
+    if (_dangTai || _dangGui || _loi != null) return;
+    setState(() {
+      _dangGui = true;
+      _loi = null;
+    });
+    try {
+      final daNhan = await ApiService.doiTrangThaiNhanDon(nhanDon);
+      if (!mounted) return;
+      setState(() => _nhanDon = daNhan);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            daNhan
+                ? 'Đã bật nhận đơn mới.'
+                : 'Đã tắt nhận đơn mới. Các đơn đang cầm vẫn giao bình thường.',
+          ),
+        ),
+      );
+    } catch (e) {
+      _baoLoi(e);
+    } finally {
+      if (mounted) setState(() => _dangGui = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_nhanDon != null)
+          SwitchListTile(
+            title: const Text('Nhận đơn mới'),
+            subtitle: Text(
+              _dangGui
+                  ? 'Đang chờ xác nhận…'
+                  : _nhanDon!
+                  ? 'Đang bật nhận đơn mới'
+                  : 'Đang tắt nhận đơn mới',
+            ),
+            value: _nhanDon!,
+            onChanged: _dangTai || _dangGui || _loi != null ? null : _doi,
+          )
+        else
+          const ListTile(
+            title: Text('Nhận đơn mới'),
+            subtitle: Text('Chưa xác định được trạng thái'),
+          ),
+        if (_dangTai)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: LinearProgressIndicator(),
+          ),
+        if (_loi != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              _loi!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        if (_loi != null)
+          TextButton(
+            onPressed: _dangTai || _dangGui ? null : _taiLai,
+            child: const Text('Tải lại trạng thái'),
+          ),
+        if (_nhanDon == false && !_dangGui && _loi == null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Text('Các đơn đang cầm vẫn giao bình thường.'),
+          ),
+      ],
+    ),
+  );
+}

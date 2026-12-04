@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
 import '../services/api_service.dart';
+import '../widgets/nhan_don_panel.dart';
 import 'chi_tiet_don_screen.dart';
 
 class DsDonScreen extends StatefulWidget {
@@ -13,6 +14,8 @@ class DsDonScreen extends StatefulWidget {
 
 class _DsDonScreenState extends State<DsDonScreen> {
   late Future<List<DonHang>> _tuongLaiDs;
+  int _lanTai = 0;
+  bool _dangVeDangNhap = false;
 
   @override
   void initState() {
@@ -21,6 +24,8 @@ class _DsDonScreenState extends State<DsDonScreen> {
   }
 
   void _veDangNhap({bool hetHan = false}) {
+    if (!mounted || _dangVeDangNhap) return;
+    _dangVeDangNhap = true;
     ApiService.dangXuat();
     Navigator.of(context).pushNamedAndRemoveUntil('/dang-nhap', (_) => false);
     if (hetHan) {
@@ -66,6 +71,7 @@ class _DsDonScreenState extends State<DsDonScreen> {
   Future<void> _taiLai() async {
     setState(() {
       _tuongLaiDs = _layDon();
+      _lanTai++;
     });
     try {
       await _tuongLaiDs;
@@ -112,83 +118,100 @@ class _DsDonScreenState extends State<DsDonScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<DonHang>>(
-        future: _tuongLaiDs,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    snapshot.error.toString().replaceFirst('Exception: ', ''),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _taiLai,
-                    child: const Text('Thử lại'),
-                  ),
-                ],
-              ),
-            );
-          }
-          final danhSach = snapshot.data ?? [];
-          return RefreshIndicator(
-            onRefresh: _taiLai,
-            child: danhSach.isEmpty
-                ? ListView(
-                    children: const [
-                      SizedBox(height: 200),
-                      Center(child: Text('Chưa có đơn nào được giao')),
-                    ],
-                  )
-                : ListView.builder(
-                    itemCount: danhSach.length,
-                    itemBuilder: (context, index) {
-                      final don = danhSach[index];
-                      final (chu, mau) = _hienThiTrangThai(don.trangThai);
-                      return Card(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+      body: Column(
+        children: [
+          NhanDonPanel(
+            lanTai: _lanTai,
+            onHetPhien: () => _veDangNhap(hetHan: true),
+          ),
+          Expanded(
+            child: FutureBuilder<List<DonHang>>(
+              future: _tuongLaiDs,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          snapshot.error.toString().replaceFirst(
+                            'Exception: ',
+                            '',
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        child: ListTile(
-                          onTap: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ChiTietDonScreen(
-                                  don: don,
-                                  tenTrangThai: chu,
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: _taiLai,
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final danhSach = snapshot.data ?? [];
+                return RefreshIndicator(
+                  onRefresh: _taiLai,
+                  child: danhSach.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const [
+                            SizedBox(height: 200),
+                            Center(child: Text('Chưa có đơn nào được giao')),
+                          ],
+                        )
+                      : ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: danhSach.length,
+                          itemBuilder: (context, index) {
+                            final don = danhSach[index];
+                            final (chu, mau) = _hienThiTrangThai(don.trangThai);
+                            return Card(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              child: ListTile(
+                                onTap: () async {
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ChiTietDonScreen(
+                                        don: don,
+                                        tenTrangThai: chu,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) await _taiLai();
+                                },
+                                title: Text(
+                                  '${don.maDon} - ${don.tenNguoiNhan}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${don.diaChi}\nCOD: ${don.tienCod} đ · ${don.trongLuong} kg',
+                                ),
+                                isThreeLine: true,
+                                trailing: Chip(
+                                  label: Text(
+                                    chu,
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                                  backgroundColor: mau,
                                 ),
                               ),
                             );
-                            if (mounted) await _taiLai();
                           },
-                          title: Text(
-                            '${don.maDon} - ${don.tenNguoiNhan}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          subtitle: Text(
-                            '${don.diaChi}\nCOD: ${don.tienCod} đ · ${don.trongLuong} kg',
-                          ),
-                          isThreeLine: true,
-                          trailing: Chip(
-                            label: Text(
-                              chu,
-                              style: const TextStyle(color: Colors.white),
-                            ),
-                            backgroundColor: mau,
-                          ),
                         ),
-                      );
-                    },
-                  ),
-          );
-        },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

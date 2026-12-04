@@ -71,6 +71,47 @@ class ApiService {
     }
   }
 
+  static bool _docNhanDon(http.Response res) {
+    try {
+      final giaTri = _docJson(res)['nhan_don'];
+      if (giaTri is! bool) throw const FormatException();
+      return giaTri;
+    } catch (_) {
+      throw Exception(
+        'Chưa đọc được trạng thái nhận đơn. Bạn hãy tải lại trạng thái.',
+      );
+    }
+  }
+
+  static Future<bool> layTrangThaiNhanDon() async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final res = await _goi(
+      () => http.get(
+        Uri.parse('${ApiConfig.baseUrl}/shipper/toi'),
+        headers: _header(),
+      ),
+    );
+    return _docNhanDon(res);
+  }
+
+  static Future<bool> doiTrangThaiNhanDon(bool nhanDon) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final res = await _goi(
+      () => http.patch(
+        Uri.parse('${ApiConfig.baseUrl}/shipper/toi/trang-thai'),
+        headers: _header(),
+        body: jsonEncode({'nhanDon': nhanDon}),
+      ),
+    );
+    final daNhan = _docNhanDon(res);
+    if (daNhan != nhanDon) {
+      throw Exception(
+        'Máy chủ chưa xác nhận thay đổi. Bạn hãy tải lại trạng thái nhận đơn.',
+      );
+    }
+    return daNhan;
+  }
+
   // Hai buoc dau cua luong giao hang, chua ket thuc don.
   static Future<DonHang> capNhatTienTrinh(int donId, String trangThai) async {
     if (token == null) throw PhienDangNhapHetHan();
