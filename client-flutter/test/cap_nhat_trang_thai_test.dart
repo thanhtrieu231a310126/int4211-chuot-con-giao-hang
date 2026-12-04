@@ -97,7 +97,11 @@ void main() {
         await bamXacNhan(tester, 'Bắt đầu giao');
         await tester.pumpAndSettle();
         expect(find.text('Đang giao'), findsOneWidget);
-        expect(find.byType(FilledButton), findsNothing);
+        expect(find.widgetWithText(FilledButton, 'Bắt đầu giao'), findsNothing);
+        expect(
+          find.widgetWithText(FilledButton, 'Giao thành công'),
+          findsOneWidget,
+        );
         expect(soLan, 2);
       },
       () => MockClient((request) async {

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../config/api_config.dart';
 import '../models/don_hang.dart';
@@ -97,6 +99,133 @@ class ApiService {
     }
   }
 
+  static Future<List<LyDoThatBai>> layLyDoThatBai() async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final res = await _goi(
+      () => http.get(
+        Uri.parse('${ApiConfig.baseUrl}/ly-do-that-bai'),
+        headers: _header(),
+      ),
+    );
+    try {
+      final data = _docJson(res) as List;
+      return data
+          .map((e) => LyDoThatBai(e['id'] as int, e['mo_ta'] as String))
+          .toList();
+    } catch (_) {
+      throw Exception('Chưa đọc được danh sách lý do. Bạn vui lòng tải lại.');
+    }
+  }
+
+  static const gioiHanAnh = 5 * 1024 * 1024;
+
+  static String dinhDangAnh(Uint8List bytes) {
+    if (bytes.isEmpty || bytes.length > gioiHanAnh) {
+      throw Exception(
+        'Ảnh phải có dữ liệu và không vượt quá 5 MB. Bạn hãy chụp lại.',
+      );
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 255 &&
+        bytes[1] == 216 &&
+        bytes[2] == 255) {
+      return 'jpeg';
+    }
+    if (bytes.length >= 8 &&
+        bytes.take(8).join(',') == '137,80,78,71,13,10,26,10') {
+      return 'png';
+    }
+    if (bytes.length >= 12 &&
+        ascii.decode(bytes.sublist(0, 4), allowInvalid: true) == 'RIFF' &&
+        ascii.decode(bytes.sublist(8, 12), allowInvalid: true) == 'WEBP') {
+      return 'webp';
+    }
+    throw Exception(
+      'Ảnh chưa đúng định dạng jpg, png hoặc webp. Bạn hãy chụp lại.',
+    );
+  }
+
+  static Future<String> taiAnhBangChung(Uint8List bytes) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final loai = dinhDangAnh(bytes);
+    final req =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse('${ApiConfig.baseUrl}/upload/anh'),
+          )
+          ..headers['Authorization'] = 'Bearer $token'
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'anh',
+              bytes,
+              filename: 'bang-chung.${loai == 'jpeg' ? 'jpg' : loai}',
+              contentType: MediaType('image', loai),
+            ),
+          );
+    final res = await _goi(() async {
+      final client = http.Client();
+      try {
+        return await http.Response.fromStream(await client.send(req));
+      } finally {
+        client.close();
+      }
+    });
+    try {
+      final url = _docJson(res)['anhUrl'] as String;
+      final uri = Uri.parse(url);
+      if (uri.scheme != 'https' || uri.host.isEmpty) {
+        throw const FormatException();
+      }
+      return url;
+    } catch (_) {
+      throw Exception(
+        'Máy chủ chưa trả về đường dẫn ảnh hợp lệ. Bạn vui lòng thử lại.',
+      );
+    }
+  }
+
+  static Future<DonHang> ketThucGiaoHang(
+    int donId, {
+    required bool thanhCong,
+    required String anhUrl,
+    int? lyDoId,
+    String ghiChu = '',
+  }) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    if (donId <= 0 ||
+        anhUrl.isEmpty ||
+        (!thanhCong && (lyDoId == null || lyDoId <= 0)) ||
+        ghiChu.length > 500) {
+      throw Exception(
+        'Bạn cần có ảnh bằng chứng, chọn lý do khi thất bại và ghi chú tối đa 500 ký tự.',
+      );
+    }
+    final trangThai = thanhCong ? 'THANH_CONG' : 'THAT_BAI';
+    final res = await _goi(
+      () => http.patch(
+        Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId/trang-thai'),
+        headers: _header(),
+        body: jsonEncode({
+          'trangThai': trangThai,
+          'anhUrl': anhUrl,
+          if (!thanhCong) 'lyDoId': lyDoId,
+          if (ghiChu.trim().isNotEmpty) 'ghiChu': ghiChu.trim(),
+        }),
+      ),
+    );
+    try {
+      final don = DonHang.fromJson(Map<String, dynamic>.from(_docJson(res)));
+      if (don.id != donId || don.trangThai != trangThai) {
+        throw const FormatException();
+      }
+      return don;
+    } catch (_) {
+      throw Exception(
+        'Chưa xác định được kết quả giao hàng. Bạn hãy quay lại danh sách để tải lại.',
+      );
+    }
+  }
+
   static Future<http.Response> _goi(
     Future<http.Response> Function() yeuCau, {
     bool canDangNhap = true,
@@ -138,4 +267,10 @@ class ApiService {
       return 'Lỗi ${res.statusCode}';
     }
   }
+}
+
+class LyDoThatBai {
+  final int id;
+  final String moTa;
+  const LyDoThatBai(this.id, this.moTa);
 }

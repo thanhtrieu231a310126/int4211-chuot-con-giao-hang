@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
 import '../services/api_service.dart';
+import 'ket_qua_giao_screen.dart';
 
 class ChiTietDonScreen extends StatefulWidget {
   final DonHang don;
@@ -30,6 +31,8 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
   String get tenTrangThai => switch (don.trangThai) {
     'DA_LAY_HANG' => 'Đã lấy hàng',
     'DANG_GIAO' => 'Đang giao',
+    'THANH_CONG' => 'Giao thành công',
+    'THAT_BAI' => 'Giao thất bại',
     _ => widget.tenTrangThai,
   };
 
@@ -38,6 +41,18 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
     'DA_LAY_HANG' => 'DANG_GIAO',
     _ => null,
   };
+
+  Future<void> _ketThuc(bool thanhCong) async {
+    final donMoi = await Navigator.of(context).push<DonHang>(
+      MaterialPageRoute(
+        builder: (_) => KetQuaGiaoScreen(don: don, thanhCong: thanhCong),
+      ),
+    );
+    if (!mounted || donMoi == null) return;
+    setState(() => don = donMoi);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Đã xác nhận: $tenTrangThai')));
+  }
 
   Future<void> _capNhat() async {
     final buocTiep = _buocTiep;
@@ -128,7 +143,28 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
       canPop: !_dangCapNhat,
       child: Scaffold(
         appBar: AppBar(title: const Text('Chi tiết đơn')),
-        bottomNavigationBar: _buocTiep == null
+        bottomNavigationBar: don.trangThai == 'DANG_GIAO'
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      FilledButton(
+                        onPressed: () => _ketThuc(true),
+                        child: const Text('Giao thành công'),
+                      ),
+                      OutlinedButton(
+                        onPressed: () => _ketThuc(false),
+                        child: const Text('Giao thất bại'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : _buocTiep == null
             ? null
             : SafeArea(
                 child: Padding(
