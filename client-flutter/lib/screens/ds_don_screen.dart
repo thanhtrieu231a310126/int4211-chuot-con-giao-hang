@@ -64,7 +64,9 @@ class _DsDonScreenState extends State<DsDonScreen> {
   }
 
   Future<void> _taiLai() async {
-    setState(() => _tuongLaiDs = _layDon());
+    setState(() {
+      _tuongLaiDs = _layDon();
+    });
     try {
       await _tuongLaiDs;
     } catch (_) {
@@ -155,12 +157,17 @@ class _DsDonScreenState extends State<DsDonScreen> {
                           vertical: 6,
                         ),
                         child: ListTile(
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ChiTietDonScreen(don: don, tenTrangThai: chu),
-                            ),
-                          ),
+                          onTap: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ChiTietDonScreen(
+                                  don: don,
+                                  tenTrangThai: chu,
+                                ),
+                              ),
+                            );
+                            if (mounted) await _taiLai();
+                          },
                           title: Text(
                             '${don.maDon} - ${don.tenNguoiNhan}',
                             style: const TextStyle(fontWeight: FontWeight.bold),

@@ -69,6 +69,34 @@ class ApiService {
     }
   }
 
+  // Hai buoc dau cua luong giao hang, chua ket thuc don.
+  static Future<DonHang> capNhatTienTrinh(int donId, String trangThai) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    if (donId <= 0 || !['DA_LAY_HANG', 'DANG_GIAO'].contains(trangThai)) {
+      throw Exception(
+        'Thông tin cập nhật đơn không hợp lệ. Bạn vui lòng tải lại danh sách.',
+      );
+    }
+    final res = await _goi(
+      () => http.patch(
+        Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId/trang-thai'),
+        headers: _header(),
+        body: jsonEncode({'trangThai': trangThai}),
+      ),
+    );
+    try {
+      final don = DonHang.fromJson(Map<String, dynamic>.from(_docJson(res)));
+      if (don.id != donId || don.trangThai != trangThai) {
+        throw const FormatException();
+      }
+      return don;
+    } catch (_) {
+      throw Exception(
+        'Chưa xác định được trạng thái đơn sau cập nhật. Bạn hãy quay lại danh sách để tải lại.',
+      );
+    }
+  }
+
   static Future<http.Response> _goi(
     Future<http.Response> Function() yeuCau, {
     bool canDangNhap = true,
@@ -88,6 +116,11 @@ class ApiService {
       throw PhienDangNhapHetHan();
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
+      if (res.statusCode == 409) {
+        throw Exception(
+          '${_docLoi(res)}. Bạn hãy quay lại danh sách để tải lại trạng thái mới nhất.',
+        );
+      }
       throw Exception(_docLoi(res));
     }
     return res;

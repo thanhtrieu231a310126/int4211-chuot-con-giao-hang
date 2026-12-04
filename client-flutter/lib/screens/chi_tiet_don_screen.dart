@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
+import '../services/api_service.dart';
 
-class ChiTietDonScreen extends StatelessWidget {
+class ChiTietDonScreen extends StatefulWidget {
   final DonHang don;
   final String tenTrangThai;
 
@@ -11,6 +12,85 @@ class ChiTietDonScreen extends StatelessWidget {
     required this.don,
     required this.tenTrangThai,
   });
+
+  @override
+  State<ChiTietDonScreen> createState() => _ChiTietDonScreenState();
+}
+
+class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
+  late DonHang don;
+  bool _dangCapNhat = false;
+
+  @override
+  void initState() {
+    super.initState();
+    don = widget.don;
+  }
+
+  String get tenTrangThai => switch (don.trangThai) {
+    'DA_LAY_HANG' => 'Đã lấy hàng',
+    'DANG_GIAO' => 'Đang giao',
+    _ => widget.tenTrangThai,
+  };
+
+  String? get _buocTiep => switch (don.trangThai) {
+    'DA_GAN' => 'DA_LAY_HANG',
+    'DA_LAY_HANG' => 'DANG_GIAO',
+    _ => null,
+  };
+
+  Future<void> _capNhat() async {
+    final buocTiep = _buocTiep;
+    if (_dangCapNhat || buocTiep == null) return;
+    setState(() => _dangCapNhat = true);
+    try {
+      final dongY = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(
+            buocTiep == 'DA_LAY_HANG'
+                ? 'Xác nhận đã lấy hàng'
+                : 'Xác nhận bắt đầu giao',
+          ),
+          content: Text(
+            buocTiep == 'DA_LAY_HANG'
+                ? 'Bạn đã nhận hàng của đơn ${don.maDon}?'
+                : 'Bạn bắt đầu giao đơn ${don.maDon}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Xác nhận'),
+            ),
+          ],
+        ),
+      );
+      if (dongY != true || !mounted) return;
+      final donMoi = await ApiService.capNhatTienTrinh(don.id, buocTiep);
+      if (!mounted) return;
+      setState(() => don = donMoi);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Đã cập nhật đơn ${don.maDon}: $tenTrangThai')),
+      );
+    } on PhienDangNhapHetHan {
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/dang-nhap', (_) => false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(PhienDangNhapHetHan().toString())));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    } finally {
+      if (mounted) setState(() => _dangCapNhat = false);
+    }
+  }
 
   String _hienThi(String giaTri) =>
       giaTri.trim().isEmpty ? 'Chưa có thông tin' : giaTri;
@@ -44,25 +124,45 @@ class ChiTietDonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết đơn')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            _hienThi(don.maDon),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(tenTrangThai, style: Theme.of(context).textTheme.titleMedium),
-          const Divider(height: 28),
-          _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
-          _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
-          _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
-          _thongTin('Tiền thu hộ (COD)', '${_dinhDangTien(don.tienCod)} đ'),
-          _thongTin('Trọng lượng', '${don.trongLuong} kg'),
-          _thongTin('Hạn giao', _hanGiao()),
-        ],
+    return PopScope(
+      canPop: !_dangCapNhat,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Chi tiết đơn')),
+        bottomNavigationBar: _buocTiep == null
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton(
+                    onPressed: _dangCapNhat ? null : _capNhat,
+                    child: Text(
+                      _dangCapNhat
+                          ? 'Đang xử lý…'
+                          : _buocTiep == 'DA_LAY_HANG'
+                          ? 'Đã lấy hàng'
+                          : 'Bắt đầu giao',
+                    ),
+                  ),
+                ),
+              ),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(
+              _hienThi(don.maDon),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(tenTrangThai, style: Theme.of(context).textTheme.titleMedium),
+            const Divider(height: 28),
+            _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
+            _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
+            _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
+            _thongTin('Tiền thu hộ (COD)', '${_dinhDangTien(don.tienCod)} đ'),
+            _thongTin('Trọng lượng', '${don.trongLuong} kg'),
+            _thongTin('Hạn giao', _hanGiao()),
+          ],
+        ),
       ),
     );
   }
