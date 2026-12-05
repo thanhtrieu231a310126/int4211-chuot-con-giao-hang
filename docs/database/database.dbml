@@ -1,85 +1,116 @@
-Table nguoi_dung {
-  id int [pk, increment]
-  email varchar(255) [unique, not null]
-  mat_khau_hash varchar(255) [not null]
-  ho_ten varchar(100) [not null]
-  sdt varchar(20) [not null]
-  vai_tro varchar(20) [not null, note: 'DIEU_PHOI / SHIPPER']
+
+Table "nguoi_dung" {
+  "id" INT [pk, increment]
+  "email" varchar(255) [unique, not null]
+  "mat_khau_hash" varchar(255) [not null]
+  "ho_ten" varchar(100) [not null]
+  "sdt" varchar(20) [not null]
+  "vai_tro" varchar(20) [not null, check: `"vai_tro" IN ('DIEU_PHOI', 'SHIPPER')`, note: 'DIEU_PHOI / SHIPPER']
 }
 
-
-Table khu_vuc {
-  id int [pk, increment]
-  ten varchar(100) [not null]
-  phuong_xa varchar(100) [not null]
+Table "khu_vuc" {
+  "id" INT [pk, increment]
+  "ten" varchar(100) [not null]
+  "phuong_xa" varchar(100) [not null]
 }
 
-
-Table shipper {
-  id int [pk, increment]
-  nguoi_dung_id int [unique, not null, ref: - nguoi_dung.id]
-  bien_so varchar(20) [not null]
-  khu_vuc_phu_trach int [not null, ref: > khu_vuc.id]
-  trang_thai varchar(30) [not null, note: 'SAN_SANG / DANG_GIAO / NGHI']
-  so_don_toi_da int [not null, default: 5, note: 'Máy chủ chặn gán đơn nếu số đơn đang giao vượt mức này']
+Table "shipper" {
+  "id" INT [pk, increment]
+  "nguoi_dung_id" int [unique, not null]
+  "bien_so" varchar(20) [not null]
+  "khu_vuc_phu_trach" int [not null]
+  "trang_thai" varchar(30) [not null, check: `"trang_thai" IN ('RANH', 'BAN', 'NGHI')`, default: 'RANH', note: 'RANH / BAN / NGHI']
+  "so_don_toi_da" int [not null, check: `"so_don_toi_da" > 0`, default: 5, note: 'Máy chủ chặn gán đơn nếu số đơn đang giao vượt mức này']
 }
 
-
-Table giay_to_shipper {
-  id int [pk, increment]
-  shipper_id int [not null, ref: > shipper.id]
-  loai varchar(50) [not null, note: 'CCCD / GPLX / DANG_KY_XE']
-  so_giay_to varchar(50) [not null]
-  anh_url varchar(500)
-  ngay_het_han date
+Table "giay_to_shipper" {
+  "id" INT [pk, increment]
+  "shipper_id" int [not null]
+  "loai" varchar(50) [not null, check: `"loai" IN ('CCCD', 'GPLX', 'DANG_KY_XE')`, note: 'CCCD / GPLX / DANG_KY_XE']
+  "so_giay_to" varchar(50) [not null]
+  "anh_url" varchar(500)
+  "ngay_het_han" date
 }
 
+Table "don_giao" {
+  "id" INT [pk, increment]
+  "ma_van_don" varchar(50) [unique, not null]
+  "nguoi_gui" varchar(100) [note: 'Cột mở rộng']
+  "dia_chi_lay" text [note: 'Cột mở rộng']
+  "nguoi_nhan" varchar(100) [not null]
+  "sdt_nhan" varchar(20) [not null]
+  "dia_chi" text [not null]
+  "khu_vuc_id" int [not null, note: 'Tham chiếu khu_vuc.id, thay cho phuong_xa cũ (vì TP.HCM nhiều quận trùng tên phường)']
+  "trong_luong" decimal(10,2) [not null, check: `"trong_luong" > 0`]
+  "tien_cod" decimal(15,2) [not null, check: `"tien_cod" >= 0`, default: 0]
+  "shipper_id" int [note: 'Nullable khi đơn mới tạo chưa gán shipper']
+  "trang_thai" varchar(30) [not null, check: `"trang_thai" IN (
+      'CHUA_GAN', 'DA_GAN', 'DA_LAY_HANG', 'DANG_GIAO',
+      'THANH_CONG', 'THAT_BAI', 'CHO_GIAO_LAI', 'DA_HOAN_TRA', 'DA_HUY'
+    )`, default: 'CHUA_GAN', note: 'CHUA_GAN / DA_GAN / DA_LAY_HANG / DANG_GIAO / THANH_CONG / THAT_BAI / CHO_GIAO_LAI / DA_HOAN_TRA / DA_HUY']
+  "han_giao" timestamptz [not null]
+  "ghi_chu" text [note: 'Cột mở rộng']
 
-Table don_giao {
-  id int [pk, increment]
-  ma_van_don varchar(50) [unique, not null]
-  nguoi_gui varchar(100) [note: 'Cột mở rộng']
-  dia_chi_lay text [note: 'Cột mở rộng']
-  nguoi_nhan varchar(100) [not null]
-  sdt_nhan varchar(20) [not null]
-  dia_chi text [not null]
-  phuong_xa int [not null, ref: > khu_vuc.id]
-  trong_luong decimal(10,2)
-  tien_cod decimal(15,2) [default: 0]
-  shipper_id int [ref: > shipper.id, note: 'Nullable khi đơn mới tạo chưa gán shipper']
-  trang_thai varchar(30) [not null]
-  han_giao datetime [not null]
-  ghi_chu text [note: 'Cột mở rộng']
+  Indexes {
+    trang_thai [name: "idx_don_giao_trang_thai"]
+    shipper_id [name: "idx_don_giao_shipper_id"]
+    khu_vuc_id [name: "idx_don_giao_khu_vuc_id"]
+  }
 }
 
-
-Table ly_do_that_bai {
-  id int [pk, increment]
-  ma varchar(50) [unique, not null]
-  mo_ta varchar(255) [not null, note: 'Danh mục chuẩn: không liên lạc được, khách từ chối, sai địa chỉ...']
+Table "ly_do_that_bai" {
+  "id" INT [pk, increment]
+  "ma" varchar(50) [unique, not null]
+  "mo_ta" varchar(255) [not null, note: 'Danh mục chuẩn: không liên lạc được, khách từ chối, sai địa chỉ...']
 }
 
+Table "lich_su_trang_thai" {
+  "id" INT [pk, increment]
+  "don_id" int [not null]
+  "trang_thai" varchar(30) [not null, check: `"trang_thai" IN (
+      'CHUA_GAN', 'DA_GAN', 'DA_LAY_HANG', 'DANG_GIAO',
+      'THANH_CONG', 'THAT_BAI', 'CHO_GIAO_LAI', 'DA_HOAN_TRA', 'DA_HUY'
+    )`]
+  "thoi_diem" timestamptz [not null, default: `now()`]
+  "nguoi_cap_nhat" int [not null]
+  "ly_do_id" int [note: 'Cột mở rộng - chỉ điền khi trạng thái là giao thất bại']
+  "ghi_chu" text
+  "anh_url" varchar(500)
 
-Table lich_su_trang_thai {
-  id int [pk, increment]
-  don_id int [not null, ref: > don_giao.id]
-  trang_thai varchar(30) [not null]
-  thoi_diem datetime [not null, default: `now()`]
-  nguoi_cap_nhat int [not null, ref: > nguoi_dung.id]
-  ly_do_id int [ref: > ly_do_that_bai.id, note: 'Cột mở rộng - chỉ điền khi trạng thái là giao thất bại']
-  ghi_chu text
-  anh_url varchar(500)
-  
+  Indexes {
+    don_id [name: "idx_lich_su_trang_thai_don_id"]
+  }
+  Note: 'Chỉ INSERT thêm dòng mới để lưu vết đầy đủ, tuyệt đối không UPDATE/DELETE dòng cũ'
 }
 
+Table "doi_soat_cod" {
+  "id" INT [pk, increment]
+  "shipper_id" int [not null]
+  "ngay" date [not null]
+  "tong_cod" decimal(15,2) [not null, check: `"tong_cod" >= 0`]
+  "da_nop" decimal(15,2) [not null, check: `"da_nop" >= 0`]
+  "chenh_lech" decimal(15,2) [not null]
+  "trang_thai" varchar(30) [not null, check: `"trang_thai" IN ('CHO_DOI_SOAT', 'DA_KHOP', 'CO_CHENH_LECH')`, default: 'CHO_DOI_SOAT', note: 'CHO_DOI_SOAT / DA_KHOP / CO_CHENH_LECH']
 
-Table doi_soat_cod {
-  id int [pk, increment]
-  shipper_id int [not null, ref: > shipper.id]
-  ngay date [not null]
-  tong_cod decimal(15,2) [not null]
-  da_nop decimal(15,2) [not null]
-  chenh_lech decimal(15,2) [not null]
-  trang_thai varchar(30) [not null]
-} 
+  Indexes {
+    (shipper_id, ngay) [unique]
+  }
+}
 
+Ref:"nguoi_dung"."id" <? "shipper"."nguoi_dung_id"
+
+Ref:"khu_vuc"."id" <? "shipper"."khu_vuc_phu_trach"
+
+Ref:"shipper"."id" <? "giay_to_shipper"."shipper_id"
+
+Ref:"khu_vuc"."id" <? "don_giao"."khu_vuc_id"
+
+Ref:"shipper"."id" ?<? "don_giao"."shipper_id"
+
+Ref:"don_giao"."id" <? "lich_su_trang_thai"."don_id"
+
+Ref:"nguoi_dung"."id" <? "lich_su_trang_thai"."nguoi_cap_nhat"
+
+Ref:"ly_do_that_bai"."id" ?<? "lich_su_trang_thai"."ly_do_id"
+
+Ref:"shipper"."id" <? "doi_soat_cod"."shipper_id"
