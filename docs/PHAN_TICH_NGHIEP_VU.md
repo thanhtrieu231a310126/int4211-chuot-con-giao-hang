@@ -375,7 +375,7 @@ Backend giữ bảng chuyển trạng thái theo vai trò. Bước chuyển khô
 | Từ | Sang | Ai được làm | API |
 |---|---|---|---|
 | `CHUA_GAN`, `CHO_GIAO_LAI` | `DA_GAN` | Điều phối | `PATCH /don-giao/:id/gan-shipper` |
-| `CHUA_GAN`, `DA_GAN` | `DA_HUY` | Điều phối | `PATCH /don-giao/:id/trang-thai` (hủy từ `DA_GAN`: đang bổ sung) |
+| `CHUA_GAN`, `DA_GAN` | `DA_HUY` | Điều phối | `PATCH /don-giao/:id/trang-thai`, bắt buộc ghi lý do |
 | `DA_GAN` | `DA_LAY_HANG` | Shipper được gán | `PATCH /don-giao/:id/trang-thai` |
 | `DA_LAY_HANG` | `DANG_GIAO` | Shipper được gán | như trên |
 | `DANG_GIAO` | `THANH_CONG` / `THAT_BAI` | Shipper được gán | như trên |
@@ -393,9 +393,9 @@ Trạng thái shipper: `RANH` (nhận đơn), `BAN` (đang giao), `NGHI` (không
 | BR-02 | Mật khẩu chỉ lưu dạng băm. Đăng nhập sai không cho biết sai email hay sai mật khẩu | bcrypt, thông báo 401 giống nhau |
 | BR-03 | Đơn mới luôn ở trạng thái Chưa gán | giá trị mặc định cột `trang_thai` |
 | BR-04 | **Không gán vượt `so_don_toi_da`**, kể cả khi gọi API trực tiếp bằng Postman hoặc hai người gán cùng lúc | giao dịch + `SELECT ... FOR UPDATE` trên dòng shipper |
-| BR-05 | **Lịch sử trạng thái chỉ được thêm.** Mỗi lần đổi trạng thái thêm một dòng ghi đơn, trạng thái, thời điểm, người làm | code chỉ `INSERT`; trigger CSDL chặn `UPDATE`/`DELETE` (đang bổ sung vào schema) |
+| BR-05 | **Lịch sử trạng thái chỉ được thêm.** Mỗi lần đổi trạng thái thêm một dòng ghi đơn, trạng thái, thời điểm, người làm | code chỉ `INSERT`; trigger CSDL `trg_chan_sua_xoa_lich_su` chặn `UPDATE`/`DELETE` (`docs/database/triggers.sql`) |
 | BR-06 | Shipper chỉ xem và cập nhật đơn đang gán cho chính mình | so `shipper.nguoi_dung_id` với id trong token, trả 403 |
-| BR-07 | Giao thành công hoặc thất bại phải có ảnh. Thất bại phải có lý do trong danh mục chuẩn | `lyDoId` bắt buộc, `anhUrl` phải là link từ kho của hệ thống (bắt buộc có ảnh: đang bổ sung) |
+| BR-07 | Giao thành công hoặc thất bại phải có ảnh. Thất bại phải có lý do trong danh mục chuẩn | `lyDoId` bắt buộc và lưu vào `ly_do_id`; thiếu `anhUrl` trả 400; `anhUrl` phải là link từ kho của hệ thống |
 | BR-08 | Không xóa cứng đơn. Hủy và hoàn trả là trạng thái | không có API DELETE |
 | BR-09 | COD chỉ tính cho đơn giao thành công, tổng theo shipper và ngày | truy vấn tổng hợp trên `don_giao` và lịch sử |
 | BR-10 | Phiếu đối soát có 3 trạng thái: Chờ đối soát, Đã khớp, Có chênh lệch. `chenh_lech = da_nop − tong_cod` | backend tính, app không gửi lên |
@@ -489,10 +489,10 @@ erDiagram
 | `MainActivity`: bàn điều phối đơn chưa gán, lọc phường/xã + chip trọng lượng | UC-03 | `GET /don-giao?trangThai=CHUA_GAN` | Đã có |
 | Dialog chọn shipper: xem đang cầm / tối đa rồi gán | UC-05, UC-06 | `GET /shipper`, `PATCH /don-giao/:id/gan-shipper` | Đã có |
 | `TheoDoiDonActivity`: toàn bộ đơn trong ngày | UC-07 | `GET /don-giao` | Đã có |
-| Chi tiết đơn + lịch sử, xử lý đơn thất bại | UC-07, UC-13 | `GET /don-giao/:id`, `PATCH /don-giao/:id/trang-thai` | Tuần 13 |
-| Tạo/sửa đơn | UC-02 | `POST`, `PUT /don-giao` | Tuần 13 |
-| Quản lý shipper + giấy tờ | UC-04 | `/shipper` | Tuần 14 |
-| Đối soát COD, Báo cáo | UC-15, UC-16 | `/doi-soat`, `/bao-cao/hieu-suat` | Tuần 14 |
+| Chi tiết đơn + lịch sử, xử lý đơn thất bại | UC-07, UC-13 | `GET /don-giao/:id`, `PATCH /don-giao/:id/trang-thai` | Xử lý thất bại và hủy đơn đã có (nhánh `feature/admin-ds-don`); màn hình lịch sử chưa gọi `GET /don-giao/:id` |
+| Tạo/sửa đơn | UC-02 | `POST`, `PUT /don-giao` | Backend sẵn, app chưa làm |
+| Quản lý shipper + giấy tờ | UC-04 | `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Backend sẵn, app chưa làm |
+| Đối soát COD, Báo cáo | UC-15, UC-16 | `/doi-soat`, `/bao-cao/hieu-suat` | Báo cáo có biểu đồ đã có (tính tại app từ `GET /don-giao`); đối soát: backend sẵn, app chưa làm |
 
 ```mermaid
 flowchart LR
@@ -514,8 +514,8 @@ flowchart LR
 | `dang_nhap_screen` (chỉ nhận tài khoản SHIPPER, timeout 60 s vì Render free khởi động chậm) | UC-01 | `POST /auth/dang-nhap` | Đã có, nối API thật |
 | `ds_don_screen`: đơn đang cầm, sắp theo hạn giao + công tắc nhận đơn | UC-08, UC-18 | `GET /shipper/toi/don`, `GET`/`PATCH /shipper/toi` | Danh sách đã có, công tắc tuần 13 |
 | `chi_tiet_don_screen`: thông tin đơn, hạn giao, nút chỉ đường | UC-09 | dữ liệu từ danh sách | Đã có, đang nối Google Maps |
-| Cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Tuần 13 (backend đã sẵn) |
-| COD của tôi + lịch sử đối soát | UC-14 | `GET /shipper/toi/cod` | Tuần 14 |
+| Cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Đã có (nhánh `feature/client-ds-don`) |
+| COD của tôi + lịch sử đối soát | UC-14 | `GET /shipper/toi/cod` | Backend sẵn, app chưa làm |
 
 ```mermaid
 flowchart LR
@@ -539,16 +539,16 @@ flowchart LR
 | `PATCH /don-giao/:id/gan-shipper` | Điều phối | UC-06 | ✅ Chạy trên Render |
 | `GET /shipper` | Điều phối | UC-05 | ✅ Chạy trên Render |
 | `GET /shipper/toi/don` | Shipper | UC-08 | ✅ Chạy trên Render |
-| `PATCH /don-giao/:id/trang-thai` | Shipper, Điều phối | UC-10–13 | 🟡 Code xong, kiểm thử tự động đạt, chờ triển khai |
+| `PATCH /don-giao/:id/trang-thai` (bắt buộc ảnh, hủy từ Đã gán) | Shipper, Điều phối | UC-02, UC-10–13 | 🟡 Code xong, kiểm thử tự động đạt, chờ triển khai |
 | `GET /ly-do-that-bai` | Đã đăng nhập | UC-12 | 🟡 như trên |
 | `POST /upload/anh` | Shipper | UC-17 | 🟡 như trên |
 | `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Shipper | UC-18 | 🟡 như trên |
 | `GET /danh-muc` (trạng thái, lý do thất bại, khu vực) | Đã đăng nhập | dùng chung | 🟡 như trên |
-| `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | ⬜ Tuần 13 |
-| Lọc trọng lượng phía máy chủ (`tuKg`, `denKg`) | Điều phối | UC-03 | ⬜ Tuần 13 (hiện app lọc tại chỗ) |
-| `POST`, `PUT /shipper` | Điều phối | UC-04 | ⬜ Tuần 14 |
-| `GET /shipper/toi/cod`, `GET /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Điều phối | UC-14, UC-15 | ⬜ Tuần 14 |
-| `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | ⬜ Tuần 14 |
+| `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | 🟡 như trên |
+| Lọc phường/xã qua bảng `khu_vuc`, lọc trọng lượng phía máy chủ (`tuKg`, `denKg`) | Điều phối | UC-03 | 🟡 như trên |
+| `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Điều phối | UC-04 | 🟡 như trên |
+| `GET /shipper/toi/cod`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Điều phối | UC-14, UC-15 | 🟡 như trên |
+| `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | 🟡 như trên |
 
 ## 10. Điểm nhấn kỹ thuật
 
@@ -575,7 +575,7 @@ Yêu cầu thứ hai chỉ chạy tiếp sau khi yêu cầu thứ nhất COMMIT.
 ### 10.2. Lịch sử trạng thái append-only (BR-05)
 
 - Mọi thay đổi trạng thái (gán, cập nhật, hủy, giao lại) đều cập nhật `don_giao` **và** thêm một dòng `lich_su_trang_thai` trong cùng một giao dịch. Không bao giờ có chuyện đơn đổi trạng thái mà thiếu dòng lịch sử.
-- Code backend không có câu `UPDATE` hay `DELETE` nào trên bảng lịch sử. CSDL thêm trigger chặn (đang bổ sung vào schema), phòng khi có người sửa tay.
+- Code backend không có câu `UPDATE` hay `DELETE` nào trên bảng lịch sử. CSDL có thêm trigger chặn (`docs/database/triggers.sql`), phòng khi có người sửa tay.
 - Nhờ vậy truy được ai đổi trạng thái, lúc nào, lý do gì, ảnh nào. Bảng này cũng là nguồn tính thời gian giao trung bình (UC-16).
 
 ### 10.3. Các quyết định bảo mật
@@ -600,4 +600,4 @@ Yêu cầu thứ hai chỉ chạy tiếp sau khi yêu cầu thứ nhất COMMIT.
 | 10 | Gán cho shipper đang Nghỉ | 409 |
 | 11 | COD đang giữ | Bằng tổng COD các đơn thành công chưa đối soát trong ngày |
 
-Bộ kiểm thử tự động của backend hiện có 41 ca, chạy trên PostgreSQL thật, bao phủ phần lớn các tình huống trên. Bộ ca kiểm thử đầy đủ do Triều phụ trách.
+Bộ kiểm thử tự động của backend hiện có 82 ca, chạy trên PostgreSQL thật đã nạp `schema.sql`, `triggers.sql` và `seed.sql` của Hưng, bao phủ phần lớn các tình huống trên (kể cả hai yêu cầu gán đồng thời khi shipper chỉ còn một chỗ). Bộ ca kiểm thử đầy đủ do Triều phụ trách.
