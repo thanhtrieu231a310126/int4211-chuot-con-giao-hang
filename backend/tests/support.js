@@ -27,10 +27,11 @@ function token(vaiTro, expiresIn = 600) {
 }
 
 async function send(path, { method = 'GET', auth, body } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+  const multipart = body instanceof FormData;
+  const headers = multipart ? {} : { 'Content-Type': 'application/json' };
   if (auth) headers.Authorization = 'Bearer ' + auth;
   const response = await fetch('http://127.0.0.1:' + server.address().port + path, {
-    method, headers, body: typeof body === 'string' ? body : JSON.stringify(body),
+    method, headers, body: multipart || typeof body === 'string' ? body : JSON.stringify(body),
   });
   return { status: response.status, data: await response.json() };
 }
