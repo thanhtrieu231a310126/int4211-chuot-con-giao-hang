@@ -1,6 +1,6 @@
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { setupOrders } = require('./orders-db');
+const { setupOrders, seedOrders } = require('./orders-db');
 const { request, token } = require('./support');
 
 const pg = setupOrders();
@@ -23,10 +23,7 @@ afterEach(async t => {
 });
 
 test('ASN-01: nhận suất cuối và từ chối đơn vượt tải', async () => {
-  await pg.exec(`
-    INSERT INTO don_giao (id, trang_thai, shipper_id) VALUES
-      (1,'DANG_GIAO',11), (2,'CHUA_GAN',NULL), (3,'CHUA_GAN',NULL)
-  `);
+  await seedOrders(pg, [{ id: 1, status: 'DANG_GIAO', shipper: 11 }, { id: 2 }, { id: 3 }]);
   const assigned = await assign(2, 11, 200);
   assert.equal(assigned.shipper_id, 11);
   assert.equal(assigned.trang_thai, 'DA_GAN');
@@ -42,7 +39,7 @@ test('ASN-02: mã đơn sai, mã shipper lẻ hoặc thiếu', async () => {
 });
 
 test('ASN-03: phân biệt đơn và shipper không tồn tại', async () => {
-  await pg.exec("INSERT INTO don_giao (id, trang_thai) VALUES (1,'CHUA_GAN')");
+  await seedOrders(pg, [{ id: 1 }]);
   const before = await orders();
   assert.equal((await assign(1, 99, 404)).loi, 'Không tìm thấy shipper');
   assert.equal((await assign(99, 11, 404)).loi, 'Không tìm thấy đơn');
@@ -50,17 +47,15 @@ test('ASN-03: phân biệt đơn và shipper không tồn tại', async () => {
 });
 
 test('ASN-04: shipper đang nghỉ dù còn suất', async () => {
-  await pg.exec(`
-    UPDATE shipper SET trang_thai = 'NGHI' WHERE id = 11;
-    INSERT INTO don_giao (id, trang_thai) VALUES (1,'CHUA_GAN');
-  `);
+  await pg.exec("UPDATE shipper SET trang_thai = 'NGHI' WHERE id = 11");
+  await seedOrders(pg, [{ id: 1 }]);
   const before = await orders();
   assert.match((await assign(1, 11, 409)).loi, /đang nghỉ/);
   assert.deepEqual(await orders(), before);
 });
 
 test('ASN-05: giữ shipper cũ khi đơn chưa được phép gán lại', async () => {
-  await pg.exec("INSERT INTO don_giao (id, trang_thai, shipper_id) VALUES (1,'DA_GAN',11),(2,'THAT_BAI',11)");
+  await seedOrders(pg, [{ id: 1, status: 'DA_GAN', shipper: 11 }, { id: 2, status: 'THAT_BAI', shipper: 11 }]);
   const before = await orders();
   for (const row of before) {
     assert.equal((await assign(row.id, 12, 409)).trangThai, row.trang_thai);

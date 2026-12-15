@@ -23,7 +23,7 @@ function setup(query) {
 }
 
 function token(vaiTro, expiresIn = 600) {
-  return jwt.sign({ id: 1, vaiTro }, process.env.JWT_SECRET, { expiresIn });
+  return jwt.sign({ id: vaiTro === 'DIEU_PHOI' ? 3 : 1, vaiTro }, process.env.JWT_SECRET, { expiresIn });
 }
 
 async function send(path, { method = 'GET', auth, body } = {}) {

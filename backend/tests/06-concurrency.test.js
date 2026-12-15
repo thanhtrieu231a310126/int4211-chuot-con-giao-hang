@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { setupOrders } = require('./orders-db');
+const { setupOrders, seedOrders } = require('./orders-db');
 const { send, token } = require('./support');
 
 const pg = setupOrders();
@@ -29,11 +29,8 @@ async function compete(attempts) {
 
 test('ASN-06: hai đơn tranh suất cuối của một shipper', async () => {
   for (let round = 0; round < 3; round++) {
-    await pg.exec(`
-      TRUNCATE lich_su_trang_thai, don_giao;
-      INSERT INTO don_giao (id, trang_thai, shipper_id) VALUES
-        (1,'DA_LAY_HANG',11), (2,'CHUA_GAN',NULL), (3,'CHUA_GAN',NULL);
-    `);
+    await pg.exec('TRUNCATE lich_su_trang_thai, don_giao');
+    await seedOrders(pg, [{ id: 1, status: 'DA_LAY_HANG', shipper: 11 }, { id: 2 }, { id: 3 }]);
     const { winner, error } = await compete([[2, 11], [3, 11]]);
     assert.deepEqual([error.dangCam, error.toiDa], [2, 2]);
     const orders = await pg.query('SELECT id, trang_thai, shipper_id FROM don_giao ORDER BY id');
@@ -48,7 +45,7 @@ test('ASN-06: hai đơn tranh suất cuối của một shipper', async () => {
 });
 
 test('ASN-07: hai shipper cùng được chọn cho một đơn', async () => {
-  await pg.exec("INSERT INTO don_giao (id, trang_thai) VALUES (1,'CHUA_GAN')");
+  await seedOrders(pg, [{ id: 1 }]);
   const { winner, error } = await compete([[1, 11], [1, 12]]);
   assert.equal(error.trangThai, 'DA_GAN');
   const orders = await pg.query('SELECT id, trang_thai, shipper_id FROM don_giao');

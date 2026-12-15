@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { setupOrders } = require('./orders-db');
+const { setupOrders, seedOrders } = require('./orders-db');
 const { request, token } = require('./support');
 
 const pg = setupOrders();
@@ -11,22 +11,24 @@ const toggle = (body, status = 200) => request('/shipper/toi/trang-thai', status
   method: 'PATCH', auth, body,
 });
 
-function seed() {
-  return pg.exec(`
-    UPDATE shipper SET so_don_toi_da = 5 WHERE id = 11;
-    INSERT INTO don_giao (id, trang_thai, shipper_id, han_giao) VALUES
-      (1,'DA_GAN',11,'2026-01-02'),
-      (2,'DA_LAY_HANG',11,'2026-01-01'),
-      (3,'DANG_GIAO',11,'2026-01-02'),
-      (4,'THANH_CONG',11,'2026-01-01'),
-      (5,'DA_GAN',12,'2026-01-01');
-  `);
+async function seed() {
+  await pg.exec('UPDATE shipper SET so_don_toi_da = 5 WHERE id = 11');
+  await seedOrders(pg, [
+    { id: 1, status: 'DA_GAN', shipper: 11 },
+    { id: 2, status: 'DA_LAY_HANG', shipper: 11, due: '2026-01-01' },
+    { id: 3, status: 'DANG_GIAO', shipper: 11 },
+    { id: 4, status: 'THANH_CONG', shipper: 11 },
+    { id: 5, status: 'DA_GAN', shipper: 12, area: 2 },
+  ]);
 }
 
 test('SHP-01: tải theo shipper chỉ tính đơn đang cầm', async () => {
   await seed();
   const rows = await request('/shipper', 200, { auth: dispatch });
   assert.deepEqual(rows.map(row => [row.id, row.so_don_dang_cam]), [[11, 3], [12, 1]]);
+  assert.deepEqual(rows.map(row => [row.ten_khu_vuc, row.phuong_xa]), [
+    ['Trung tâm', 'Bến Thành'], ['Phía Bắc', 'Tân Định'],
+  ]);
   assert.equal(rows[0].so_don_toi_da, 5);
   assert.equal(rows[0].khu_vuc_phu_trach, 1);
   assert.equal(rows[0].trang_thai, 'RANH');
@@ -55,7 +57,7 @@ test('SHP-03: lấy đơn theo token kể cả khi truyền mã shipper khác', 
 });
 
 test('SHP-04: nghỉ vẫn giao đơn cũ, bật lại để nhận đơn mới', async () => {
-  await pg.exec("INSERT INTO don_giao (id,trang_thai,shipper_id) VALUES (1,'DA_GAN',11),(2,'CHUA_GAN',NULL)");
+  await seedOrders(pg, [{ id: 1, status: 'DA_GAN', shipper: 11 }, { id: 2 }]);
   const assign = status => request('/don-giao/2/gan-shipper', status, {
     method: 'PATCH', auth: dispatch, body: { shipperId: 11 },
   });
