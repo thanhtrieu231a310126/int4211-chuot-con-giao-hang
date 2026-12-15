@@ -26,15 +26,20 @@ function token(vaiTro, expiresIn = 600) {
   return jwt.sign({ id: 1, vaiTro }, process.env.JWT_SECRET, { expiresIn });
 }
 
-async function request(path, status, { method = 'GET', auth, body } = {}) {
+async function send(path, { method = 'GET', auth, body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (auth) headers.Authorization = 'Bearer ' + auth;
   const response = await fetch('http://127.0.0.1:' + server.address().port + path, {
     method, headers, body: typeof body === 'string' ? body : JSON.stringify(body),
   });
-  const data = await response.json();
+  return { status: response.status, data: await response.json() };
+}
+
+async function request(path, status, options) {
+  const response = await send(path, options);
+  const data = response.data;
   assert.equal(response.status, status, path + ' ' + JSON.stringify(data));
   return data;
 }
 
-module.exports = { setup, token, request };
+module.exports = { setup, token, request, send };
