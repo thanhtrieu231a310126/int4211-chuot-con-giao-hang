@@ -1,4 +1,8 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Cột kiểu DATE (mã 1082) trả về nguyên chuỗi 'YYYY-MM-DD'. Mặc định thư viện đổi sang Date
+// theo múi giờ máy chủ, ngày 26/11 sẽ thành "2026-11-25T17:00:00Z" khi gửi về app.
+types.setTypeParser(1082, (giaTri) => giaTri);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
