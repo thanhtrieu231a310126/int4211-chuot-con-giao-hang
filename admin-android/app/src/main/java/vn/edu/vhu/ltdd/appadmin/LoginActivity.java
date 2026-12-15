@@ -3,6 +3,9 @@ package vn.edu.vhu.ltdd.appadmin;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
+import android.util.Log;
+import androidx.appcompat.app.AlertDialog;
+import org.json.JSONObject;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -86,7 +89,7 @@ public class LoginActivity extends AppCompatActivity {
                 btnLogin.setEnabled(true);
                 btnLogin.setText("ĐĂNG NHẬP");
 
-                if (response.isSuccessful() && response.body() != null) {
+                if (response.isSuccessful() && response.body() != null && response.body().nguoiDung != null) {
                     ApiService.DangNhapResponse data = response.body();
 
                     // Kiểm tra phân quyền: đúng DIEU_PHOI mới cho vào app Admin
@@ -109,9 +112,33 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(LoginActivity.this, "Tài khoản của bạn là Shipper! Vui lòng dùng App Shipper.", Toast.LENGTH_LONG).show();
                     }
                 } else {
-                    // Sai mật khẩu hoặc tài khoản không tồn tại (mã 401)
-                    tilPassword.setError("Email hoặc mật khẩu không chính xác");
-                    Toast.makeText(LoginActivity.this, "Đăng nhập thất bại (Mã: " + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    int code = response.code();
+                    String loiServer = docThongBaoLoi(response);
+                    Log.w(TAG, "Đăng nhập thất bại HTTP " + code + ": " + loiServer);
+
+                    if (code == 400 || code == 401) {
+
+                        // Lỗi nhập thiếu hoặc sai email/mật khẩu
+                        String thongBao = (loiServer != null) ? loiServer : "Email hoặc mật khẩu không chính xác";
+                        tilPassword.setError(thongBao);
+                        Toast.makeText(LoginActivity.this, thongBao, Toast.LENGTH_SHORT).show();
+                    } else if (code >= 500) {
+                        // Lỗi phía máy chủ Render / Supabase (không báo nhầm sai mật khẩu)
+                        String thongBao = "Máy chủ / Cơ sở dữ liệu (Supabase) đang tạm ngưng hoặc gặp sự cố (Mã: " + code + ").";
+                        if (loiServer != null) {
+                            thongBao += "\nChi tiết: " + loiServer;
+                        }
+                        thongBao += "\n\nNhắc bạn giữ Supabase mở lại dự án (Restore/Resume) nếu bị tạm dừng, rồi bấm Thử lại.";
+                        new AlertDialog.Builder(LoginActivity.this)
+                                .setTitle("Lỗi máy chủ (" + code + ")")
+                                .setMessage(thongBao)
+                                .setPositiveButton("Thử lại", (d, w) -> xuLyDangNhap())
+                                .setNegativeButton("Đóng", null)
+                                .show();
+                    } else {
+                        String thongBao = (loiServer != null) ? loiServer : "Đăng nhập thất bại (Mã: " + code + ")";
+                        Toast.makeText(LoginActivity.this, thongBao, Toast.LENGTH_LONG).show();
+                    }
                 }
             }
 
@@ -119,8 +146,30 @@ public class LoginActivity extends AppCompatActivity {
             public void onFailure(Call<ApiService.DangNhapResponse> call, Throwable t) {
                 btnLogin.setEnabled(true);
                 btnLogin.setText("ĐĂNG NHẬP");
-                Toast.makeText(LoginActivity.this, "Lỗi kết nối mạng: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Log.e(TAG, "Lỗi kết nối khi đăng nhập", t);
+                new AlertDialog.Builder(LoginActivity.this)
+                        .setTitle("Không kết nối được máy chủ")
+                        .setMessage("Vui lòng kiểm tra kết nối mạng hoặc đợi máy chủ Render khởi động lại rồi bấm Thử lại.")
+                        .setPositiveButton("Thử lại", (d, w) -> xuLyDangNhap())
+                        .setNegativeButton("Đóng", null)
+                        .show();
             }
         });
+    }
+
+    // Đọc trường "loi" trong JSON lỗi trả về từ backend
+    private String docThongBaoLoi(Response<?> response) {
+        try {
+            if (response.errorBody() != null) {
+                String raw = response.errorBody().string();
+                JSONObject json = new JSONObject(raw);
+                if (json.has("loi")) {
+                    return json.getString("loi");
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Không đọc được errorBody", e);
+        }
+        return null;
     }
 }
