@@ -1,6 +1,7 @@
 package vn.edu.vhu.ltdd.appadmin;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
@@ -79,6 +80,11 @@ public class TheoDoiDonActivity extends AppCompatActivity {
         goiApiLayTatCaDon();
     }
 
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        goiApiLayTatCaDon();
+    }
     private void goiApiLayTatCaDon() {
         progressBarTheoDoi.setVisibility(View.VISIBLE);
         rvTheoDoiDon.setVisibility(View.GONE);
@@ -159,46 +165,20 @@ public class TheoDoiDonActivity extends AppCompatActivity {
         }
     }
 
-    // Hiển thị chi tiết đơn + các nút xử lý nghiệp vụ cho Điều phối
+    // Mở màn hình 6: Chi tiết đơn hàng
     private void hienThiChiTietDon(ApiService.DonHangApi don) {
-        String shipper = don.ten_shipper != null && !don.ten_shipper.isEmpty() ? don.ten_shipper : "Chưa có";
-        String tt = don.trang_thai != null ? don.trang_thai : "CHUA_GAN";
-
-        String thongTin = "Mã đơn: #" + don.ma_van_don + "\n"
-                + "Khách nhận: " + don.nguoi_nhan + " (" + (don.sdt_nhan != null ? don.sdt_nhan : "") + ")\n"
-                + "Địa chỉ: " + don.dia_chi + ", " + don.phuong_xa + "\n"
-                + "Trọng lượng: " + don.trong_luong + " kg\n"
-                + "Tiền COD: " + don.tien_cod + " đ\n"
-                + "Trạng thái: " + tt + "\n"
-                + "Shipper phụ trách: " + shipper;
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                .setTitle("Chi tiết đơn hàng")
-                .setMessage(thongTin);
-
-        if ("THAT_BAI".equals(tt)) {
-            // Xử lý đơn giao thất bại -> Cho giao lại hoặc Hoàn trả
-            builder.setPositiveButton("Cho giao lại", (d, w) -> {
-                xacNhanDoiTrangThai(don, "CHO_GIAO_LAI",
-                        "Xác nhận cho giao lại đơn #" + don.ma_van_don + "? (Shipper cũ sẽ được gỡ để gán lại)");
-            });
-            builder.setNeutralButton("Hoàn trả", (d, w) -> {
-                xacNhanDoiTrangThai(don, "DA_HOAN_TRA",
-                        "Xác nhận hoàn trả đơn #" + don.ma_van_don + " về kho?");
-            });
-            builder.setNegativeButton("Đóng", null);
-        } else if ("CHUA_GAN".equals(tt)) {
-            // UC-02: Hủy đơn khi còn ở trạng thái Chưa gán
-            builder.setNeutralButton("Hủy đơn", (d, w) -> {
-                xacNhanDoiTrangThai(don, "DA_HUY",
-                        "Bạn có chắc chắn muốn hủy đơn #" + don.ma_van_don + "?");
-            });
-            builder.setPositiveButton("Đóng", null);
-        } else {
-            builder.setPositiveButton("Đóng", null);
-        }
-
-        builder.show();
+        Intent intent = new Intent(TheoDoiDonActivity.this, ChiTietDonActivity.class);
+        intent.putExtra("DON_ID", don.id);
+        intent.putExtra("MA_VAN_DON", don.ma_van_don);
+        intent.putExtra("NGUOI_NHAN", don.nguoi_nhan);
+        intent.putExtra("SDT_NHAN", don.sdt_nhan);
+        intent.putExtra("DIA_CHI", don.dia_chi);
+        intent.putExtra("PHUONG_XA", don.phuong_xa);
+        intent.putExtra("TRONG_LUONG", don.trong_luong);
+        intent.putExtra("TIEN_COD", don.tien_cod);
+        intent.putExtra("TRANG_THAI", don.trang_thai);
+        intent.putExtra("TEN_SHIPPER", don.ten_shipper);
+        startActivity(intent);
     }
 
     // Hộp thoại xác nhận trước khi gọi API đổi trạng thái

@@ -50,6 +50,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Màn hình 6: Chi tiết đơn hàng & Xử lý đơn -->
+        <activity
+            android:name=".ChiTietDonActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
