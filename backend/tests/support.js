@@ -1,0 +1,40 @@
+const { before, after } = require('node:test');
+const { once } = require('node:events');
+const assert = require('node:assert/strict');
+const jwt = require('jsonwebtoken');
+
+// Each test file runs in its own process with an isolated database stub.
+process.env.DATABASE_URL = 'postgres://localhost:1/test';
+process.env.JWT_SECRET = 'local-http-tests';
+const db = require('../src/db');
+let server;
+
+function setup(query) {
+  before(async () => {
+    db.truyVan = query;
+    const app = require('../src/index');
+    server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+  });
+  after(async () => {
+    server?.close();
+    await db.pool.end();
+  });
+}
+
+function token(vaiTro, expiresIn = 600) {
+  return jwt.sign({ id: 1, vaiTro }, process.env.JWT_SECRET, { expiresIn });
+}
+
+async function request(path, status, { method = 'GET', auth, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (auth) headers.Authorization = 'Bearer ' + auth;
+  const response = await fetch('http://127.0.0.1:' + server.address().port + path, {
+    method, headers, body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+  const data = await response.json();
+  assert.equal(response.status, status, path + ' ' + JSON.stringify(data));
+  return data;
+}
+
+module.exports = { setup, token, request };

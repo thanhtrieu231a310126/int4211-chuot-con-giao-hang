@@ -50,5 +50,9 @@ app.use((err, req, res, next) => {
   res.status(500).json({ loi: 'Lỗi máy chủ' });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(TAG, `Server chạy ở cổng ${PORT}`));
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log(TAG, `Server chạy ở cổng ${PORT}`));
+}
+
+module.exports = app;
