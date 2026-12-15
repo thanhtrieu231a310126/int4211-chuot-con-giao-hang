@@ -44,6 +44,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Màn hình 5: Quản lý danh sách Shipper -->
+        <activity
+            android:name=".QuanLyShipperActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

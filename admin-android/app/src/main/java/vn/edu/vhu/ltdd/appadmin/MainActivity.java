@@ -70,6 +70,11 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(MainActivity.this, BaoCaoActivity.class));
         });
 
+        // Bắt sự kiện bấm tab Shipper -> Mở màn hình Quản lý Shipper
+        findViewById(R.id.btnQuanLyShipper).setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, QuanLyShipperActivity.class));
+        });
+
         rvDonHang.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new DonHangAdapter(danhSachHienThi, donHang -> {
