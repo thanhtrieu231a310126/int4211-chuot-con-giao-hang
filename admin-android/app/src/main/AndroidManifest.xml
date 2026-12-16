@@ -62,6 +62,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Thêm mới hoặc sửa Shipper -->
+        <activity
+            android:name=".TaoSuaShipperActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>
