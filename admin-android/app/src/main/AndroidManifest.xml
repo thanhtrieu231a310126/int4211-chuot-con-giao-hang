@@ -56,6 +56,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Tạo mới hoặc sửa thông tin đơn hàng -->
+        <activity
+            android:name=".TaoSuaDonActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

@@ -60,6 +60,11 @@ public class MainActivity extends AppCompatActivity {
         // Bắt sự kiện bấm nút Đăng xuất -> Mở hộp thoại xác nhận
         findViewById(R.id.btnDangXuat).setOnClickListener(v -> hienThiHopThoaiDangXuat());
 
+        // Bắt sự kiện bấm + Tạo đơn -> Mở màn hình Tạo đơn hàng mới
+        findViewById(R.id.btnTaoDon).setOnClickListener(v -> {
+            startActivity(new Intent(MainActivity.this, TaoSuaDonActivity.class));
+        });
+
         // Bắt sự kiện bấm nút Giám sát -> Mở màn hình Theo dõi đơn hàng
         findViewById(R.id.btnTheoDoiDon).setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, TheoDoiDonActivity.class));

@@ -41,6 +41,23 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- Nút Tạo đơn mới -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTaoDon"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#FFEDD5"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="+ Tạo đơn"
+            android:textColor="#C2410C"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp" />
+
         <!-- Nút Đăng xuất -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDangXuat"
@@ -82,19 +99,20 @@
 
     </com.google.android.material.card.MaterialCardView>
     <!-- Hàng nút lọc theo Trọng lượng -->
+    <!-- Vòng xoay tiến trình khi đang kết nối API Render -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
+        android:layout_marginBottom="8dp"
         android:paddingHorizontal="16dp"
-        android:layout_marginBottom="8dp">
+        android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupTrongLuong"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:selectionRequired="true">
+            app:selectionRequired="true"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTatCa"
@@ -126,7 +144,7 @@
                 android:text="Trên 5kg" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
-    <!-- Vòng xoay tiến trình khi đang kết nối API Render -->
+
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
