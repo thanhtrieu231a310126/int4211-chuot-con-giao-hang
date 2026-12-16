@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn hình 4: Báo cáo biểu đồ tỷ lệ đơn & Đối soát COD theo Shipper -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FAF7F2">
+    android:background="#FAF7F2"
+    android:orientation="vertical">
 
     <!-- Header tiêu đề và nút Quay lại -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingTop="20dp"
         android:paddingBottom="14dp">
@@ -43,8 +42,8 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="14dp"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
@@ -64,9 +63,25 @@
                 android:textColor="#71717A"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLamMoiBaoCao"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:backgroundTint="#FFEDD5"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="0dp"
+            android:text="↻"
+            android:textColor="#C2410C"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp" />
     </LinearLayout>
 
-    <!-- Vòng xoay ProgressBar đang tải số liệu -->
+    <!-- Vòng xoay ProgressBar -->
     <ProgressBar
         android:id="@+id/progressBarBaoCao"
         android:layout_width="wrap_content"
@@ -75,6 +90,39 @@
         android:layout_marginVertical="24dp"
         android:indeterminateTint="#F97316"
         android:visibility="gone" />
+
+    <!-- Khối báo lỗi + nút Thử lại khi mất mạng -->
+    <LinearLayout
+        android:id="@+id/layoutLoiBaoCao"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvLoiBaoCao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Không thể kết nối máy chủ Render!"
+            android:textColor="#B91C1C"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnThuLaiBaoCao"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#F97316"
+            android:text="Thử lại"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
 
     <!-- Vùng nội dung cuộn dọc -->
     <ScrollView
@@ -95,28 +143,27 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="14dp"
+                android:orientation="horizontal">
 
-                <!-- Ô 1: Tổng đơn -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="#FFFDF9"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="#F0EBE1"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="#FFFDF9">
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center"
-                        android:paddingVertical="12dp"
-                        android:paddingHorizontal="6dp">
+                        android:orientation="vertical"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
                             android:id="@+id/tvKpiTongDon"
@@ -137,25 +184,24 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Ô 2: Tỷ lệ thành công -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginHorizontal="3dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="#FFFDF9"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="#F0EBE1"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="#FFFDF9">
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center"
-                        android:paddingVertical="12dp"
-                        android:paddingHorizontal="6dp">
+                        android:orientation="vertical"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
                             android:id="@+id/tvKpiTyLe"
@@ -176,25 +222,24 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Ô 3: COD đã thu -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="#FFFDF9"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="#F0EBE1"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="#FFFDF9">
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
                         android:gravity="center"
-                        android:paddingVertical="12dp"
-                        android:paddingHorizontal="6dp">
+                        android:orientation="vertical"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
                             android:id="@+id/tvKpiTongCod"
@@ -221,11 +266,11 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                app:cardBackgroundColor="#FFFDF9"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#F0EBE1"
-                app:strokeWidth="1dp"
-                app:cardBackgroundColor="#FFFDF9">
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -249,18 +294,100 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tiêu đề Bảng đối soát COD -->
+            <!-- Thẻ Hiệu suất 7 ngày & Khu vực (GET /bao-cao/hieu-suat) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="#FFFDF9"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#F0EBE1"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvTieuDeHieuSuat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hiệu suất giao hàng (7 ngày gần nhất)"
+                        android:textColor="#18181B"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvHieuSuatTong"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Đang tải số liệu hiệu suất..."
+                        android:textColor="#52525B"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutHieuSuatKhuVuc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tiêu đề & Nút Lập phiếu đối soát COD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Phiếu đối soát COD"
+                    android:textColor="#18181B"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLapPhieuDoiSoat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:backgroundTint="#F97316"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="12dp"
+                    android:text="+ Lập phiếu"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="10dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutPhieuDoiSoat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- Tiêu đề Bảng tổng hợp nhanh COD theo Shipper -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
-                android:text="Tổng hợp COD theo Shipper"
+                android:text="Tổng hợp COD hiện tại theo Shipper"
                 android:textColor="#18181B"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <!-- Danh sách thẻ COD từng Shipper sẽ được thêm động tại đây -->
             <LinearLayout
                 android:id="@+id/layoutDanhSachCod"
                 android:layout_width="match_parent"
