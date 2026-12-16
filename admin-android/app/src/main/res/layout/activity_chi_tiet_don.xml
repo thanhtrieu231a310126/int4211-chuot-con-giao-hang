@@ -355,13 +355,28 @@
                             app:strokeColor="#FCA5A5" />
                     </LinearLayout>
 
-                    <!-- Nút hủy đơn dành riêng cho đơn CHUA_GAN -->
+                    <!-- Nút Sửa đơn (cho CHUA_GAN, DA_GAN, CHO_GIAO_LAI) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSuaDonChiTiet"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:backgroundTint="#FFEDD5"
+                        android:text="✏️ Sửa thông tin đơn"
+                        android:textColor="#C2410C"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        app:cornerRadius="10dp" />
+
+                    <!-- Nút hủy đơn (cho CHUA_GAN hoặc DA_GAN) -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHuyDonChiTiet"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
                         android:text="Hủy đơn hàng này"
                         android:textColor="#B91C1C"
                         android:textSize="13.5sp"
@@ -380,6 +395,40 @@
                         android:textColor="#71717A"
                         android:textSize="13sp"
                         android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Thẻ 4: Lịch sử trạng thái từ GET /don-giao/:id -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#FFFDF9"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#F0EBE1"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LỊCH SỬ TRẠNG THÁI"
+                        android:textColor="#71717A"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutLichSuDon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
