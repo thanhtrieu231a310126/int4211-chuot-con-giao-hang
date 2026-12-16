@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const { truyVan } = require('./db');
 
 const TAG = '[CHUOT_CON]';
@@ -17,8 +18,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Trang gốc: mở link backend thấy thông báo thay vì lỗi 404
-app.get('/', (req, res) => res.json({ ten: 'Chuot Con API', trangThai: 'ok' }));
+// Trang gốc: trình duyệt thấy trang giới thiệu, app/code gọi vẫn nhận JSON như cũ
+app.get('/', (req, res) => {
+  if (req.accepts(['json', 'html']) === 'html')
+    return res.sendFile(path.join(__dirname, 'trang-chu.html'));
+  res.json({ ten: 'Chuot Con API', trangThai: 'ok' });
+});
 
 // Kiểm tra sức khỏe: Render và thầy mở đường dẫn này để biết server còn sống
 app.get('/health', async (req, res) => {
@@ -37,6 +42,8 @@ app.use('/shipper', require('./routes/shipper'));
 app.use('/ly-do-that-bai', require('./routes/lyDo'));
 app.use('/upload', require('./routes/upload').router);
 app.use('/danh-muc', require('./routes/danhMuc'));
+app.use('/doi-soat', require('./routes/doiSoat'));
+app.use('/bao-cao', require('./routes/baoCao'));
 
 app.use((req, res) => res.status(404).json({ loi: 'Không tìm thấy đường dẫn' }));
 

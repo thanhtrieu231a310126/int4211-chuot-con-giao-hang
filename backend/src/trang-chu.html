@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuột Con API</title>
+<style>
+  :root {
+    --nen: #f6f7f9; --the: #ffffff; --chu: #1c2430; --phu: #5b6675; --vien: #e3e7ec;
+    --nhan: #b4532a; --nhan-nhat: #fbeee7; --xanh: #1f8a4c; --do: #c0392b; --vang: #b7791f;
+    --get: #1f6feb; --post: #1f8a4c; --patch: #b7791f; --put: #8250df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --nen: #12161c; --the: #1b2129; --chu: #e6eaf0; --phu: #9aa5b4; --vien: #2a323d;
+      --nhan: #e58a5c; --nhan-nhat: #2a1f1a; --xanh: #3fb96f; --do: #ef6b5b; --vang: #e0a645;
+      --get: #58a6ff; --post: #3fb96f; --patch: #e0a645; --put: #b389f5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--nen); color: var(--chu);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .khung { max-width: 980px; margin: 0 auto; padding: 32px 16px 48px; }
+
+  /* ===== Đầu trang ===== */
+  .dau { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .logo {
+    width: 56px; height: 56px; border-radius: 16px; background: var(--nhan-nhat);
+    display: grid; place-items: center; font-size: 30px;
+  }
+  h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+  .mo-ta { margin: 2px 0 0; color: var(--phu); }
+
+  /* ===== Trạng thái ===== */
+  .trang-thai { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0; }
+  .o {
+    background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px;
+  }
+  .o .nhan { color: var(--phu); font-size: 13px; }
+  .o .gia-tri { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .den { width: 10px; height: 10px; border-radius: 50%; background: var(--vang); flex: none; }
+  .den.ok { background: var(--xanh); box-shadow: 0 0 0 4px color-mix(in srgb, var(--xanh) 20%, transparent); }
+  .den.loi { background: var(--do); }
+
+  /* ===== Các phần ===== */
+  section { margin-top: 28px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .the { background: var(--the); border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--vien); vertical-align: top; }
+  th { font-size: 13px; color: var(--phu); font-weight: 600; background: color-mix(in srgb, var(--vien) 35%, transparent); }
+  tr:last-child td { border-bottom: none; }
+  code { font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .pt { font: 600 12px ui-monospace, Consolas, monospace; padding: 2px 8px; border-radius: 6px; display: inline-block; min-width: 54px; text-align: center; }
+  .pt.GET { color: var(--get); background: color-mix(in srgb, var(--get) 12%, transparent); }
+  .pt.POST { color: var(--post); background: color-mix(in srgb, var(--post) 12%, transparent); }
+  .pt.PUT { color: var(--put); background: color-mix(in srgb, var(--put) 12%, transparent); }
+  .pt.PATCH { color: var(--patch); background: color-mix(in srgb, var(--patch) 14%, transparent); }
+  .vai-tro { font-size: 13px; color: var(--phu); white-space: nowrap; }
+
+  /* ===== Vòng đời đơn ===== */
+  .vong-doi { padding: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .buoc { border: 1px solid var(--vien); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .buoc.cuoi { border-color: var(--xanh); color: var(--xanh); }
+  .buoc.hong { border-color: var(--do); color: var(--do); }
+  .mui { color: var(--phu); }
+  .ghi-chu { color: var(--phu); font-size: 13px; padding: 0 16px 16px; margin: 0; }
+
+  /* ===== Liên kết + nhóm ===== */
+  .luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .lien-ket { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
+  .lien-ket:hover { background: var(--nhan-nhat); }
+  .lien-ket b { color: var(--nhan); }
+  .lien-ket span { display: block; color: var(--phu); font-size: 13px; }
+  .nhom td:first-child { font-weight: 600; }
+
+  footer { margin-top: 32px; color: var(--phu); font-size: 13px; text-align: center; }
+
+  @media (max-width: 640px) {
+    .an-nho { display: none; }
+    th, td { padding: 9px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="khung">
+
+  <!-- ===== Đầu trang ===== -->
+  <header class="dau">
+    <div class="logo" aria-hidden="true">🐭</div>
+    <div>
+      <h1>Chuột Con API</h1>
+      <p class="mo-ta">Hệ thống điều phối giao hàng chặng cuối nội thành · Đề 6 · INT4211 · Nhóm Chuột Con</p>
+    </div>
+  </header>
+
+  <!-- ===== Trạng thái máy chủ (lấy trực tiếp từ /health) ===== -->
+  <div class="trang-thai">
+    <div class="o"><div class="nhan">Máy chủ</div><div class="gia-tri"><span class="den" id="den-may"></span><span id="may">Đang kiểm tra…</span></div></div>
+    <div class="o"><div class="nhan">Cơ sở dữ liệu</div><div class="gia-tri"><span class="den" id="den-csdl"></span><span id="csdl">Đang kiểm tra…</span></div></div>
+    <div class="o"><div class="nhan">Kiểm tra lúc</div><div class="gia-tri" id="luc">–</div></div>
+  </div>
+
+  <!-- ===== Danh sách API ===== -->
+  <section>
+    <h2>Các API đang chạy</h2>
+    <div class="the">
+      <table>
+        <thead><tr><th>Phương thức</th><th>Đường dẫn</th><th>Vai trò</th><th class="an-nho">Dùng cho</th></tr></thead>
+        <tbody id="ds-api"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== Vòng đời đơn ===== -->
+  <section>
+    <h2>Vòng đời một đơn giao</h2>
+    <div class="the">
+      <div class="vong-doi">
+        <span class="buoc">Chưa gán</span><span class="mui">→</span>
+        <span class="buoc">Đã gán</span><span class="mui">→</span>
+        <span class="buoc">Đã lấy hàng</span><span class="mui">→</span>
+        <span class="buoc">Đang giao</span><span class="mui">→</span>
+        <span class="buoc cuoi">Thành công</span><span class="mui">/</span>
+        <span class="buoc hong">Thất bại</span><span class="mui">→</span>
+        <span class="buoc">Chờ giao lại</span><span class="mui">/</span>
+        <span class="buoc">Đã hoàn trả</span>
+      </div>
+      <p class="ghi-chu">Máy chủ chặn mọi bước nhảy cóc (409), chặn gán vượt số đơn tối đa của shipper bằng khóa dòng trong transaction, và lưu lịch sử chỉ-thêm cho mỗi lần đổi trạng thái.</p>
+    </div>
+  </section>
+
+  <!-- ===== Tài liệu ===== -->
+  <section>
+    <h2>Tài liệu</h2>
+    <div class="the luoi">
+      <a class="lien-ket" href="https://github.com/thanhtrieu231a310126/int4211-chuot-con-giao-hang/blob/main/docs/PHAN_TICH_NGHIEP_VU.md" target="_blank" rel="noopener"><b>Phân tích nghiệp vụ</b><span>18 use case, quy tắc nghiệp vụ, ERD, màn hình</span></a>
+      <a class="lien-ket" href="https://github.com/thanhtrieu231a310126/int4211-chuot-con-giao-hang/blob/main/backend/api.md" target="_blank" rel="noopener"><b>Tài liệu API</b><span>Body, phản hồi và mã lỗi của từng API</span></a>
+      <a class="lien-ket" href="https://github.com/thanhtrieu231a310126/int4211-chuot-con-giao-hang" target="_blank" rel="noopener"><b>Mã nguồn</b><span>Backend, app Admin (Android), app Shipper (Flutter)</span></a>
+    </div>
+  </section>
+
+  <!-- ===== Nhóm ===== -->
+  <section>
+    <h2>Nhóm thực hiện</h2>
+    <div class="the">
+      <table class="nhom">
+        <tbody>
+          <tr><td>Nguyễn Trọng Bình</td><td>Trưởng nhóm · Backend</td></tr>
+          <tr><td>Nguyễn Quang Đại Hưng</td><td>Cơ sở dữ liệu</td></tr>
+          <tr><td>Trần Phạm Xuân Thành</td><td>App Admin (Android)</td></tr>
+          <tr><td>Lê Hoàng Anh Kiệt</td><td>App Shipper (Flutter)</td></tr>
+          <tr><td>Nguyễn Thị Thanh Triều</td><td>Tài liệu · Kiểm thử</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Các API cần đăng nhập (JWT). Giảng viên cần tài khoản dùng thử vui lòng liên hệ nhóm.</footer>
+</div>
+
+<script>
+  // ===== Danh sách API =====
+  const API = [
+    ['GET', '/health', 'Không cần', 'Kiểm tra máy chủ và CSDL'],
+    ['POST', '/auth/dang-nhap', 'Không cần', 'Đăng nhập, nhận JWT'],
+    ['GET', '/don-giao', 'Điều phối', 'Bàn điều phối, lọc theo trạng thái / phường / shipper / trọng lượng'],
+    ['POST', '/don-giao', 'Điều phối', 'Tạo đơn mới'],
+    ['GET', '/don-giao/:id', 'Cả hai', 'Chi tiết đơn kèm lịch sử trạng thái'],
+    ['PUT', '/don-giao/:id', 'Điều phối', 'Sửa đơn khi shipper chưa lấy hàng'],
+    ['PATCH', '/don-giao/:id/gan-shipper', 'Điều phối', 'Gán đơn, chặn vượt số đơn tối đa'],
+    ['PATCH', '/don-giao/:id/trang-thai', 'Cả hai', 'Cập nhật tiến trình giao, xử lý đơn thất bại, hủy đơn'],
+    ['GET', '/shipper', 'Điều phối', 'Danh sách shipper và số đơn đang cầm'],
+    ['POST', '/shipper', 'Điều phối', 'Thêm shipper kèm tài khoản đăng nhập'],
+    ['GET', '/shipper/:id', 'Điều phối', 'Chi tiết shipper kèm giấy tờ'],
+    ['PUT', '/shipper/:id', 'Điều phối', 'Sửa thông tin, giới hạn số đơn, khóa nhận đơn'],
+    ['POST', '/shipper/:id/giay-to', 'Điều phối', 'Thêm CCCD, GPLX, đăng ký xe'],
+    ['GET', '/shipper/toi', 'Shipper', 'Hồ sơ và trạng thái nhận đơn'],
+    ['GET', '/shipper/toi/don', 'Shipper', 'Đơn đang được gán'],
+    ['PATCH', '/shipper/toi/trang-thai', 'Shipper', 'Bật / tắt nhận đơn'],
+    ['GET', '/shipper/toi/cod', 'Shipper', 'COD đang giữ trong ngày và lịch sử đối soát'],
+    ['POST', '/upload/anh', 'Shipper', 'Tải ảnh bằng chứng giao hàng'],
+    ['GET', '/doi-soat', 'Điều phối', 'Danh sách phiếu đối soát COD'],
+    ['POST', '/doi-soat', 'Điều phối', 'Lập phiếu đối soát, máy chủ tự cộng COD'],
+    ['POST', '/doi-soat/:id/xac-nhan', 'Điều phối', 'Nhập tiền đã nộp, máy chủ tính chênh lệch'],
+    ['GET', '/bao-cao/hieu-suat', 'Điều phối', 'Tỷ lệ thành công, thời gian giao, đơn trễ theo khu vực'],
+    ['GET', '/ly-do-that-bai', 'Cả hai', 'Danh mục lý do giao thất bại'],
+    ['GET', '/danh-muc', 'Cả hai', 'Mọi danh mục: trạng thái, lý do, khu vực'],
+  ];
+  const tbody = document.getElementById('ds-api');
+  for (const [pt, duong, vaiTro, dung] of API) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="pt ${pt}">${pt}</span></td><td><code>${duong}</code></td>` +
+                   `<td class="vai-tro">${vaiTro}</td><td class="an-nho">${dung}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  // ===== Trạng thái máy chủ =====
+  function datTrangThai(id, ok, chu) {
+    document.getElementById('den-' + id).className = 'den ' + (ok ? 'ok' : 'loi');
+    document.getElementById(id).textContent = chu;
+  }
+  fetch('/health')
+    .then(r => r.json())
+    .then(h => {
+      datTrangThai('may', h.trangThai === 'ok', h.trangThai === 'ok' ? 'Đang chạy' : 'Lỗi');
+      datTrangThai('csdl', h.csdl === 'ok', h.csdl === 'ok' ? 'Kết nối tốt' : 'Mất kết nối');
+      document.getElementById('luc').textContent = new Date(h.thoiGian).toLocaleString('vi-VN');
+    })
+    .catch(() => { datTrangThai('may', false, 'Không phản hồi'); datTrangThai('csdl', false, 'Không rõ'); });
+</script>
+</body>
+</html>

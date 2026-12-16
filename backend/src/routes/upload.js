@@ -25,9 +25,15 @@ function nhanAnhAnToan(req, res, next) {
   });
 }
 
+// SUPABASE_URL dán vào Render hay dính khoảng trắng hoặc dấu "/" ở cuối, làm link thành
+// "https://xxx.supabase.co//storage/..." và upload báo lỗi. Cắt bỏ trước khi dùng.
+function supabaseUrl() {
+  return (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+}
+
 // Đường dẫn công khai của ảnh trong bucket (app và trang admin mở trực tiếp được)
 function linkCongKhai(duongDan) {
-  return `${process.env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${duongDan}`;
+  return `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${duongDan}`;
 }
 
 // POST /upload/anh   multipart/form-data, trường "anh" (jpg/png/webp, tối đa 5 MB)
@@ -36,7 +42,8 @@ function linkCongKhai(duongDan) {
 router.post('/anh', xacThuc, choPhep('SHIPPER'), nhanAnhAnToan, boc(async (req, res) => {
   if (!req.file) throw loi(400, 'Thiếu ảnh hoặc sai định dạng (chỉ nhận jpg, png, webp)');
 
-  const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
+  const SUPABASE_URL = supabaseUrl();
+  const SUPABASE_SERVICE_KEY = (process.env.SUPABASE_SERVICE_KEY || '').trim();
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) throw loi(503, 'Máy chủ chưa cấu hình lưu trữ ảnh');
 
   // Tên file do máy chủ đặt: thư mục theo người dùng + thời điểm + chuỗi ngẫu nhiên, không dùng tên app gửi
