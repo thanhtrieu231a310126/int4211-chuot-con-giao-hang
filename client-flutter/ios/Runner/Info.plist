@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Hiển thị vị trí của bạn trên bản đồ khi bạn bấm Vị trí của tôi.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Chụp ảnh bằng chứng để xác nhận kết quả giao hàng.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

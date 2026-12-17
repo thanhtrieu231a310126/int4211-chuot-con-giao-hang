@@ -117,6 +117,7 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
               key: ValueKey(viTri),
               viTri: viTri,
               taoNguonNen: widget.dichVu.taoNguonNen,
+              dichVu: widget.dichVu,
             ),
             const SizedBox(height: 12),
             const Text(

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
 
 const don = DonHang(
   id: 27,
@@ -21,6 +22,27 @@ const don = DonHang(
 );
 
 class DichVuGia extends BanDoService {
+  bool loiViTri = false;
+  @override
+  Future<String> diaChiTaiDiem(LatLng diem) async => '64 Lê Thánh Tôn';
+
+  @override
+  Future<Position> viTriHienTai() async {
+    if (loiViTri) throw Exception('Chưa được cấp quyền vị trí');
+    return Position(
+      latitude: 10.78,
+      longitude: 106.70,
+      timestamp: DateTime(2026),
+      accuracy: 15,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    );
+  }
+
   @override
   final bool hoTroTimViTri;
   int soLanTim = 0;
@@ -205,6 +227,22 @@ void main() {
       await tester.tap(find.byTooltip('Phóng to bản đồ'));
       await tester.pumpAndSettle();
       expect(banDo.mapController!.camera.zoom, 17);
+      await tester.ensureVisible(find.text('Vị trí của tôi'));
+      await tester.tap(find.text('Vị trí của tôi'));
+      await tester.pumpAndSettle();
+      expect(banDo.mapController!.camera.center, const LatLng(10.78, 106.70));
+      expect(
+        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers.length,
+        2,
+      );
+      await tester.tap(find.text('Về điểm giao'));
+      await tester.pumpAndSettle();
+      expect(banDo.mapController!.camera.center, const LatLng(10.776, 106.701));
+      dichVu.loiViTri = true;
+      await tester.tap(find.text('Vị trí của tôi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa được cấp quyền vị trí'), findsOneWidget);
+      expect(banDo.mapController!.camera.center, const LatLng(10.776, 106.701));
       expect(find.textContaining('Vị trí gợi ý từ địa chỉ'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

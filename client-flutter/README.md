@@ -43,3 +43,9 @@ File maps-config.android.json cũ được giữ riêng và ignore, app không �
 Test: flutter test --no-pub test/ban_do_test.dart. Tọa độ/tile/launch trong widget test được giả lập; cần kiểm tra nền thật trên Android riêng.
 
 Tài liệu: https://docs.fleaflet.dev/tile-servers/using-openstreetmap-direct và https://operations.osmfoundation.org/policies/tiles/.
+
+## Vị trí của tôi và đối chiếu điểm giao
+- Chỉ khi bấm Vị trí của tôi, app xin quyền khi sử dụng và lấy một vị trí mới (timeout20giây). Chấm xanh và sai số hiển thị trên màn; không theo dõi nền hoặc gửi tọa độ shipper lên backend. Bấm Về điểm giao đưa camera về điểm đỏ, zoom16.
+- Thiết bị tắtGPS/từ chối quyền/khóa quyền/lấy vị trí thất bại đều báo hướng dẫn, vẫn xem được điểm giao. Máy ảo có thể trả tọa độ mô phỏng, không phải vị trí thật của người dùng.
+- Câu tìm địa chỉ đã loại phần bị lặp (vd phường), vẫn giữ nguyên địa chỉ backend. App tra ngược tọa độ để hiện địa chỉ tìm được cho người dùng đối chiếu. Đây chưa phải xác minh đúng số nhà; nếu không khớp cần hỏi người nhận/điều phối. Không tự ghi tọa độ vào đơn hoặc dùng GPS shipper thay điểm giao.
+- Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
