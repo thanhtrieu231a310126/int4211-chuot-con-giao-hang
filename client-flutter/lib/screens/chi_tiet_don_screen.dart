@@ -205,6 +205,12 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
             _thongTin('Tiền thu hộ (COD)', '${_dinhDangTien(don.tienCod)} đ'),
             _thongTin('Trọng lượng', '${don.trongLuong} kg'),
             _thongTin('Hạn giao', _hanGiao()),
+            _thongTin(
+              'Ghi chú giao hàng',
+              don.ghiChu.trim().isEmpty
+                  ? 'Không có ghi chú giao hàng'
+                  : don.ghiChu,
+            ),
           ],
         ),
       ),

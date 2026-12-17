@@ -8,6 +8,7 @@ class DonHang {
   final int tienCod;
   final double trongLuong;
   final DateTime? hanGiao;
+  final String ghiChu;
 
   const DonHang({
     this.id = 0,
@@ -19,6 +20,7 @@ class DonHang {
     required this.tienCod,
     this.trongLuong = 0,
     this.hanGiao,
+    this.ghiChu = '',
   });
 
   factory DonHang.fromJson(Map<String, dynamic> j) {
@@ -34,6 +36,7 @@ class DonHang {
       tienCod: docSo(j['tien_cod']).round(),
       trongLuong: docSo(j['trong_luong']),
       hanGiao: DateTime.tryParse((j['han_giao'] ?? '').toString()),
+      ghiChu: j['ghi_chu'] is String ? (j['ghi_chu'] as String).trim() : '',
     );
   }
 

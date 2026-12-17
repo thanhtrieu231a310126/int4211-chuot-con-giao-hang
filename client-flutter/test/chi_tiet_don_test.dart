@@ -21,9 +21,21 @@ void main() {
     'trong_luong': '1.50',
     'trang_thai': 'DA_GAN',
     'han_giao': '2026-11-28T20:30:00.000Z',
+    'ghi_chu': 'Gọi trước khi đến\nGiao tại cổng sau',
   };
 
   tearDown(ApiService.dangXuat);
+
+  test('Ghi chú đọc đúng chuỗi, thiếu/null/sai kiểu để trống', () {
+    expect(
+      DonHang.fromJson(jsonDon).ghiChu,
+      'Gọi trước khi đến\nGiao tại cổng sau',
+    );
+    for (final giaTri in [null, '', '   ', 123, <String, dynamic>{}]) {
+      expect(DonHang.fromJson({...jsonDon, 'ghi_chu': giaTri}).ghiChu, '');
+    }
+    expect(DonHang.fromJson({...jsonDon}..remove('ghi_chu')).ghiChu, '');
+  });
 
   test('Doc han giao ISO, thieu hoac sai dinh dang khong gay loi', () {
     expect(
@@ -58,6 +70,21 @@ void main() {
               .first,
         );
         expect(find.text('29/11/2026 03:30 (giờ Việt Nam)'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Gọi trước khi đến\nGiao tại cổng sau'),
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(find.text('Ghi chú giao hàng'), findsOneWidget);
+        expect(
+          find.text('Gọi trước khi đến\nGiao tại cổng sau'),
+          findsOneWidget,
+        );
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.byType(ChiTietDonScreen), findsNothing);
@@ -83,7 +110,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ChiTietDonScreen(
-          don: DonHang.fromJson({...jsonDon, 'sdt_nhan': '', 'han_giao': null}),
+          don: DonHang.fromJson({
+            ...jsonDon,
+            'sdt_nhan': '',
+            'han_giao': null,
+            'ghi_chu': null,
+          }),
           tenTrangThai: 'Đã gán',
         ),
       ),
@@ -101,6 +133,17 @@ void main() {
           .first,
     );
     expect(find.text('Chưa có thông tin'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Không có ghi chú giao hàng'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Không có ghi chú giao hàng'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
