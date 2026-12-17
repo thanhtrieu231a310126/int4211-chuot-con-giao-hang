@@ -72,10 +72,15 @@ class BanDoService {
     return '$diaChiGon${coThanhPho ? '' : ', Thành phố Hồ Chí Minh'}, Việt Nam';
   }
 
-  static Uri linkChiDuong(String diaChi) => Uri.https(
+  static Uri linkChiDuong(String diaChi, {LatLng? diemGiao}) => Uri.https(
     'www.google.com',
     '/maps/dir/',
-    {'api': '1', 'destination': diaChiTimKiem(diaChi)},
+    {
+      'api': '1',
+      'destination': diemGiao == null
+          ? diaChiTimKiem(diaChi)
+          : '${diemGiao.latitude},${diemGiao.longitude}',
+    },
   );
 
   Future<LatLng?> timViTri(String diaChi) async {
@@ -93,6 +98,12 @@ class BanDoService {
     return null;
   }
 
-  Future<bool> moChiDuong(String diaChi) =>
-      launchUrl(linkChiDuong(diaChi), mode: LaunchMode.externalApplication);
+  Future<bool> moChiDuong(String diaChi) async {
+    final diem = await timViTri(diaChi);
+    if (diem == null) throw StateError('Chưa xác định được điểm giao');
+    return launchUrl(
+      linkChiDuong(diaChi, diemGiao: diem),
+      mode: LaunchMode.externalApplication,
+    );
+  }
 }
