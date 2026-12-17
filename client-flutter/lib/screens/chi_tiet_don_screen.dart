@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/don_hang.dart';
 import '../services/api_service.dart';
 import 'ket_qua_giao_screen.dart';
+import 'ban_do_don_screen.dart';
 
 class ChiTietDonScreen extends StatefulWidget {
   final DonHang don;
@@ -194,6 +195,13 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
             _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
             _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
             _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => BanDoDonScreen(don: don)),
+              ),
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Xem bản đồ giao hàng'),
+            ),
             _thongTin('Tiền thu hộ (COD)', '${_dinhDangTien(don.tienCod)} đ'),
             _thongTin('Trọng lượng', '${don.trongLuong} kg'),
             _thongTin('Hạn giao', _hanGiao()),

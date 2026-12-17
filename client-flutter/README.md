@@ -27,3 +27,19 @@ Lệnh cuối là bài kiểm thử trên Android có hỗ trợ thao tác camer
 `ApiService.taoClientKiemThu` chỉ được đặt trong bài test và xóa ở finally. App thông thường vẫn dùng HTTP client thật; không có dữ liệu đơn giả trong luồng sản phẩm.
 
 Kiểm thử Android với HTTP giả lập không thay cho kiểm thử tải ảnh và lưu kết quả trên backend thật. iOS chưa được kiểm thử trên thiết bị.
+
+## Bản đồ giao hàng OpenStreetMap
+
+Chi tiết đơn → Xem bản đồ giao hàng hiển thị OpenStreetMap bằng flutter_map8.4, có điểm giao gợi ý và nút phóng to/thu nhỏ. Không cần Google Maps SDK, API key hoặc file maps-config. Chạy flutter run bình thường.
+
+Địa chỉ chữ từ backend được geocoding của thiết bị tìm tọa độ, thêm ngữ cảnh TP.HCM/Việt Nam theo phạm vi dự án. Điểm tìm được cần người dùng kiểm tra. Không yêu cầu quyền vị trí hoặc tự cập nhật đơn.
+
+Nút Chỉ đường bằng Google Maps giữ nguyên: mở Maps ngoài bằng URL HTTPS, chỉ gửi địa chỉ, không gửi token/tên/SĐT/COD. Bản đồ nhúng là OpenStreetMap, không phải Google Maps.
+
+Tile HTTPS từ tile.openstreetmap.org, nhận diện com.chuotcon.app_client, cache native tối đa100MB theo HTTP headers qua built-in cache; panBuffer0, không tải hàng loạt/offline. Ghi nguồn © OpenStreetMap contributors hiển thị trên bản đồ và mở trang copyright khi chạm. Nền lỗi có nút tải lại; không tự lặp tải. Dịch vụ công cộng không có SLA, cần đánh giá nhà cung cấp riêng khi mở rộng.
+
+File maps-config.android.json cũ được giữ riêng và ignore, app không đọc nữa. Không tự xóa key hoặc tài khoản Google Cloud của người dùng. iOS chưa build/test trên Windows.
+
+Test: flutter test --no-pub test/ban_do_test.dart. Tọa độ/tile/launch trong widget test được giả lập; cần kiểm tra nền thật trên Android riêng.
+
+Tài liệu: https://docs.fleaflet.dev/tile-servers/using-openstreetmap-direct và https://operations.osmfoundation.org/policies/tiles/.
