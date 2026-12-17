@@ -7,6 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 import '../config/api_config.dart';
 import '../models/don_hang.dart';
+import '../models/cod.dart';
 
 class PhienDangNhapHetHan implements Exception {
   @override
@@ -38,6 +39,24 @@ class ApiService {
   }
 
   static void dangXuat() => token = null;
+
+  static Future<TongQuanCod> layCod({String? ngay}) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final uri = Uri.parse('${ApiConfig.baseUrl}/shipper/toi/cod')
+        .replace(queryParameters: ngay == null ? null : {'ngay': ngay});
+    final res = await _goi(() => _request('GET', uri, headers: _header()));
+    try {
+      final data = TongQuanCod.fromJson(
+        Map<String, dynamic>.from(_docJson(res)),
+      );
+      if (ngay != null && data.ngay != ngay) throw const FormatException();
+      return data;
+    } catch (_) {
+      throw Exception(
+        'Chưa đọc được dữ liệu COD. Bạn hãy tải lại hoặc báo nhóm kiểm tra.',
+      );
+    }
+  }
 
   // render free khoi dong lai cham nen de timeout 60s
   static const _thoiGianCho = Duration(seconds: 60);

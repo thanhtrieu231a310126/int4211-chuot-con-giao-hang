@@ -4,6 +4,7 @@ import '../models/don_hang.dart';
 import '../services/api_service.dart';
 import '../widgets/nhan_don_panel.dart';
 import 'chi_tiet_don_screen.dart';
+import 'cod_screen.dart';
 
 class DsDonScreen extends StatefulWidget {
   const DsDonScreen({super.key});
@@ -111,6 +112,13 @@ class _DsDonScreenState extends State<DsDonScreen> {
       appBar: AppBar(
         title: const Text('Đơn của tôi'),
         actions: [
+          TextButton.icon(
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const CodScreen())),
+            icon: const Icon(Icons.payments_outlined),
+            label: const Text('COD'),
+          ),
           IconButton(
             onPressed: _xacNhanDangXuat,
             tooltip: 'Đăng xuất',
