@@ -1,47 +1,151 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/ban_do_service.dart';
 
 class BanDoOsm extends StatefulWidget {
   final LatLng viTri;
-  final TileProvider Function() taoNguonNen;
   final BanDoService dichVu;
-
+  final ValueChanged<ml.MapLibreMapController>? onMapReady;
   const BanDoOsm({
     super.key,
     required this.viTri,
-    required this.taoNguonNen,
     this.dichVu = const BanDoService(),
+    this.onMapReady,
   });
-
   @override
   State<BanDoOsm> createState() => _BanDoOsmState();
 }
 
 class _BanDoOsmState extends State<BanDoOsm> {
-  final _dieuKhien = MapController();
-  final _taiLai = StreamController<void>.broadcast();
-  late final TileProvider _nguonNen = widget.taoNguonNen();
-  bool _loiNen = false;
-  bool _choBaoLoi = false;
+  ml.MapLibreMapController? _map;
+  late Future<String> _style;
+  late final Future<String> _diaChi;
+  Timer? _choNen;
+  bool _sanSang = false;
+  bool _loi = false;
+  bool _dangLay = false;
   LatLng? _toi;
   double? _saiSo;
-  bool _dangLay = false;
-  late final Future<String> _diaChiDoiChieu;
+  int _lanTai = 0;
+  ml.LatLng _diem(LatLng p) => ml.LatLng(p.latitude, p.longitude);
 
   @override
   void initState() {
     super.initState();
-    _diaChiDoiChieu = widget.dichVu.diaChiTaiDiem(widget.viTri);
+    _diaChi = widget.dichVu.diaChiTaiDiem(widget.viTri);
+    _taiStyle();
+  }
+
+  void _taiStyle() {
+    _style = rootBundle.loadString('assets/maps/vietnam-style.json');
+    _choNen?.cancel();
+    _choNen = Timer(const Duration(seconds: 30), () {
+      if (mounted && !_sanSang) setState(() => _loi = true);
+    });
+  }
+
+  Map<String, dynamic> _cacDiem() => {
+    'type': 'FeatureCollection',
+    'features': [
+      {
+        'type': 'Feature',
+        'properties': {'kind': 'delivery'},
+        'geometry': {
+          'type': 'Point',
+          'coordinates': [widget.viTri.longitude, widget.viTri.latitude],
+        },
+      },
+      if (_toi != null)
+        {
+          'type': 'Feature',
+          'properties': {'kind': 'me'},
+          'geometry': {
+            'type': 'Point',
+            'coordinates': [_toi!.longitude, _toi!.latitude],
+          },
+        },
+    ],
+  };
+
+  Future<void> _styleDaTai() async {
+    final map = _map;
+    if (map == null) return;
+    try {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 0, 48, 32),
+        Paint()..color = const Color(0xffda251d),
+      );
+      final star = ui.Path();
+      for (var i = 0; i < 10; i++) {
+        final radius = i.isEven ? 10.0 : 4.0;
+        final a = -math.pi / 2 + i * math.pi / 5;
+        final x = 24 + math.cos(a) * radius, y = 16 + math.sin(a) * radius;
+        if (i == 0) {
+          star.moveTo(x, y);
+        } else {
+          star.lineTo(x, y);
+        }
+      }
+      star.close();
+      canvas.drawPath(star, Paint()..color = const Color(0xffffff00));
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(48, 32);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      if (!mounted || map != _map) return;
+      await map.addImage('vn-flag', png!.buffer.asUint8List(), false, 1);
+      await map.addGeoJsonSource('app-points', _cacDiem());
+      await map.addCircleLayer(
+        'app-points',
+        'app-point-circles',
+        const ml.CircleLayerProperties(
+          circleRadius: 8,
+          circleColor: [
+            'match',
+            ['get', 'kind'],
+            'delivery',
+            '#e53935',
+            '#1976d2',
+          ],
+          circleStrokeColor: '#ffffff',
+          circleStrokeWidth: 2,
+        ),
+      );
+      if (!mounted || map != _map) return;
+      _choNen?.cancel();
+      setState(() {
+        _sanSang = true;
+        _loi = false;
+      });
+      widget.onMapReady?.call(map);
+    } catch (_) {
+      if (mounted) setState(() => _loi = true);
+    }
+  }
+
+  Future<void> _ve(LatLng p, double zoom) async {
+    try {
+      await _map?.moveCamera(ml.CameraUpdate.newLatLngZoom(_diem(p), zoom));
+    } catch (_) {
+      if (mounted) setState(() => _loi = true);
+    }
   }
 
   Future<void> _viTriToi() async {
-    if (_dangLay) return;
+    if (_dangLay || !_sanSang) return;
     setState(() => _dangLay = true);
     try {
       final p = await widget.dichVu.viTriHienTai();
@@ -52,11 +156,10 @@ class _BanDoOsmState extends State<BanDoOsm> {
           p.longitude.abs() > 180) {
         throw Exception('Thiết bị trả vị trí không hợp lệ. Bạn hãy thử lại.');
       }
-      setState(() {
-        _toi = LatLng(p.latitude, p.longitude);
-        _saiSo = p.accuracy;
-      });
-      _dieuKhien.move(_toi!, 16);
+      _toi = LatLng(p.latitude, p.longitude);
+      setState(() => _saiSo = p.accuracy);
+      await _map?.setGeoJsonSource('app-points', _cacDiem());
+      await _ve(_toi!, 16);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -74,26 +177,34 @@ class _BanDoOsmState extends State<BanDoOsm> {
     }
   }
 
-  void _baoLoiNen() {
-    if (_loiNen || _choBaoLoi) return;
-    _choBaoLoi = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _choBaoLoi = false;
-      if (mounted) setState(() => _loiNen = true);
-    });
+  Future<void> _tongQuan() async {
+    try {
+      await _map?.moveCamera(
+        ml.CameraUpdate.newLatLngBounds(
+          ml.LatLngBounds(
+            southwest: const ml.LatLng(6, 102),
+            northeast: const ml.LatLng(24, 118),
+          ),
+          left: 45,
+          right: 45,
+          top: 20,
+          bottom: 20,
+        ),
+      );
+    } catch (_) {
+      if (mounted) setState(() => _loi = true);
+    }
   }
 
   Future<void> _moNguon() async {
     try {
       if (await launchUrl(
-        Uri.https('www.openstreetmap.org', '/copyright'),
+        Uri.parse('https://openfreemap.org/'),
         mode: LaunchMode.externalApplication,
       )) {
         return;
       }
-    } catch (_) {
-      // Thông báo chung, không đưa lỗi kỹ thuật vào giao diện.
-    }
+    } catch (_) {}
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -105,9 +216,7 @@ class _BanDoOsmState extends State<BanDoOsm> {
 
   @override
   void dispose() {
-    _taiLai.close();
-    _dieuKhien.dispose();
-    // TileLayer sở hữu và dispose _nguonNen.
+    _choNen?.cancel();
     super.dispose();
   }
 
@@ -115,25 +224,29 @@ class _BanDoOsmState extends State<BanDoOsm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Bản đồ OpenStreetMap'),
-      const SizedBox(height: 8),
+      const Text('Bản đồ vector · OpenStreetMap'),
       Wrap(
         spacing: 8,
         children: [
           OutlinedButton.icon(
-            onPressed: _dangLay ? null : _viTriToi,
+            onPressed: _sanSang && !_dangLay ? _viTriToi : null,
             icon: const Icon(Icons.my_location),
             label: Text(_dangLay ? 'Đang lấy vị trí…' : 'Vị trí của tôi'),
           ),
           OutlinedButton.icon(
-            onPressed: () => _dieuKhien.move(widget.viTri, 16),
+            onPressed: _sanSang ? () => _ve(widget.viTri, 16) : null,
             icon: const Icon(Icons.location_on),
             label: const Text('Về điểm giao'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _sanSang ? _tongQuan : null,
+            icon: const Icon(Icons.public),
+            label: const Text('Xem Việt Nam và hai quần đảo'),
           ),
         ],
       ),
       FutureBuilder<String>(
-        future: _diaChiDoiChieu,
+        future: _diaChi,
         builder: (_, s) => Text(
           s.connectionState != ConnectionState.done
               ? 'Đang đối chiếu địa chỉ điểm ghim…'
@@ -148,98 +261,103 @@ class _BanDoOsmState extends State<BanDoOsm> {
         ),
       SizedBox(
         height: 320,
-        child: FlutterMap(
-          mapController: _dieuKhien,
-          options: MapOptions(
-            initialCenter: widget.viTri,
-            initialZoom: 16,
-            minZoom: 3,
-            maxZoom: 19,
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.chuotcon.app_client',
-              tileProvider: _nguonNen,
-              maxNativeZoom: 19,
-              panBuffer: 0,
-              keepBuffer: 1,
-              reset: _taiLai.stream,
-              evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
-              errorTileCallback: (_, _, _) => _baoLoiNen(),
-            ),
-            MarkerLayer(
-              markers: [
-                if (_toi != null)
-                  Marker(
-                    point: _toi!,
-                    width: 28,
-                    height: 28,
-                    child: const Icon(
-                      Icons.my_location,
-                      color: Colors.blue,
-                      semanticLabel: 'Vị trí của tôi',
+        child: FutureBuilder<String>(
+          future: _style,
+          builder: (_, s) {
+            if (s.hasError) {
+              return const Center(
+                child: Text('Chưa tải được cấu hình bản đồ.'),
+              );
+            }
+            if (!s.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return Stack(
+              children: [
+                ml.MapLibreMap(
+                  // PlatformView nằm trong ListView: nhận cử chỉ ngay trong khung
+                  // bản đồ, tránh trang cha giữ thao tác kéo trước native map.
+                  gestureRecognizers: {
+                    Factory<OneSequenceGestureRecognizer>(
+                      () => EagerGestureRecognizer(),
                     ),
+                  },
+                  key: ValueKey(_lanTai),
+                  styleString: s.data!,
+                  initialCameraPosition: ml.CameraPosition(
+                    target: _diem(widget.viTri),
+                    zoom: 16,
                   ),
-                Marker(
-                  point: widget.viTri,
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.bottomCenter,
-                  child: const Icon(
-                    Icons.location_pin,
-                    color: Colors.red,
-                    size: 48,
-                    semanticLabel: 'Điểm giao gợi ý',
+                  minMaxZoomPreference: const ml.MinMaxZoomPreference(3, 19),
+                  trackCameraPosition: true,
+                  onMapCreated: (c) => _map = c,
+                  onStyleLoadedCallback: _styleDaTai,
+                  compassEnabled: true,
+                ),
+                if (!_sanSang && !_loi)
+                  const Center(child: CircularProgressIndicator()),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Column(
+                    children: [
+                      IconButton.filledTonal(
+                        tooltip: 'Phóng to bản đồ',
+                        onPressed: !_sanSang
+                            ? null
+                            : () => _ve(
+                                LatLng(
+                                  _map!.cameraPosition!.target.latitude,
+                                  _map!.cameraPosition!.target.longitude,
+                                ),
+                                (_map!.cameraPosition!.zoom + 1).clamp(3, 19),
+                              ),
+                        icon: const Icon(Icons.add),
+                      ),
+                      IconButton.filledTonal(
+                        tooltip: 'Thu nhỏ bản đồ',
+                        onPressed: !_sanSang
+                            ? null
+                            : () => _ve(
+                                LatLng(
+                                  _map!.cameraPosition!.target.latitude,
+                                  _map!.cameraPosition!.target.longitude,
+                                ),
+                                (_map!.cameraPosition!.zoom - 1).clamp(3, 19),
+                              ),
+                        icon: const Icon(Icons.remove),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton.filledTonal(
-                      tooltip: 'Phóng to bản đồ',
-                      onPressed: () => _dieuKhien.move(
-                        _dieuKhien.camera.center,
-                        (_dieuKhien.camera.zoom + 1).clamp(3, 19),
-                      ),
-                      icon: const Icon(Icons.add),
-                    ),
-                    IconButton.filledTonal(
-                      tooltip: 'Thu nhỏ bản đồ',
-                      onPressed: () => _dieuKhien.move(
-                        _dieuKhien.camera.center,
-                        (_dieuKhien.camera.zoom - 1).clamp(3, 19),
-                      ),
-                      icon: const Icon(Icons.remove),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SimpleAttributionLayer.singleLink(
-              text: '© OpenStreetMap contributors',
-              textStyle: const TextStyle(fontSize: 11),
-              onTap: _moNguon,
-            ),
-          ],
+            );
+          },
         ),
       ),
-      if (_loiNen) ...[
-        const SizedBox(height: 8),
+      TextButton(
+        onPressed: _moNguon,
+        child: const Text(
+          'OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors',
+          style: TextStyle(fontSize: 11),
+        ),
+      ),
+      const Text(
+        'Điểm đỏ: điểm giao gợi ý · Điểm xanh: vị trí của tôi',
+        style: TextStyle(fontSize: 12),
+      ),
+      if (_loi) ...[
         const Text(
-          'Một phần nền bản đồ chưa tải được. Bạn hãy kiểm tra mạng và tải lại, hoặc dùng nút chỉ đường Google Maps.',
+          'Chưa tải được bản đồ đầy đủ. Hãy kiểm tra mạng và tải lại, hoặc dùng chỉ đường Google Maps.',
         ),
         TextButton(
-          onPressed: () {
-            setState(() => _loiNen = false);
-            _taiLai.add(null);
-          },
+          onPressed: () => setState(() {
+            _sanSang = false;
+            _loi = false;
+            _map = null;
+            _lanTai++;
+            _taiStyle();
+          }),
           child: const Text('Tải lại bản đồ'),
         ),
       ],

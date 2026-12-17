@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:app_client/models/don_hang.dart';
 import 'package:app_client/screens/ban_do_don_screen.dart';
@@ -8,9 +7,7 @@ import 'package:app_client/services/ban_do_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:geolocator/geolocator.dart';
 
 const don = DonHang(
   id: 27,
@@ -22,27 +19,6 @@ const don = DonHang(
 );
 
 class DichVuGia extends BanDoService {
-  bool loiViTri = false;
-  @override
-  Future<String> diaChiTaiDiem(LatLng diem) async => '64 Lê Thánh Tôn';
-
-  @override
-  Future<Position> viTriHienTai() async {
-    if (loiViTri) throw Exception('Chưa được cấp quyền vị trí');
-    return Position(
-      latitude: 10.78,
-      longitude: 106.70,
-      timestamp: DateTime(2026),
-      accuracy: 15,
-      altitude: 0,
-      altitudeAccuracy: 0,
-      heading: 0,
-      headingAccuracy: 0,
-      speed: 0,
-      speedAccuracy: 0,
-    );
-  }
-
   @override
   final bool hoTroTimViTri;
   int soLanTim = 0;
@@ -52,9 +28,6 @@ class DichVuGia extends BanDoService {
   Future<bool> Function() mo = () async => true;
 
   DichVuGia({this.hoTroTimViTri = false});
-
-  @override
-  TileProvider taoNguonNen() => NguonNenGia();
 
   @override
   Future<LatLng?> timViTri(String diaChi) {
@@ -68,17 +41,6 @@ class DichVuGia extends BanDoService {
     diaChiDaMo = diaChi;
     return mo();
   }
-}
-
-// Ảnh một điểm chỉ dùng trong test; không tải tile thật hoặc giả lập dữ liệu app.
-class NguonNenGia extends TileProvider {
-  final anh = MemoryImage(
-    base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-    ),
-  );
-  @override
-  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => anh;
 }
 
 void main() {
@@ -119,7 +81,7 @@ void main() {
       find.textContaining('Thiết bị này chưa hỗ trợ tìm vị trí'),
       findsOneWidget,
     );
-    expect(find.byType(FlutterMap), findsNothing);
+    expect(find.text('Bản đồ vector · OpenStreetMap'), findsNothing);
     expect(dichVu.soLanTim, 0);
     await tester.tap(find.text('Chỉ đường bằng Google Maps'));
     await tester.pumpAndSettle();
@@ -191,62 +153,13 @@ void main() {
     await moMan(tester, dichVu);
     await tester.pumpAndSettle();
     expect(find.textContaining('Chưa tìm được vị trí'), findsOneWidget);
-    expect(find.byType(FlutterMap), findsNothing);
+    expect(find.text('Bản đồ vector · OpenStreetMap'), findsNothing);
     dichVu.tim = () async => null;
     await tester.tap(find.text('Tìm lại vị trí'));
     await tester.pumpAndSettle();
     expect(dichVu.soLanTim, 2);
     expect(find.textContaining('Chưa tìm được vị trí'), findsOneWidget);
   });
-
-  testWidgets(
-    'OpenStreetMap không cần key, đúng tọa độ/marker/ghi nguồn và phóng to được',
-    (tester) async {
-      final dichVu = DichVuGia(hoTroTimViTri: true);
-      await moMan(tester, dichVu);
-      await tester.pumpAndSettle();
-      final banDo = tester.widget<FlutterMap>(find.byType(FlutterMap));
-      expect(banDo.options.initialCenter, const LatLng(10.776, 106.701));
-      final marker = tester
-          .widget<MarkerLayer>(find.byType(MarkerLayer))
-          .markers
-          .single;
-      expect(marker.point, const LatLng(10.776, 106.701));
-      expect(
-        find.textContaining('OpenStreetMap contributors', findRichText: true),
-        findsOneWidget,
-      );
-      final nen = tester.widget<TileLayer>(find.byType(TileLayer));
-      expect(nen.urlTemplate, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
-      expect(
-        nen.tileProvider.headers['User-Agent'],
-        contains('com.chuotcon.app_client'),
-      );
-      expect(nen.panBuffer, 0);
-      await tester.ensureVisible(find.byTooltip('Phóng to bản đồ'));
-      await tester.tap(find.byTooltip('Phóng to bản đồ'));
-      await tester.pumpAndSettle();
-      expect(banDo.mapController!.camera.zoom, 17);
-      await tester.ensureVisible(find.text('Vị trí của tôi'));
-      await tester.tap(find.text('Vị trí của tôi'));
-      await tester.pumpAndSettle();
-      expect(banDo.mapController!.camera.center, const LatLng(10.78, 106.70));
-      expect(
-        tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers.length,
-        2,
-      );
-      await tester.tap(find.text('Về điểm giao'));
-      await tester.pumpAndSettle();
-      expect(banDo.mapController!.camera.center, const LatLng(10.776, 106.701));
-      dichVu.loiViTri = true;
-      await tester.tap(find.text('Vị trí của tôi'));
-      await tester.pumpAndSettle();
-      expect(find.text('Chưa được cấp quyền vị trí'), findsOneWidget);
-      expect(banDo.mapController!.camera.center, const LatLng(10.776, 106.701));
-      expect(find.textContaining('Vị trí gợi ý từ địa chỉ'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   testWidgets('Màn nhỏ cuộn được và điều hướng từ chi tiết đúng đơn', (
     tester,

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -49,12 +48,6 @@ class BanDoService {
       p.administrativeArea,
     ].whereType<String>().where((s) => s.trim().isNotEmpty).toSet().join(', ');
   }
-
-  TileProvider taoNguonNen() => NetworkTileProvider(
-    cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(
-      maxCacheSize: 100 * 1024 * 1024,
-    ),
-  );
 
   bool get hoTroTimViTri =>
       !kIsWeb &&

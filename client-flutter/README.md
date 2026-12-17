@@ -28,21 +28,32 @@ Lệnh cuối là bài kiểm thử trên Android có hỗ trợ thao tác camer
 
 Kiểm thử Android với HTTP giả lập không thay cho kiểm thử tải ảnh và lưu kết quả trên backend thật. iOS chưa được kiểm thử trên thiết bị.
 
-## Bản đồ giao hàng OpenStreetMap
+## Bản đồ giao hàng vector
 
-Chi tiết đơn → Xem bản đồ giao hàng hiển thị OpenStreetMap bằng flutter_map8.4, có điểm giao gợi ý và nút phóng to/thu nhỏ. Không cần Google Maps SDK, API key hoặc file maps-config. Chạy flutter run bình thường.
+Chi tiết đơn → Xem bản đồ giao hàng dùng MapLibre Native (`maplibre_gl 0.28.1`) và vector OpenFreeMap/OpenMapTiles từ dữ liệu OpenStreetMap. Không dùng Google Maps SDK/key/billing. Nút Chỉ đường bằng Google Maps vẫn mở ứng dụng ngoài theo địa chỉ đơn.
 
-Địa chỉ chữ từ backend được geocoding của thiết bị tìm tọa độ, thêm ngữ cảnh TP.HCM/Việt Nam theo phạm vi dự án. Điểm tìm được cần người dùng kiểm tra. Không yêu cầu quyền vị trí hoặc tự cập nhật đơn.
+Style được lưu trong `assets/maps/vietnam-style.json`, dựa trên [OpenFreeMap Liberty](https://openfreemap.org/quick_start/). Không dùng tile raster OSM chứa chữ. Nền Natural Earth mức thấp trong style gốc chỉ là ảnh địa hình không nhãn. Ghi nguồn OpenFreeMap / OpenMapTiles / OpenStreetMap được giữ trong bản đồ và dưới khung. Dịch vụ công cộng không có bảo đảm hoạt động liên tục; không tải hàng loạt.
 
-Nút Chỉ đường bằng Google Maps giữ nguyên: mở Maps ngoài bằng URL HTTPS, chỉ gửi địa chỉ, không gửi token/tên/SĐT/COD. Bản đồ nhúng là OpenStreetMap, không phải Google Maps.
+### Chính sách nhãn và cờ
 
-Tile HTTPS từ tile.openstreetmap.org, nhận diện com.chuotcon.app_client, cache native tối đa100MB theo HTTP headers qua built-in cache; panBuffer0, không tải hàng loạt/offline. Ghi nguồn © OpenStreetMap contributors hiển thị trên bản đồ và mở trang copyright khi chạm. Nền lỗi có nút tải lại; không tự lặp tải. Dịch vụ công cộng không có SLA, cần đánh giá nhà cung cấp riêng khi mở rộng.
+- Tên ngoài hai vùng biển kiểm tra ưu tiên `name:vi`, sau đó tên Latin/Anh/gốc. Tên đường và điểm giao TP.HCM được giữ.
+- Hai khung lọc (kinh độ/vĩ độ: 110.5–113.5/15–18 và 111–118/6–12.5) chỉ dùng chọn nhãn, **không phải ranh lãnh thổ hoặc ranh biển**. Không vẽ hai khung đó ra bản đồ.
+- Trong khung, các lớp chữ nền chỉ giữ tên biển tiếng Việt; không vẽ tên hành chính nguồn như Tây Sa, Nam Sa, Tam Sa hoặc tên đường/POI chưa đối chiếu. Không gán tên một quận/huyện thành tên một đảo.
+- Hai lớp riêng hiển thị Quần đảo Hoàng Sa (Việt Nam), Quần đảo Trường Sa (Việt Nam) ở zoom<9.5. Từ zoom9.5 dùng tên đảo tiếng Việt có sẵn trong dữ liệu, thêm cờ đỏ sao vàng. Cờ được tạo bằng Canvas, không phụ thuộc emoji.
+- Chỉ gắn cờ khi `class=island`, có `name:vi`, thuộc khung lọc và tên nằm trong danh sách cho phép trong style. Không gắn cờ tùy tiện cho mọi đảo có tên tiếng Việt trong một khung biển. Hai alias Đảo Đá Lớn B/C được hiển thị là Đá Lớn B/C.
+- Đây là sửa lớp hiển thị chữ/icon, không tô màu che ảnh, không sửa hình đảo/đường bờ/ranh của nguồn. Không gọi sản phẩm là bản đồ ranh giới đã được thẩm định. Chưa xác nhận đủ mọi đảo/đá/bãi; địa danh chưa có tên Việt hoặc chưa nằm trong danh sách cho phép không tự được đoán tên/gắn cờ.
 
-File maps-config.android.json cũ được giữ riêng và ignore, app không đọc nữa. Không tự xóa key hoặc tài khoản Google Cloud của người dùng. iOS chưa build/test trên Windows.
+### Điều khiển và kiểm tra
 
-Test: flutter test --no-pub test/ban_do_test.dart. Tọa độ/tile/launch trong widget test được giả lập; cần kiểm tra nền thật trên Android riêng.
+Điểm đỏ là điểm giao gợi ý từ geocoding thiết bị; không xác minh đúng số nhà. Điểm xanh là vị trí mới lấy khi bấm Vị trí của tôi. Về điểm giao trở lại zoom16; nút tổng quan mở khung đất liền và hai quần đảo. Cấu hình style lỗi/chờ quá30giây có thông báo và nút tải lại; đây không phải xác minh mọi tile mạng đã tải thành công.
 
-Tài liệu: https://docs.fleaflet.dev/tile-servers/using-openstreetmap-direct và https://operations.osmfoundation.org/policies/tiles/.
+```powershell
+flutter test --no-pub
+flutter analyze --no-pub
+flutter test integration_test/ban_do_vector_android_test.dart -d emulator-5554 --no-pub
+```
+
+Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chiếu giả lập; không đăng nhập hoặc sửa đơn backend. Kiểm tra các lớp được render tại Phú Lâm/Trường Sa và tên đường TP.HCM; không thay kiểm kê địa danh toàn quốc. iOS chưa được kiểm thử trên thiết bị.
 
 ## Vị trí của tôi và đối chiếu điểm giao
 - Chỉ khi bấm Vị trí của tôi, app xin quyền khi sử dụng và lấy một vị trí mới (timeout20giây). Chấm xanh và sai số hiển thị trên màn; không theo dõi nền hoặc gửi tọa độ shipper lên backend. Bấm Về điểm giao đưa camera về điểm đỏ, zoom16.

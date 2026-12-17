@@ -113,12 +113,7 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BanDoOsm(
-              key: ValueKey(viTri),
-              viTri: viTri,
-              taoNguonNen: widget.dichVu.taoNguonNen,
-              dichVu: widget.dichVu,
-            ),
+            BanDoOsm(key: ValueKey(viTri), viTri: viTri, dichVu: widget.dichVu),
             const SizedBox(height: 12),
             const Text(
               'Vị trí gợi ý từ địa chỉ. Bạn hãy kiểm tra điểm giao trước khi đi.',
