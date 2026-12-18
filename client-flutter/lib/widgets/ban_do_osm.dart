@@ -177,24 +177,6 @@ class _BanDoOsmState extends State<BanDoOsm> {
     }
   }
 
-  Future<void> _tongQuan() async {
-    try {
-      await _map?.moveCamera(
-        ml.CameraUpdate.newLatLngBounds(
-          ml.LatLngBounds(
-            southwest: const ml.LatLng(6, 102),
-            northeast: const ml.LatLng(24, 118),
-          ),
-          left: 45,
-          right: 45,
-          top: 20,
-          bottom: 20,
-        ),
-      );
-    } catch (_) {
-      if (mounted) setState(() => _loi = true);
-    }
-  }
 
   Future<void> _moNguon() async {
     try {
@@ -237,11 +219,6 @@ class _BanDoOsmState extends State<BanDoOsm> {
             onPressed: _sanSang ? () => _ve(widget.viTri, 16) : null,
             icon: const Icon(Icons.location_on),
             label: const Text('Về điểm giao'),
-          ),
-          OutlinedButton.icon(
-            onPressed: _sanSang ? _tongQuan : null,
-            icon: const Icon(Icons.public),
-            label: const Text('Xem Việt Nam và hai quần đảo'),
           ),
         ],
       ),

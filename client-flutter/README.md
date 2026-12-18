@@ -45,7 +45,7 @@ Style được lưu trong `assets/maps/vietnam-style.json`, dựa trên [OpenFre
 
 ### Điều khiển và kiểm tra
 
-Điểm đỏ là điểm giao gợi ý từ geocoding thiết bị; không xác minh đúng số nhà. Điểm xanh là vị trí mới lấy khi bấm Vị trí của tôi. Về điểm giao trở lại zoom16; nút tổng quan mở khung đất liền và hai quần đảo. Cấu hình style lỗi/chờ quá30giây có thông báo và nút tải lại; đây không phải xác minh mọi tile mạng đã tải thành công.
+Điểm đỏ là điểm giao gợi ý từ geocoding thiết bị; không xác minh đúng số nhà. Điểm xanh là vị trí mới lấy khi bấm Vị trí của tôi. Về điểm giao trở lại zoom16. Cấu hình style lỗi/chờ quá30giây có thông báo và nút tải lại; đây không phải xác minh mọi tile mạng đã tải thành công.
 
 ```powershell
 flutter test --no-pub
