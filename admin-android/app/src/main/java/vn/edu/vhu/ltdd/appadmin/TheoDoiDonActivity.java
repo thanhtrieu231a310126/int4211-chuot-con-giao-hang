@@ -107,16 +107,28 @@ public class TheoDoiDonActivity extends AppCompatActivity {
                     locDonTheoTrangThai();
                     Log.d(TAG, "Tải thành công " + danhSachGoc.size() + " đơn giám sát từ Render");
                 } else {
+                    tvTongSoDon.setText("Lỗi tải dữ liệu (Mã: " + response.code() + ")");
                     Log.e(TAG, "Lỗi từ máy chủ: " + response.code());
-                    Toast.makeText(TheoDoiDonActivity.this, "Lỗi lấy dữ liệu (Mã: " + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    new AlertDialog.Builder(TheoDoiDonActivity.this)
+                            .setTitle("Lỗi máy chủ (" + response.code() + ")")
+                            .setMessage("Không tải được danh sách đơn giám sát.")
+                            .setPositiveButton("Thử lại", (d, w) -> goiApiLayTatCaDon())
+                            .setNegativeButton("Đóng", null)
+                            .show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<ApiService.DonHangApi>> call, Throwable t) {
                 progressBarTheoDoi.setVisibility(View.GONE);
+                tvTongSoDon.setText("Mất kết nối mạng");
                 Log.e(TAG, "Lỗi mạng: " + t.getMessage(), t);
-                Toast.makeText(TheoDoiDonActivity.this, "Không thể kết nối máy chủ Render!", Toast.LENGTH_SHORT).show();
+                new AlertDialog.Builder(TheoDoiDonActivity.this)
+                        .setTitle("Không kết nối được máy chủ")
+                        .setMessage("Vui lòng kiểm tra kết nối mạng rồi bấm Thử lại.")
+                        .setPositiveButton("Thử lại", (d, w) -> goiApiLayTatCaDon())
+                        .setNegativeButton("Đóng", null)
+                        .show();
             }
         });
     }

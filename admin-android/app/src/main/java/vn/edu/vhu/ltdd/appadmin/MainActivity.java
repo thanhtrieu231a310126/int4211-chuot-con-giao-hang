@@ -175,9 +175,12 @@ public class MainActivity extends AppCompatActivity {
                         double kg = 0.0;
                         int cod = 0;
                         try {
-                            if (apiItem.trong_luong != null) kg = Double.parseDouble(apiItem.trong_luong);
-                            if (apiItem.tien_cod != null) cod = (int) Double.parseDouble(apiItem.tien_cod);
-                        } catch (Exception ignored) {}
+                            if (apiItem.trong_luong != null)
+                                kg = Double.parseDouble(apiItem.trong_luong);
+                            if (apiItem.tien_cod != null)
+                                cod = (int) Double.parseDouble(apiItem.tien_cod);
+                        } catch (Exception ignored) {
+                        }
 
                         danhSachGoc.add(new DonHang(
                                 apiItem.id,
@@ -201,20 +204,33 @@ public class MainActivity extends AppCompatActivity {
                         thucHienDangXuat();
                         return;
                     }
+
+                    tvSoLuongDon.setText("Lỗi tải dữ liệu (Mã: " + response.code() + ")");
                     Log.e(TAG, "Lỗi từ máy chủ, mã: " + response.code());
-                    Toast.makeText(MainActivity.this, "Lỗi lấy dữ liệu (Mã: " + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    new androidx.appcompat.app.AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Lỗi máy chủ (" + response.code() + ")")
+                            .setMessage("Không tải được danh sách đơn. Vui lòng thử lại.")
+                            .setPositiveButton("Thử lại", (d, w) -> goiApiLayDanhSachDonThat())
+                            .setNegativeButton("Đóng", null)
+                            .show();
                 }
             }
 
             @Override
             public void onFailure(Call<List<ApiService.DonHangApi>> call, Throwable t) {
-                // Trạng thái 3: LỖI MẠNG
                 progressBar.setVisibility(View.GONE);
+                tvSoLuongDon.setText("Mất kết nối mạng");
                 Log.e(TAG, "Lỗi kết nối mạng: " + t.getMessage(), t);
-                Toast.makeText(MainActivity.this, "Không thể kết nối máy chủ Render!", Toast.LENGTH_SHORT).show();
+                new androidx.appcompat.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("Không kết nối được máy chủ")
+                        .setMessage("Vui lòng kiểm tra Wi-Fi/4G hoặc đợi máy chủ Render khởi động lại rồi bấm Thử lại.")
+                        .setPositiveButton("Thử lại", (d, w) -> goiApiLayDanhSachDonThat())
+                        .setNegativeButton("Đóng", null)
+                        .show();
             }
         });
     }
+
 
     private void taoDuLieuMau() {
         danhSachGoc.add(new DonHang(1, "DH001", "Nguyễn Văn An", "0901112233", "123 Lê Lợi", "Phường Bến Nghé", 1.2, 85000));
@@ -234,18 +250,12 @@ public class MainActivity extends AppCompatActivity {
             boolean hopLePhuong = tuKhoa.isEmpty() || don.getPhuongXa().toLowerCase().contains(tuKhoa);
 
             // Điều kiện 2: Khớp Khoảng trọng lượng
-            boolean hopLeTrongLuong = false;
-            double kg = don.getTrongLuong();
+            String nhomTrongLuong = "TAT_CA";
+            if (idNutChon == R.id.chipNhe) nhomTrongLuong = "NHE";
+            else if (idNutChon == R.id.chipVua) nhomTrongLuong = "VUA";
+            else if (idNutChon == R.id.chipNang) nhomTrongLuong = "NANG";
 
-            if (idNutChon == R.id.chipNhe) {
-                hopLeTrongLuong = (kg < 2.0); // Dưới 2kg
-            } else if (idNutChon == R.id.chipVua) {
-                hopLeTrongLuong = (kg >= 2.0 && kg <= 5.0); // Từ 2kg đến 5kg
-            } else if (idNutChon == R.id.chipNang) {
-                hopLeTrongLuong = (kg > 5.0); // Trên 5kg
-            } else {
-                hopLeTrongLuong = true; // Nút "Tất cả"
-            }
+            boolean hopLeTrongLuong = DieuPhoiUtil.khopNhomTrongLuong(don.getTrongLuong(), nhomTrongLuong);
 
             // Nếu thỏa mãn CẢ HAI điều kiện thì nhận vào danh sách hiển thị
             if (hopLePhuong && hopLeTrongLuong) {
@@ -337,19 +347,11 @@ public class MainActivity extends AppCompatActivity {
     // Hộp thoại xác nhận trước khi gán đơn
     private void xacNhanVaGanDon(DonHang donHang, ApiService.ShipperApi shipper) {
         // Kiểm tra nếu Shipper đang nghỉ
-        if ("NGHI".equals(shipper.trang_thai)) {
+        if (!DieuPhoiUtil.duocPhepGanDon(shipper.trang_thai, shipper.so_don_dang_cam, shipper.so_don_toi_da)) {
+            String lyDo = DieuPhoiUtil.lyDoKhongTheGan(shipper.trang_thai, shipper.so_don_dang_cam, shipper.so_don_toi_da);
             new androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle("Không thể gán đơn!")
-                    .setMessage(shipper.ho_ten + " hiện đang ở trạng thái Nghỉ (tắt nhận đơn). Vui lòng chọn Shipper khác!")
-                    .setPositiveButton("Đã hiểu", null)
-                    .show();
-            return;
-        }
-        // Kiểm tra nếu Shipper đã đầy đơn (Kiểm soát tải trọng theo Đề tài 6)
-        if (shipper.so_don_dang_cam >= shipper.so_don_toi_da) {
-            new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Cảnh báo quá tải!")
-                    .setMessage(shipper.ho_ten + " đã nhận đủ " + shipper.so_don_toi_da + "/" + shipper.so_don_toi_da + " đơn tối đa. Vui lòng chọn Shipper khác!")
+                    .setMessage(shipper.ho_ten + ": " + lyDo)
                     .setPositiveButton("Đã hiểu", null)
                     .show();
             return;
