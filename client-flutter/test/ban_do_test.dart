@@ -44,14 +44,7 @@ class DichVuGia extends BanDoService {
 }
 
 void main() {
-  test('Chỉ đường tới tọa độ điểm giao thay vì tìm lại địa chỉ', () {
-    final uri = BanDoService.linkChiDuong(
-      don.diaChi,
-      diemGiao: const LatLng(10.777, 106.69),
-    );
-    expect(uri.queryParameters['destination'], '10.777,106.69');
-    expect(uri.queryParameters['api'], '1');
-  });
+
   Future<void> moMan(
     WidgetTester tester,
     DichVuGia dichVu, {

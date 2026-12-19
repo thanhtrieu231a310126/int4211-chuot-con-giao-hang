@@ -61,4 +61,4 @@ Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chi�
 - Câu tìm địa chỉ đã loại phần bị lặp (vd phường), vẫn giữ nguyên địa chỉ backend. App tra ngược tọa độ để hiện địa chỉ tìm được cho người dùng đối chiếu. Đây chưa phải xác minh đúng số nhà; nếu không khớp cần hỏi người nhận/điều phối. Không tự ghi tọa độ vào đơn hoặc dùng GPS shipper thay điểm giao.
 - Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
 
-Nút chỉ đường tìm tọa độ từ địa chỉ đơn rồi gửi tọa độ đó sang Google Maps để tránh tìm lại chuỗi địa chỉ ra POI khác. Không tìm được tọa độ thì báo lỗi, không tự gửi điểm thay thế. Tọa độ geocoding vẫn là gợi ý; cần đối chiếu số nhà với điều phối/người nhận trước khi đi.
+Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phần lặp, thêm TP.HCM và Việt Nam) sang Google Maps, không lấy tọa độ geocoder máy làm đích. Ghim trong app là vị trí gần đúng theo tên đường, không xác nhận đúng số nhà.
