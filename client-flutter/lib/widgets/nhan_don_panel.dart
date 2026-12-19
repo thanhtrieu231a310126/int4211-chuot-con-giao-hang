@@ -100,7 +100,7 @@ class _NhanDonPanelState extends State<NhanDonPanel> {
               _dangGui
                   ? 'Đang chờ xác nhận…'
                   : _nhanDon!
-                  ? 'Đang bật nhận đơn mới'
+                  ? 'Bạn đang sẵn sàng nhận đơn, chờ điều phối gán đơn mới'
                   : 'Đang tắt nhận đơn mới',
             ),
             value: _nhanDon!,

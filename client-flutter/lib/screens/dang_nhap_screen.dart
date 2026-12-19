@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'ds_don_screen.dart';
 import '../services/api_service.dart';
 
@@ -28,7 +29,10 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
 
     setState(() => _dangTai = true);
     try {
-      await ApiService.dangNhap(_emailController.text.trim(), _matKhauController.text);
+      await ApiService.dangNhap(
+        _emailController.text.trim(),
+        _matKhauController.text,
+      );
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
@@ -48,57 +52,85 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.delivery_dining, size: 80, color: Colors.orange),
-                const SizedBox(height: 8),
-                const Text('Chuột Con - Shipper',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 32),
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email),
-                    border: OutlineInputBorder(),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.delivery_dining,
+                        size: 80,
+                        color: Colors.orange,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Chuột Con Giao Hàng',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Ứng dụng dành cho nhân viên giao hàng',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54),
+                      ),
+                      const SizedBox(height: 32),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.email),
+                        ),
+                        validator: (v) => (v == null || v.isEmpty)
+                            ? 'Vui lòng nhập email'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _matKhauController,
+                        obscureText: _anMatKhau,
+                        decoration: InputDecoration(
+                          labelText: 'Mật khẩu',
+                          prefixIcon: const Icon(Icons.lock),
+
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _anMatKhau
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () =>
+                                setState(() => _anMatKhau = !_anMatKhau),
+                          ),
+                        ),
+                        validator: (v) => (v == null || v.isEmpty)
+                            ? 'Vui lòng nhập mật khẩu'
+                            : null,
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: _dangTai ? null : _dangNhap,
+                          child: _dangTai
+                              ? const CircularProgressIndicator()
+                              : const Text('ĐĂNG NHẬP'),
+                        ),
+                      ),
+                    ],
                   ),
-                  validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Vui lòng nhập email' : null,
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _matKhauController,
-                  obscureText: _anMatKhau,
-                  decoration: InputDecoration(
-                    labelText: 'Mật khẩu',
-                    prefixIcon: const Icon(Icons.lock),
-                    border: const OutlineInputBorder(),
-                    suffixIcon: IconButton(
-                      icon: Icon(_anMatKhau ? Icons.visibility : Icons.visibility_off),
-                      onPressed: () => setState(() => _anMatKhau = !_anMatKhau),
-                    ),
-                  ),
-                  validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Vui lòng nhập mật khẩu' : null,
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _dangTai ? null : _dangNhap,
-                    child: _dangTai
-                        ? const CircularProgressIndicator()
-                        : const Text('ĐĂNG NHẬP'),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

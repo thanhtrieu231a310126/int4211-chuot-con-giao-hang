@@ -52,7 +52,7 @@ void main() {
       () async {
         await tester.pumpWidget(const MaterialApp(home: DsDonScreen()));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('TEST001 - Người nhận kiểm thử'));
+        await tester.tap(find.text('TEST001'));
         await tester.pumpAndSettle();
         expect(find.byType(ChiTietDonScreen), findsOneWidget);
         expect(find.text('0900000000'), findsOneWidget);
@@ -88,7 +88,7 @@ void main() {
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         expect(find.byType(ChiTietDonScreen), findsNothing);
-        expect(find.text('TEST001 - Người nhận kiểm thử'), findsOneWidget);
+        expect(find.text('TEST001'), findsOneWidget);
       },
       () => MockClient(
         (_) async => http.Response(

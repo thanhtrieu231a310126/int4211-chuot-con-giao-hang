@@ -125,7 +125,7 @@ void main() {
       () async {
         await tester.pumpWidget(const MaterialApp(home: DsDonScreen()));
         await tester.pumpAndSettle();
-        expect(find.text('TEST001 - Kiểm thử'), findsOneWidget);
+        expect(find.text('TEST001'), findsOneWidget);
         expect(find.byType(SwitchListTile), findsNothing);
         expect(find.text('Tải lại trạng thái'), findsOneWidget);
       },

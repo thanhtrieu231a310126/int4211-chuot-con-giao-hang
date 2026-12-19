@@ -177,7 +177,6 @@ class _BanDoOsmState extends State<BanDoOsm> {
     }
   }
 
-
   Future<void> _moNguon() async {
     try {
       if (await launchUrl(
@@ -206,7 +205,7 @@ class _BanDoOsmState extends State<BanDoOsm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Bản đồ vector · OpenStreetMap'),
+      const Text('Điểm giao gần đúng'),
       Wrap(
         spacing: 8,
         children: [
@@ -229,7 +228,7 @@ class _BanDoOsmState extends State<BanDoOsm> {
               ? 'Đang đối chiếu địa chỉ điểm ghim…'
               : s.hasError
               ? 'Chưa đối chiếu được địa chỉ điểm ghim. Hãy kiểm tra với người nhận.'
-              : 'Địa chỉ tìm được: ${s.data}. Hãy đối chiếu với địa chỉ đơn; chưa xác minh đúng số nhà.',
+              : 'Gần: ${s.data}',
         ),
       ),
       if (_saiSo != null)
@@ -320,7 +319,7 @@ class _BanDoOsmState extends State<BanDoOsm> {
         ),
       ),
       const Text(
-        'Điểm đỏ: điểm giao gợi ý · Điểm xanh: vị trí của tôi',
+        'Đỏ: điểm giao gợi ý · Xanh: vị trí của tôi',
         style: TextStyle(fontSize: 12),
       ),
       if (_loi) ...[

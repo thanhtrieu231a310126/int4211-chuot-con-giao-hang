@@ -137,11 +137,12 @@ void main() {
       cho.complete(jsonTra(duLieu()));
       await tester.pumpAndSettle();
       expect(find.text('150.000,25 đ'), findsOneWidget);
-      expect(find.textContaining('chưa trừ tiền đã nộp'), findsOneWidget);
+      expect(find.textContaining('Chưa trừ tiền đã nộp'), findsOneWidget);
       await cuon(tester, 'COD001 · Người nhận thử');
       expect(find.text('COD: 150.000,25 đ'), findsOneWidget);
       await cuon(tester, 'Chênh lệch: -20.000 đ');
-      expect(find.text('01/12/2026 · Có chênh lệch'), findsOneWidget);
+      expect(find.text('01/12/2026'), findsOneWidget);
+      expect(find.text('Có chênh lệch'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
@@ -127,7 +128,7 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
   }
 
   Widget _thongTin(String nhan, String giaTri) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
+    padding: const EdgeInsets.symmetric(vertical: 6),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,6 +159,10 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                         child: const Text('Giao thành công'),
                       ),
                       OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red.shade700,
+                          side: BorderSide(color: Colors.red.shade300),
+                        ),
                         onPressed: () => _ketThuc(false),
                         child: const Text('Giao thất bại'),
                       ),
@@ -190,26 +195,86 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            Text(tenTrangThai, style: Theme.of(context).textTheme.titleMedium),
-            const Divider(height: 28),
-            _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
-            _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
-            _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => BanDoDonScreen(don: don)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                label: Text(tenTrangThai),
+                backgroundColor: don.trangThai == 'THAT_BAI'
+                    ? Colors.red.shade100
+                    : don.trangThai == 'THANH_CONG'
+                    ? Colors.green.shade100
+                    : Colors.orange.shade100,
               ),
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Xem bản đồ giao hàng'),
             ),
-            _thongTin('Tiền thu hộ (COD)', '${_dinhDangTien(don.tienCod)} đ'),
-            _thongTin('Trọng lượng', '${don.trongLuong} kg'),
-            _thongTin('Hạn giao', _hanGiao()),
-            _thongTin(
-              'Ghi chú giao hàng',
-              don.ghiChu.trim().isEmpty
-                  ? 'Không có ghi chú giao hàng'
-                  : don.ghiChu,
+            const Divider(height: 28),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
+                    if (don.sdtNhan.trim().isNotEmpty)
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          try {
+                            final ok = await launchUrl(
+                              Uri(scheme: 'tel', path: don.sdtNhan.trim()),
+                              mode: LaunchMode.externalApplication,
+                            );
+                            if (!ok) throw StateError('phone');
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Chưa mở được ứng dụng gọi điện.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.call_outlined),
+                        label: Text(don.sdtNhan),
+                      )
+                    else
+                      _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
+                    _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => BanDoDonScreen(don: don),
+                        ),
+                      ),
+                      icon: const Icon(Icons.map_outlined),
+                      label: const Text('Xem bản đồ giao hàng'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _thongTin(
+                      'Tiền thu hộ (COD)',
+                      '${_dinhDangTien(don.tienCod)} đ',
+                    ),
+                    _thongTin('Trọng lượng', '${don.trongLuong} kg'),
+                    _thongTin('Hạn giao', _hanGiao()),
+                    _thongTin(
+                      'Ghi chú giao hàng',
+                      don.ghiChu.trim().isEmpty
+                          ? 'Không có ghi chú giao hàng'
+                          : don.ghiChu,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

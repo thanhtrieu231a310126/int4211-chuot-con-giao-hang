@@ -183,7 +183,7 @@ void main() {
       () async {
         await tester.pumpWidget(const MaterialApp(home: DsDonScreen()));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('TEST015 - Người nhận kiểm thử'));
+        await tester.tap(find.text('TEST015'));
         await tester.pumpAndSettle();
         await bamXacNhan(tester, 'Đã lấy hàng');
         await tester.pumpAndSettle();

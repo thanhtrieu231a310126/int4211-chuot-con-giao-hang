@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
+import '../models/cod.dart';
 import '../services/api_service.dart';
 import '../widgets/nhan_don_panel.dart';
 import 'chi_tiet_don_screen.dart';
@@ -168,7 +169,22 @@ class _DsDonScreenState extends State<DsDonScreen> {
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: const [
                             SizedBox(height: 200),
+                            Center(
+                              child: Icon(
+                                Icons.inventory_2_outlined,
+                                size: 64,
+                                color: Colors.orange,
+                              ),
+                            ),
+                            SizedBox(height: 16),
                             Center(child: Text('Chưa có đơn nào được giao')),
+                            Padding(
+                              padding: EdgeInsets.all(20),
+                              child: Text(
+                                'Kéo xuống để tải lại danh sách đơn',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
                           ],
                         )
                       : ListView.builder(
@@ -194,23 +210,48 @@ class _DsDonScreenState extends State<DsDonScreen> {
                                   );
                                   if (mounted) await _taiLai();
                                 },
-                                title: Text(
-                                  '${don.maDon} - ${don.tenNguoiNhan}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                title: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      don.maDon,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.black54,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      don.tenNguoiNhan,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                subtitle: Text(
-                                  '${don.diaChi}\nCOD: ${don.tienCod} đ · ${don.trongLuong} kg',
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 8),
+                                    Text(don.diaChi),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'COD: ${tienCod(don.tienCod)} · ${don.trongLuong} kg',
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Chip(
+                                      label: Text(
+                                        chu,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      backgroundColor: mau,
+                                    ),
+                                  ],
                                 ),
-                                isThreeLine: true,
-                                trailing: Chip(
-                                  label: Text(
-                                    chu,
-                                    style: const TextStyle(color: Colors.white),
-                                  ),
-                                  backgroundColor: mau,
-                                ),
+                                contentPadding: const EdgeInsets.all(16),
                               ),
                             );
                           },

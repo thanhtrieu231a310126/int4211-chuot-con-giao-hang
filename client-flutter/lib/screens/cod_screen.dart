@@ -71,8 +71,23 @@ class _CodScreenState extends State<CodScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${hienNgayCod(phieu.ngay)} · ${phieu.tenTrangThai}',
+            hienNgayCod(phieu.ngay),
             style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          Chip(
+            avatar: phieu.trangThai != 'CHO_DOI_SOAT' && phieu.chenhLech == 0
+                ? const Icon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                    color: Colors.green,
+                  )
+                : null,
+            label: Text(phieu.tenTrangThai),
+            backgroundColor: phieu.trangThai == 'CHO_DOI_SOAT'
+                ? Colors.orange.shade100
+                : phieu.chenhLech == 0
+                ? Colors.green.shade100
+                : Colors.red.shade100,
           ),
           Text('Tổng trên phiếu: ${tienCod(phieu.tong)}'),
           Text('Đã nộp: ${tienCod(phieu.daNop)}'),
@@ -158,22 +173,34 @@ class _CodScreenState extends State<CodScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      'Ngày ${hienNgayCod(data.ngay)} (giờ Việt Nam)',
+                      'Ngày ${hienNgayCod(data.ngay)}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      'Tổng COD giao thành công',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Card(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Tổng COD giao thành công',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(
+                              tienCod(data.tong),
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            Text('${data.soDon} đơn giao thành công'),
+                          ],
+                        ),
+                      ),
                     ),
-                    Text(
-                      tienCod(data.tong),
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    Text('${data.soDon} đơn giao thành công'),
                     const SizedBox(height: 8),
                     const Text(
-                      'Tổng tiền thu hộ của các đơn giao thành công trong ngày, chưa trừ tiền đã nộp.',
+                      'Chưa trừ tiền đã nộp',
+                      style: TextStyle(color: Colors.black54),
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -226,9 +253,7 @@ class _CodScreenState extends State<CodScreen> {
                       'Lịch sử đối soát gần nhất',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const Text(
-                      'Tối đa 14 phiếu gần nhất, không giới hạn ở ngày đang chọn.',
-                    ),
+
                     if (data.lichSu.isEmpty)
                       const Text('Chưa có lịch sử đối soát.'),
                     for (final phieu in data.lichSu) _phieu(phieu),

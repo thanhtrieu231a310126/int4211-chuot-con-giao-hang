@@ -115,9 +115,7 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
           children: [
             BanDoOsm(key: ValueKey(viTri), viTri: viTri, dichVu: widget.dichVu),
             const SizedBox(height: 12),
-            const Text(
-              'Vị trí gần đúng theo tên đường. Hãy đối chiếu số nhà với người nhận trước khi đi.',
-            ),
+            const Text('Vị trí gần đúng, cần đối chiếu số nhà với người nhận.'),
           ],
         );
       },

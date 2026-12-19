@@ -12,9 +12,43 @@ class AppClient extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Chuột Con Shipper',
+      title: 'Chuột Con Giao Hàng',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.orange, useMaterial3: true),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFFFF7A00),
+          primary: const Color(0xFFE66300),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFFFF8F2),
+        cardTheme: const CardThemeData(
+          margin: EdgeInsets.symmetric(vertical: 8),
+          elevation: 0,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 18,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE8D8CB)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE66300), width: 2),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFE66300),
+            foregroundColor: Colors.white,
+            elevation: 0,
+          ),
+        ),
+        useMaterial3: true,
+      ),
       home: const DangNhapScreen(),
       routes: {'/dang-nhap': (_) => const DangNhapScreen()},
     );
