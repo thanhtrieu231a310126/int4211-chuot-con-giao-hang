@@ -55,7 +55,7 @@ public class DonHangAdapter extends RecyclerView.Adapter<DonHangAdapter.DonHangV
 
         holder.tvMaDon.setText(don.getMaDon());
         holder.tvNguoiNhan.setText(don.getNguoiNhan());
-        holder.tvDiaChi.setText(don.getDiaChi() + ", " + don.getPhuongXa());
+        holder.tvDiaChi.setText(don.getDiaChi() != null ? don.getDiaChi() : "");
         holder.tvTienCod.setText("COD: " + DonHang.dinhDangTien(don.getTienCod()));
         holder.tvTrongLuong.setText(don.getTrongLuong() + " kg");
 

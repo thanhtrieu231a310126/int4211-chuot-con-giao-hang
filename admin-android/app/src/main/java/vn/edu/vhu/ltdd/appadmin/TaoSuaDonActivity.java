@@ -196,7 +196,7 @@ public class TaoSuaDonActivity extends AppCompatActivity {
                 lichHanGiao.get(Calendar.YEAR),
                 lichHanGiao.get(Calendar.HOUR_OF_DAY),
                 lichHanGiao.get(Calendar.MINUTE));
-        btnChonHanGiao.setText("⏰  " + hienThi);
+        btnChonHanGiao.setText(hienThi);
     }
 
     private void docHanGiaoCu(String iso) {

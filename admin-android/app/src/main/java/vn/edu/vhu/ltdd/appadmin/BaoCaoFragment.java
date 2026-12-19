@@ -1,6 +1,7 @@
 package vn.edu.vhu.ltdd.appadmin;
 
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -8,6 +9,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -22,7 +24,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.Legend;
@@ -45,7 +47,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class BaoCaoActivity extends AppCompatActivity {
+public class BaoCaoFragment extends Fragment {
 
     private static final String TAG = "ChuotCon_Admin";
 
@@ -60,39 +62,45 @@ public class BaoCaoActivity extends AppCompatActivity {
     private final List<ApiService.DonHangApi> tatCaDon = new ArrayList<>();
     private final List<ApiService.ShipperApi> tatCaShipper = new ArrayList<>();
 
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_bao_cao);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_bao_cao, container, false);
+    }
 
-        progressBarBaoCao = findViewById(R.id.progressBarBaoCao);
-        scrollBaoCao = findViewById(R.id.scrollBaoCao);
-        layoutLoiBaoCao = findViewById(R.id.layoutLoiBaoCao);
-        tvLoiBaoCao = findViewById(R.id.tvLoiBaoCao);
-        tvTrangThaiBaoCao = findViewById(R.id.tvTrangThaiBaoCao);
-        tvKpiTongDon = findViewById(R.id.tvKpiTongDon);
-        tvKpiTyLe = findViewById(R.id.tvKpiTyLe);
-        tvKpiTongCod = findViewById(R.id.tvKpiTongCod);
-        pieChartDonHang = findViewById(R.id.pieChartDonHang);
-        tvTieuDeHieuSuat = findViewById(R.id.tvTieuDeHieuSuat);
-        tvHieuSuatTong = findViewById(R.id.tvHieuSuatTong);
-        layoutHieuSuatKhuVuc = findViewById(R.id.layoutHieuSuatKhuVuc);
-        layoutPhieuDoiSoat = findViewById(R.id.layoutPhieuDoiSoat);
-        layoutDanhSachCod = findViewById(R.id.layoutDanhSachCod);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        findViewById(R.id.btnQuayLai).setOnClickListener(v -> finish());
-        findViewById(R.id.btnLamMoiBaoCao).setOnClickListener(v -> taiDuLieuBaoCao());
-        findViewById(R.id.btnThuLaiBaoCao).setOnClickListener(v -> taiDuLieuBaoCao());
-        findViewById(R.id.btnLapPhieuDoiSoat).setOnClickListener(v -> moDialogLapPhieuDoiSoat());
+        progressBarBaoCao = view.findViewById(R.id.progressBarBaoCao);
+        scrollBaoCao = view.findViewById(R.id.scrollBaoCao);
+        layoutLoiBaoCao = view.findViewById(R.id.layoutLoiBaoCao);
+        tvLoiBaoCao = view.findViewById(R.id.tvLoiBaoCao);
+        tvTrangThaiBaoCao = view.findViewById(R.id.tvTrangThaiBaoCao);
+        tvKpiTongDon = view.findViewById(R.id.tvKpiTongDon);
+        tvKpiTyLe = view.findViewById(R.id.tvKpiTyLe);
+        tvKpiTongCod = view.findViewById(R.id.tvKpiTongCod);
+        pieChartDonHang = view.findViewById(R.id.pieChartDonHang);
+        tvTieuDeHieuSuat = view.findViewById(R.id.tvTieuDeHieuSuat);
+        tvHieuSuatTong = view.findViewById(R.id.tvHieuSuatTong);
+        layoutHieuSuatKhuVuc = view.findViewById(R.id.layoutHieuSuatKhuVuc);
+        layoutPhieuDoiSoat = view.findViewById(R.id.layoutPhieuDoiSoat);
+        layoutDanhSachCod = view.findViewById(R.id.layoutDanhSachCod);
 
-        token = getSharedPreferences("ChuotConPref", MODE_PRIVATE).getString("TOKEN", null);
-        if (token == null || token.isEmpty()) {
-            Toast.makeText(this, "Vui lòng đăng nhập lại!", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
+        view.findViewById(R.id.btnLamMoiBaoCao).setOnClickListener(v -> taiDuLieuBaoCao());
+        view.findViewById(R.id.btnThuLaiBaoCao).setOnClickListener(v -> taiDuLieuBaoCao());
+        view.findViewById(R.id.btnLapPhieuDoiSoat).setOnClickListener(v -> moDialogLapPhieuDoiSoat());
+
+        token = requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).getString("TOKEN", null);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (token != null && !token.isEmpty()) {
+            taiDuLieuBaoCao();
         }
-
-        taiDuLieuBaoCao();
     }
 
     private void taiDuLieuBaoCao() {
@@ -104,7 +112,9 @@ public class BaoCaoActivity extends AppCompatActivity {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.layDanhSachDon("Bearer " + token, null).enqueue(new Callback<List<ApiService.DonHangApi>>() {
             @Override
-            public void onResponse(Call<List<ApiService.DonHangApi>> call, Response<List<ApiService.DonHangApi>> response) {
+            public void onResponse(@NonNull Call<List<ApiService.DonHangApi>> call,
+                                   @NonNull Response<List<ApiService.DonHangApi>> response) {
+                if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
                     tatCaDon.clear();
                     tatCaDon.addAll(response.body());
@@ -117,7 +127,8 @@ public class BaoCaoActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<List<ApiService.DonHangApi>> call, Throwable t) {
+            public void onFailure(@NonNull Call<List<ApiService.DonHangApi>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 Log.e(TAG, "Lỗi mạng khi tải báo cáo", t);
                 hienLoi("Không thể kết nối máy chủ Render!\nVui lòng kiểm tra mạng rồi bấm Thử lại.");
             }
@@ -128,7 +139,9 @@ public class BaoCaoActivity extends AppCompatActivity {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.layDanhSachShipper("Bearer " + token).enqueue(new Callback<List<ApiService.ShipperApi>>() {
             @Override
-            public void onResponse(Call<List<ApiService.ShipperApi>> call, Response<List<ApiService.ShipperApi>> response) {
+            public void onResponse(@NonNull Call<List<ApiService.ShipperApi>> call,
+                                   @NonNull Response<List<ApiService.ShipperApi>> response) {
+                if (!isAdded()) return;
                 progressBarBaoCao.setVisibility(View.GONE);
                 scrollBaoCao.setVisibility(View.VISIBLE);
 
@@ -149,19 +162,21 @@ public class BaoCaoActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<List<ApiService.ShipperApi>> call, Throwable t) {
+            public void onFailure(@NonNull Call<List<ApiService.ShipperApi>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 Log.e(TAG, "Lỗi mạng khi tải Shipper báo cáo", t);
                 hienLoi("Lỗi mạng khi tải danh sách Shipper!");
             }
         });
     }
 
-    // Gọi GET /bao-cao/hieu-suat (mặc định 7 ngày gần nhất)
     private void taiBaoCaoHieuSuat() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.layBaoCaoHieuSuat("Bearer " + token, null, null).enqueue(new Callback<ApiService.BaoCaoHieuSuatResponse>() {
             @Override
-            public void onResponse(Call<ApiService.BaoCaoHieuSuatResponse> call, Response<ApiService.BaoCaoHieuSuatResponse> response) {
+            public void onResponse(@NonNull Call<ApiService.BaoCaoHieuSuatResponse> call,
+                                   @NonNull Response<ApiService.BaoCaoHieuSuatResponse> response) {
+                if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
                     hienThiHieuSuat(response.body());
                 } else {
@@ -170,13 +185,15 @@ public class BaoCaoActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<ApiService.BaoCaoHieuSuatResponse> call, Throwable t) {
+            public void onFailure(@NonNull Call<ApiService.BaoCaoHieuSuatResponse> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 tvHieuSuatTong.setText("Không tải được báo cáo hiệu suất.");
             }
         });
     }
 
     private void hienThiHieuSuat(ApiService.BaoCaoHieuSuatResponse data) {
+        Context ctx = requireContext();
         if (data.tu != null && data.den != null) {
             tvTieuDeHieuSuat.setText("Hiệu suất (" + data.tu + " → " + data.den + ")");
         }
@@ -186,37 +203,39 @@ public class BaoCaoActivity extends AppCompatActivity {
             String tgStr = (t.thoi_gian_tb_phut != null) ? (t.thoi_gian_tb_phut + " phút") : "–";
             tvHieuSuatTong.setText("Tổng: " + t.tong_don + " đơn  •  Thành công: " + tyLeStr
                     + "\nGiao TB: " + tgStr + "  •  Trễ hẹn: " + t.tre_hen + " đơn"
-                    + "\nCOD thành công: " + dinhDangTienLong(Math.round(t.cod_thanh_cong)));
+                    + "\nCOD thành công: " + DieuPhoiUtil.dinhDangTien(Math.round(t.cod_thanh_cong)));
         }
 
         layoutHieuSuatKhuVuc.removeAllViews();
         if (data.theoKhuVuc == null) return;
         for (ApiService.KhuVucHieuSuat kv : data.theoKhuVuc) {
             if (kv.tong_don == 0) continue;
-            TextView tv = new TextView(this);
+            TextView tv = new TextView(ctx);
             String tyLeKv = (kv.ty_le_thanh_cong != null) ? (kv.ty_le_thanh_cong + "%") : "–";
             tv.setText("• " + kv.ten_khu_vuc + " (" + kv.phuong_xa + "): "
                     + kv.thanh_cong + "/" + kv.tong_don + " đơn (" + tyLeKv + ") • Trễ: " + kv.tre_hen);
             tv.setTextColor(Color.parseColor("#18181B"));
-            tv.setTextSize(12.5f);
+            tv.setTextSize(13f);
             tv.setPadding(0, dp(3), 0, dp(3));
             layoutHieuSuatKhuVuc.addView(tv);
         }
     }
 
-    // Gọi GET /doi-soat lấy danh sách phiếu đối soát COD
     private void taiDanhSachPhieuDoiSoat() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.layDanhSachDoiSoat("Bearer " + token, null, null, null).enqueue(new Callback<List<ApiService.PhieuDoiSoatApi>>() {
             @Override
-            public void onResponse(Call<List<ApiService.PhieuDoiSoatApi>> call, Response<List<ApiService.PhieuDoiSoatApi>> response) {
+            public void onResponse(@NonNull Call<List<ApiService.PhieuDoiSoatApi>> call,
+                                   @NonNull Response<List<ApiService.PhieuDoiSoatApi>> response) {
+                if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
                     hienThiDanhSachPhieuDoiSoat(response.body());
                 }
             }
 
             @Override
-            public void onFailure(Call<List<ApiService.PhieuDoiSoatApi>> call, Throwable t) {
+            public void onFailure(@NonNull Call<List<ApiService.PhieuDoiSoatApi>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 Log.e(TAG, "Lỗi tải phiếu đối soát", t);
             }
         });
@@ -225,15 +244,14 @@ public class BaoCaoActivity extends AppCompatActivity {
     private void hienThiDanhSachPhieuDoiSoat(List<ApiService.PhieuDoiSoatApi> ds) {
         layoutPhieuDoiSoat.removeAllViews();
         if (ds.isEmpty()) {
-            TextView tv = new TextView(this);
-            tv.setText("Chưa có phiếu đối soát COD nào. Bấm + Lập phiếu để tạo.");
+            TextView tv = new TextView(requireContext());
+            tv.setText("Chưa có phiếu đối soát COD nào. Bấm Lập phiếu để tạo.");
             tv.setTextColor(Color.parseColor("#71717A"));
-            tv.setTextSize(13f);
+            tv.setTextSize(13.5f);
             layoutPhieuDoiSoat.addView(tv);
             return;
         }
 
-        // Hiển thị tối đa 15 phiếu gần nhất cho gọn màn hình
         int gioiHan = Math.min(ds.size(), 15);
         for (int i = 0; i < gioiHan; i++) {
             themThePhieuDoiSoat(ds.get(i));
@@ -241,7 +259,8 @@ public class BaoCaoActivity extends AppCompatActivity {
     }
 
     private void themThePhieuDoiSoat(ApiService.PhieuDoiSoatApi p) {
-        MaterialCardView card = new MaterialCardView(this);
+        Context ctx = requireContext();
+        MaterialCardView card = new MaterialCardView(ctx);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.bottomMargin = dp(8);
@@ -252,25 +271,24 @@ public class BaoCaoActivity extends AppCompatActivity {
         card.setStrokeColor(Color.parseColor("#F0EBE1"));
         card.setCardBackgroundColor(Color.parseColor("#FFFDF9"));
 
-        LinearLayout box = new LinearLayout(this);
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(14), dp(12), dp(14), dp(12));
 
-        // Hàng 1: Tên shipper + ngày & badge trạng thái
-        LinearLayout hang1 = new LinearLayout(this);
+        LinearLayout hang1 = new LinearLayout(ctx);
         hang1.setOrientation(LinearLayout.HORIZONTAL);
 
-        TextView tvTen = new TextView(this);
+        TextView tvTen = new TextView(ctx);
         tvTen.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         tvTen.setText((p.ten_shipper != null ? p.ten_shipper : "Shipper #" + p.shipper_id) + " • " + p.ngay);
         tvTen.setTextColor(Color.parseColor("#18181B"));
-        tvTen.setTextSize(14f);
+        tvTen.setTextSize(14.5f);
         tvTen.setTypeface(null, Typeface.BOLD);
         hang1.addView(tvTen);
 
-        TextView tvBadge = new TextView(this);
+        TextView tvBadge = new TextView(ctx);
         tvBadge.setPadding(dp(8), dp(2), dp(8), dp(2));
-        tvBadge.setTextSize(11f);
+        tvBadge.setTextSize(11.5f);
         tvBadge.setTypeface(null, Typeface.BOLD);
         if ("DA_KHOP".equals(p.trang_thai)) {
             tvBadge.setText("Đã khớp");
@@ -292,24 +310,24 @@ public class BaoCaoActivity extends AppCompatActivity {
         long daNop = Math.round(docSoThuc(p.da_nop));
         long chenhLech = Math.round(docSoThuc(p.chenh_lech));
 
-        TextView tvTien = new TextView(this);
-        tvTien.setText("Phải thu: " + dinhDangTienLong(tongCod)
-                + "  |  Đã nộp: " + dinhDangTienLong(daNop)
-                + "\nChênh lệch: " + dinhDangTienLong(chenhLech));
+        TextView tvTien = new TextView(ctx);
+        tvTien.setText("Phải thu: " + DieuPhoiUtil.dinhDangTien(tongCod)
+                + "  |  Đã nộp: " + DieuPhoiUtil.dinhDangTien(daNop)
+                + "\nChênh lệch: " + DieuPhoiUtil.dinhDangTien(chenhLech));
         tvTien.setTextColor(Color.parseColor("#52525B"));
-        tvTien.setTextSize(12.5f);
-        tvTien.setPadding(0, dp(6), 0, dp(4));
+        tvTien.setTextSize(13f);
+        tvTien.setPadding(0, dp(6), 0, dp(6));
         box.addView(tvTien);
 
         if ("CHO_DOI_SOAT".equals(p.trang_thai)) {
-            MaterialButton btnXacNhan = new MaterialButton(this);
-            btnXacNhan.setText("✓ Xác nhận đã thu COD");
+            MaterialButton btnXacNhan = new MaterialButton(ctx);
+            btnXacNhan.setText("Xác nhận đã thu COD");
             btnXacNhan.setBackgroundColor(Color.parseColor("#F97316"));
             btnXacNhan.setTextColor(Color.WHITE);
-            btnXacNhan.setTextSize(12.5f);
+            btnXacNhan.setTextSize(14f);
             btnXacNhan.setTypeface(null, Typeface.BOLD);
             LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(40));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(42));
             lpBtn.topMargin = dp(4);
             btnXacNhan.setLayoutParams(lpBtn);
             btnXacNhan.setOnClickListener(v -> moDialogXacNhanDoiSoat(p, tongCod));
@@ -320,19 +338,19 @@ public class BaoCaoActivity extends AppCompatActivity {
         layoutPhieuDoiSoat.addView(card);
     }
 
-    // Mở hộp thoại Lập phiếu đối soát mới (POST /doi-soat)
     private void moDialogLapPhieuDoiSoat() {
+        Context ctx = requireContext();
         if (tatCaShipper.isEmpty()) {
-            Toast.makeText(this, "Chưa có danh sách Shipper!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Chưa có danh sách Shipper!", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        LinearLayout box = new LinearLayout(this);
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(Color.parseColor("#FFFDF9"));
         box.setPadding(52, 40, 52, 16);
 
-        TextView tvTitle = new TextView(this);
+        TextView tvTitle = new TextView(ctx);
         tvTitle.setText("Lập phiếu đối soát COD");
         tvTitle.setTextColor(Color.parseColor("#18181B"));
         tvTitle.setTextSize(18f);
@@ -344,9 +362,9 @@ public class BaoCaoActivity extends AppCompatActivity {
         for (ApiService.ShipperApi s : tatCaShipper) {
             tenShippers.add("#" + s.id + " - " + s.ho_ten);
         }
-        Spinner spShipper = new Spinner(this);
+        Spinner spShipper = new Spinner(ctx);
         ArrayAdapter<String> spAdapter = new ArrayAdapter<String>(
-                this, android.R.layout.simple_spinner_item, tenShippers) {
+                ctx, android.R.layout.simple_spinner_item, tenShippers) {
             @NonNull @Override
             public View getView(int p, @Nullable View v, @NonNull ViewGroup g) {
                 TextView tv = (TextView) super.getView(p, v, g);
@@ -368,33 +386,32 @@ public class BaoCaoActivity extends AppCompatActivity {
         spShipper.setPadding(16, 16, 16, 16);
         box.addView(spShipper);
 
-        // Ngày mặc định là hôm nay theo giờ VN (YYYY-MM-DD)
         Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("GMT+7"));
         final String[] ngayChon = {String.format(Locale.US, "%04d-%02d-%02d",
                 cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))};
 
-        MaterialButton btnNgay = new MaterialButton(this);
-        btnNgay.setText("📅 Ngày: " + ngayChon[0]);
+        MaterialButton btnNgay = new MaterialButton(ctx);
+        btnNgay.setText("Ngày: " + ngayChon[0]);
+        btnNgay.setIconResource(R.drawable.ic_calendar_24);
+        btnNgay.setIconTint(android.content.res.ColorStateList.valueOf(Color.parseColor("#52525B")));
         btnNgay.setBackgroundColor(Color.parseColor("#FAF7F2"));
         btnNgay.setTextColor(Color.parseColor("#18181B"));
+        btnNgay.setTextSize(14f);
         LinearLayout.LayoutParams lpNgay = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lpNgay.topMargin = 20;
         btnNgay.setLayoutParams(lpNgay);
-        btnNgay.setOnClickListener(v -> {
-            new DatePickerDialog(this, (view, y, m, d) -> {
-                ngayChon[0] = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
-                btnNgay.setText("📅 Ngày: " + ngayChon[0]);
-            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
-        });
+        btnNgay.setOnClickListener(v -> new DatePickerDialog(ctx, (view, y, m, d) -> {
+            ngayChon[0] = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
+            btnNgay.setText("Ngày: " + ngayChon[0]);
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show());
         box.addView(btnNgay);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
                 .setView(box)
                 .setPositiveButton("Lập phiếu", (d, w) -> {
                     int pos = spShipper.getSelectedItemPosition();
-                    int shipperId = tatCaShipper.get(pos).id;
-                    goiApiLapPhieuDoiSoat(shipperId, ngayChon[0]);
+                    goiApiLapPhieuDoiSoat(tatCaShipper.get(pos).id, ngayChon[0]);
                 })
                 .setNegativeButton("Hủy", null)
                 .create();
@@ -414,33 +431,36 @@ public class BaoCaoActivity extends AppCompatActivity {
                 .lapPhieuDoiSoat("Bearer " + token, new ApiService.LapPhieuDoiSoatRequest(shipperId, ngay))
                 .enqueue(new Callback<ApiService.PhieuDoiSoatApi>() {
                     @Override
-                    public void onResponse(Call<ApiService.PhieuDoiSoatApi> call, Response<ApiService.PhieuDoiSoatApi> response) {
+                    public void onResponse(@NonNull Call<ApiService.PhieuDoiSoatApi> call,
+                                           @NonNull Response<ApiService.PhieuDoiSoatApi> response) {
+                        if (!isAdded()) return;
                         if (response.isSuccessful() && response.body() != null) {
-                            Toast.makeText(BaoCaoActivity.this,
+                            Toast.makeText(requireContext(),
                                     "Đã lập phiếu đối soát ngày " + response.body().ngay, Toast.LENGTH_SHORT).show();
                             taiDanhSachPhieuDoiSoat();
                         } else if (response.code() == 401) {
                             xuLyHetPhien();
                         } else {
-                            Toast.makeText(BaoCaoActivity.this, docThongBaoLoi(response), Toast.LENGTH_LONG).show();
+                            Toast.makeText(requireContext(), docThongBaoLoi(response), Toast.LENGTH_LONG).show();
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<ApiService.PhieuDoiSoatApi> call, Throwable t) {
-                        Toast.makeText(BaoCaoActivity.this, "Lỗi mạng khi lập phiếu!", Toast.LENGTH_SHORT).show();
+                    public void onFailure(@NonNull Call<ApiService.PhieuDoiSoatApi> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        Toast.makeText(requireContext(), "Lỗi mạng khi lập phiếu!", Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    // Mở hộp thoại Xác nhận số tiền shipper thực nộp (POST /doi-soat/:id/xac-nhan)
     private void moDialogXacNhanDoiSoat(ApiService.PhieuDoiSoatApi p, long tongCod) {
-        LinearLayout box = new LinearLayout(this);
+        Context ctx = requireContext();
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(Color.parseColor("#FFFDF9"));
         box.setPadding(52, 40, 52, 16);
 
-        TextView tvTitle = new TextView(this);
+        TextView tvTitle = new TextView(ctx);
         tvTitle.setText("Xác nhận đối soát COD");
         tvTitle.setTextColor(Color.parseColor("#18181B"));
         tvTitle.setTextSize(18f);
@@ -448,15 +468,15 @@ public class BaoCaoActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, 12);
         box.addView(tvTitle);
 
-        TextView tvInfo = new TextView(this);
+        TextView tvInfo = new TextView(ctx);
         tvInfo.setText("Shipper: " + p.ten_shipper + " (" + p.ngay + ")\n"
-                + "COD phải nộp: " + dinhDangTienLong(tongCod));
+                + "COD phải nộp: " + DieuPhoiUtil.dinhDangTien(tongCod));
         tvInfo.setTextColor(Color.parseColor("#52525B"));
-        tvInfo.setTextSize(13.5f);
+        tvInfo.setTextSize(14f);
         tvInfo.setPadding(0, 0, 0, 16);
         box.addView(tvInfo);
 
-        EditText edtDaNop = new EditText(this);
+        EditText edtDaNop = new EditText(ctx);
         edtDaNop.setInputType(InputType.TYPE_CLASS_NUMBER);
         edtDaNop.setHint("Nhập số tiền thực nộp (đ)");
         edtDaNop.setText(String.valueOf(tongCod));
@@ -466,7 +486,7 @@ public class BaoCaoActivity extends AppCompatActivity {
         edtDaNop.setPadding(24, 24, 24, 24);
         box.addView(edtDaNop);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
                 .setView(box)
                 .setPositiveButton("Chốt đối soát", (d, w) -> {
                     String str = edtDaNop.getText().toString().trim();
@@ -475,7 +495,7 @@ public class BaoCaoActivity extends AppCompatActivity {
                         daNop = Double.parseDouble(str);
                         if (daNop < 0) throw new IllegalArgumentException();
                     } catch (Exception e) {
-                        Toast.makeText(this, "Số tiền đã nộp phải >= 0!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ctx, "Số tiền đã nộp phải >= 0!", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     goiApiXacNhanDoiSoat(p.id, daNop);
@@ -498,26 +518,28 @@ public class BaoCaoActivity extends AppCompatActivity {
                 .xacNhanDoiSoat("Bearer " + token, phieuId, new ApiService.XacNhanDoiSoatRequest(daNop))
                 .enqueue(new Callback<ApiService.PhieuDoiSoatApi>() {
                     @Override
-                    public void onResponse(Call<ApiService.PhieuDoiSoatApi> call, Response<ApiService.PhieuDoiSoatApi> response) {
+                    public void onResponse(@NonNull Call<ApiService.PhieuDoiSoatApi> call,
+                                           @NonNull Response<ApiService.PhieuDoiSoatApi> response) {
+                        if (!isAdded()) return;
                         if (response.isSuccessful() && response.body() != null) {
                             String kq = "DA_KHOP".equals(response.body().trang_thai) ? "Đã khớp đủ!" : "Đã chốt (có chênh lệch)";
-                            Toast.makeText(BaoCaoActivity.this, kq, Toast.LENGTH_LONG).show();
+                            Toast.makeText(requireContext(), kq, Toast.LENGTH_LONG).show();
                             taiDanhSachPhieuDoiSoat();
                         } else if (response.code() == 401) {
                             xuLyHetPhien();
                         } else {
-                            Toast.makeText(BaoCaoActivity.this, docThongBaoLoi(response), Toast.LENGTH_LONG).show();
+                            Toast.makeText(requireContext(), docThongBaoLoi(response), Toast.LENGTH_LONG).show();
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<ApiService.PhieuDoiSoatApi> call, Throwable t) {
-                        Toast.makeText(BaoCaoActivity.this, "Lỗi mạng khi xác nhận đối soát!", Toast.LENGTH_SHORT).show();
+                    public void onFailure(@NonNull Call<ApiService.PhieuDoiSoatApi> call, @NonNull Throwable t) {
+                        if (!isAdded()) return;
+                        Toast.makeText(requireContext(), "Lỗi mạng khi xác nhận đối soát!", Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    // Giữ nguyên phần KPI, PieChart và Tổng hợp COD theo Shipper
     private void hienThiKpiVaBieuDo() {
         int chuaGan = 0, daGan = 0, dangGiao = 0, thanhCong = 0, thatBai = 0, daHuy = 0;
         long tongCodDaThu = 0;
@@ -538,7 +560,7 @@ public class BaoCaoActivity extends AppCompatActivity {
         int tongKetThuc = thanhCong + thatBai;
         int tyLe = tongKetThuc > 0 ? Math.round((thanhCong * 100f) / tongKetThuc) : 0;
         tvKpiTyLe.setText(tyLe + "%");
-        tvKpiTongCod.setText(dinhDangTienLong(tongCodDaThu));
+        tvKpiTongCod.setText(DieuPhoiUtil.dinhDangTien(tongCodDaThu));
 
         List<PieEntry> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -593,6 +615,7 @@ public class BaoCaoActivity extends AppCompatActivity {
     }
 
     private void hienThiBangCodTheoShipper() {
+        Context ctx = requireContext();
         layoutDanhSachCod.removeAllViews();
         for (ApiService.ShipperApi shipper : tatCaShipper) {
             int soDonDangGiao = 0, soDonThanhCong = 0;
@@ -614,7 +637,7 @@ public class BaoCaoActivity extends AppCompatActivity {
                 }
             }
 
-            MaterialCardView card = new MaterialCardView(this);
+            MaterialCardView card = new MaterialCardView(ctx);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             params.bottomMargin = dp(8);
@@ -625,29 +648,29 @@ public class BaoCaoActivity extends AppCompatActivity {
             card.setStrokeColor(Color.parseColor("#F0EBE1"));
             card.setCardBackgroundColor(Color.parseColor("#FFFDF9"));
 
-            LinearLayout box = new LinearLayout(this);
+            LinearLayout box = new LinearLayout(ctx);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(dp(14), dp(12), dp(14), dp(12));
 
-            TextView tvTen = new TextView(this);
+            TextView tvTen = new TextView(ctx);
             tvTen.setText(shipper.ho_ten + "  (" + shipper.bien_so + ")");
             tvTen.setTextColor(Color.parseColor("#18181B"));
             tvTen.setTextSize(14.5f);
             tvTen.setTypeface(null, Typeface.BOLD);
             box.addView(tvTen);
 
-            TextView tvDon = new TextView(this);
+            TextView tvDon = new TextView(ctx);
             tvDon.setText("Đang giao: " + soDonDangGiao + " đơn · Giao thành công: " + soDonThanhCong + " đơn");
             tvDon.setTextColor(Color.parseColor("#71717A"));
-            tvDon.setTextSize(12.5f);
+            tvDon.setTextSize(13f);
             tvDon.setPadding(0, dp(4), 0, dp(4));
             box.addView(tvDon);
 
-            TextView tvTien = new TextView(this);
-            tvTien.setText("COD phải nộp: " + dinhDangTienLong(codPhaiNop)
-                    + "   |   Đang giao: " + dinhDangTienLong(codDangGiao));
+            TextView tvTien = new TextView(ctx);
+            tvTien.setText("COD phải nộp: " + DieuPhoiUtil.dinhDangTien(codPhaiNop)
+                    + "   |   Đang giao: " + DieuPhoiUtil.dinhDangTien(codDangGiao));
             tvTien.setTextColor(Color.parseColor("#C2410C"));
-            tvTien.setTextSize(13f);
+            tvTien.setTextSize(13.5f);
             tvTien.setTypeface(null, Typeface.BOLD);
             box.addView(tvTien);
 
@@ -661,17 +684,6 @@ public class BaoCaoActivity extends AppCompatActivity {
             if (chuoi != null) return Double.parseDouble(chuoi);
         } catch (Exception ignored) {}
         return 0;
-    }
-
-    private String dinhDangTienLong(long gia) {
-        boolean am = gia < 0;
-        String s = String.valueOf(Math.abs(gia));
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            if (i > 0 && (s.length() - i) % 3 == 0) sb.append('.');
-            sb.append(s.charAt(i));
-        }
-        return (am ? "-" : "") + sb + " đ";
     }
 
     private String docThongBaoLoi(Response<?> response) {
@@ -697,10 +709,10 @@ public class BaoCaoActivity extends AppCompatActivity {
     }
 
     private void xuLyHetPhien() {
-        getSharedPreferences("ChuotConPref", MODE_PRIVATE).edit().clear().apply();
-        Intent intent = new Intent(this, LoginActivity.class);
+        requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
+        Intent intent = new Intent(requireContext(), LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        finish();
+        requireActivity().finish();
     }
 }

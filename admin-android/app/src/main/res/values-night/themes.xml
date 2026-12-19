@@ -1,7 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AppAdmin" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!-- Đồng bộ giao diện sáng ấm Chuột Con ngay cả khi máy bật Dark Mode -->
+    <style name="Base.Theme.AppAdmin" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#F97316</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFEDD5</item>
+        <item name="colorOnPrimaryContainer">#C2410C</item>
+        <item name="colorSecondary">#F97316</item>
+        <item name="colorSecondaryContainer">#FFEDD5</item>
+        <item name="colorOnSecondaryContainer">#C2410C</item>
+        <item name="android:statusBarColor">#FAF7F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>

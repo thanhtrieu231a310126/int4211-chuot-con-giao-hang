@@ -114,7 +114,7 @@ public class ChiTietDonActivity extends AppCompatActivity {
         tvMaDon.setText("#" + maVanDon);
         tvNguoiNhan.setText(nguoiNhan);
         tvSdt.setText("SĐT: " + (!sdt.isEmpty() ? sdt : "Chưa có"));
-        tvDiaChi.setText("Địa chỉ: " + diaChi + (!phuongXa.isEmpty() ? ", " + phuongXa : ""));
+        tvDiaChi.setText("Địa chỉ: " + diaChi);
         tvTrongLuong.setText(trongLuong + " kg");
         tvTienCod.setText(DonHang.dinhDangTien(docSoNguyen(tienCod)));
         tvShipper.setText(tenShipper);
@@ -279,9 +279,9 @@ public class ChiTietDonActivity extends AppCompatActivity {
 
             if (ls.anh_url != null && !ls.anh_url.trim().isEmpty()) {
                 TextView tvAnh = new TextView(this);
-                tvAnh.setText("📷 Xem ảnh bằng chứng →");
+                tvAnh.setText("Xem ảnh bằng chứng");
                 tvAnh.setTextColor(Color.parseColor("#2563EB"));
-                tvAnh.setTextSize(12.5f);
+                tvAnh.setTextSize(13f);
                 tvAnh.setTypeface(null, Typeface.BOLD);
                 tvAnh.setPadding(0, dp(3), 0, 0);
                 String url = ls.anh_url.trim();

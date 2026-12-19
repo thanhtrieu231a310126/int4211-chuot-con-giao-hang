@@ -26,27 +26,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Màn hình 2: Bàn điều phối (Mở sau khi đăng nhập thành công) -->
+        <!-- Màn hình 2: Khung điều hướng chính 4 tab (Fragment + BottomNavigationView) -->
         <activity
             android:name=".MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Màn hình 3: Giám sát & Theo dõi toàn bộ đơn hàng (RecyclerView thứ 2) -->
-        <activity
-            android:name=".TheoDoiDonActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Màn hình 4: Báo cáo biểu đồ & Đối soát COD -->
-        <activity
-            android:name=".BaoCaoActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <!-- Màn hình 5: Quản lý danh sách Shipper -->
-        <activity
-            android:name=".QuanLyShipperActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

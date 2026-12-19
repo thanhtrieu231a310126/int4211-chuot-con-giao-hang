@@ -29,14 +29,12 @@
             app:strokeColor="#E4DFD7"
             app:strokeWidth="1dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="←"
-                android:textColor="#18181B"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_arrow_back_24"
+                android:contentDescription="Quay lại" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout

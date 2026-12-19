@@ -29,14 +29,12 @@
             app:strokeColor="#E4DFD7"
             app:strokeWidth="1dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="←"
-                android:textColor="#18181B"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_arrow_back_24"
+                android:contentDescription="Quay lại" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
@@ -167,16 +165,22 @@
                         android:id="@+id/btnGoiKhach"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="38dp"
+                        android:layout_height="40dp"
                         android:layout_marginTop="12dp"
                         android:backgroundTint="#DCFCE7"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="📞 Gọi người nhận"
+                        android:paddingHorizontal="14dp"
+                        android:text="Gọi người nhận"
                         android:textColor="#15803D"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"
-                        app:cornerRadius="10dp" />
+                        app:cornerRadius="10dp"
+                        app:icon="@drawable/ic_phone_24"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#15803D" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -330,13 +334,13 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnChoGiaoLai"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="46dp"
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
                             android:backgroundTint="#F97316"
                             android:text="Cho giao lại"
                             android:textColor="#FFFFFF"
-                            android:textSize="13sp"
+                            android:textSize="14sp"
                             android:textStyle="bold"
                             app:cornerRadius="10dp" />
 
@@ -344,12 +348,12 @@
                             android:id="@+id/btnHoanTra"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="46dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
                             android:text="Hoàn trả kho"
                             android:textColor="#B91C1C"
-                            android:textSize="13sp"
+                            android:textSize="14sp"
                             android:textStyle="bold"
                             app:cornerRadius="10dp"
                             app:strokeColor="#FCA5A5" />
@@ -360,26 +364,31 @@
                         android:id="@+id/btnSuaDonChiTiet"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_marginTop="12dp"
                         android:backgroundTint="#FFEDD5"
-                        android:text="✏️ Sửa thông tin đơn"
+                        android:text="Sửa thông tin đơn"
                         android:textColor="#C2410C"
-                        android:textSize="13.5sp"
+                        android:textSize="14.5sp"
                         android:textStyle="bold"
                         android:visibility="gone"
-                        app:cornerRadius="10dp" />
+                        app:cornerRadius="10dp"
+                        app:icon="@drawable/ic_edit_24"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#C2410C" />
 
                     <!-- Nút hủy đơn (cho CHUA_GAN hoặc DA_GAN) -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHuyDonChiTiet"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="46dp"
                         android:layout_marginTop="10dp"
                         android:text="Hủy đơn hàng này"
                         android:textColor="#B91C1C"
-                        android:textSize="13.5sp"
+                        android:textSize="14.5sp"
                         android:textStyle="bold"
                         android:visibility="gone"
                         app:cornerRadius="10dp"

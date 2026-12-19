@@ -1,5 +1,6 @@
 package vn.edu.vhu.ltdd.appadmin;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -10,6 +11,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -23,7 +25,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -42,7 +44,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class QuanLyShipperActivity extends AppCompatActivity {
+public class ShipperFragment extends Fragment {
 
     private static final String TAG = "ChuotCon_Admin";
 
@@ -61,38 +63,37 @@ public class QuanLyShipperActivity extends AppCompatActivity {
     private String trangThaiDangChon = "TAT_CA";
     private String tuKhoaTimKiem = "";
 
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_quan_ly_shipper);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_shipper, container, false);
+    }
 
-        tvThongKeShipper = findViewById(R.id.tvThongKeShipper);
-        tvTrongShipper = findViewById(R.id.tvTrongShipper);
-        tvThongBaoLoiShipper = findViewById(R.id.tvThongBaoLoiShipper);
-        edtTimShipper = findViewById(R.id.edtTimShipper);
-        chipGroupTrangThaiShipper = findViewById(R.id.chipGroupTrangThaiShipper);
-        progressBarShipper = findViewById(R.id.progressBarShipper);
-        layoutLoiShipper = findViewById(R.id.layoutLoiShipper);
-        rvShipper = findViewById(R.id.rvShipper);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        findViewById(R.id.btnQuayLaiShipper).setOnClickListener(v -> finish());
-        findViewById(R.id.btnLamMoiShipper).setOnClickListener(v -> taiDanhSachShipper());
-        findViewById(R.id.btnThuLaiShipper).setOnClickListener(v -> taiDanhSachShipper());
-        findViewById(R.id.btnThemShipper).setOnClickListener(v ->
-                startActivity(new Intent(QuanLyShipperActivity.this, TaoSuaShipperActivity.class)));
+        tvThongKeShipper = view.findViewById(R.id.tvThongKeShipper);
+        tvTrongShipper = view.findViewById(R.id.tvTrongShipper);
+        tvThongBaoLoiShipper = view.findViewById(R.id.tvThongBaoLoiShipper);
+        edtTimShipper = view.findViewById(R.id.edtTimShipper);
+        chipGroupTrangThaiShipper = view.findViewById(R.id.chipGroupTrangThaiShipper);
+        progressBarShipper = view.findViewById(R.id.progressBarShipper);
+        layoutLoiShipper = view.findViewById(R.id.layoutLoiShipper);
+        rvShipper = view.findViewById(R.id.rvShipper);
 
-        token = getSharedPreferences("ChuotConPref", MODE_PRIVATE).getString("TOKEN", null);
-        if (token == null || token.isEmpty()) {
-            Toast.makeText(this, "Vui lòng đăng nhập lại!", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
+        view.findViewById(R.id.btnLamMoiShipper).setOnClickListener(v -> taiDanhSachShipper());
+        view.findViewById(R.id.btnThuLaiShipper).setOnClickListener(v -> taiDanhSachShipper());
+        view.findViewById(R.id.btnThemShipper).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), TaoSuaShipperActivity.class)));
 
-        rvShipper.setLayoutManager(new LinearLayoutManager(this));
+        token = requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).getString("TOKEN", null);
+
+        rvShipper.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ShipperAdapter(danhSachHienThi, this::taiVaHienChiTietShipper);
         rvShipper.setAdapter(adapter);
 
-        // Ép màu sáng dịu cho các chip lọc (tránh bị đen trên Xiaomi Dark Mode)
         ColorStateList bgList = new ColorStateList(
                 new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
                 new int[]{Color.parseColor("#F97316"), Color.parseColor("#FFFDF9")}
@@ -116,15 +117,10 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         chipGroupTrangThaiShipper.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int id = checkedIds.get(0);
-            if (id == R.id.chipShipperRanh) {
-                trangThaiDangChon = "RANH";
-            } else if (id == R.id.chipShipperBan) {
-                trangThaiDangChon = "BAN";
-            } else if (id == R.id.chipShipperNghi) {
-                trangThaiDangChon = "NGHI";
-            } else {
-                trangThaiDangChon = "TAT_CA";
-            }
+            if (id == R.id.chipShipperRanh) trangThaiDangChon = "RANH";
+            else if (id == R.id.chipShipperBan) trangThaiDangChon = "BAN";
+            else if (id == R.id.chipShipperNghi) trangThaiDangChon = "NGHI";
+            else trangThaiDangChon = "TAT_CA";
             locDanhSachShipper();
         });
 
@@ -137,14 +133,14 @@ public class QuanLyShipperActivity extends AppCompatActivity {
                 locDanhSachShipper();
             }
         });
-
-        taiDanhSachShipper();
     }
 
     @Override
-    protected void onRestart() {
-        super.onRestart();
-        taiDanhSachShipper();
+    public void onResume() {
+        super.onResume();
+        if (token != null && !token.isEmpty()) {
+            taiDanhSachShipper();
+        }
     }
 
     private void taiDanhSachShipper() {
@@ -157,7 +153,9 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.layDanhSachShipper("Bearer " + token).enqueue(new Callback<List<ApiService.ShipperApi>>() {
             @Override
-            public void onResponse(Call<List<ApiService.ShipperApi>> call, Response<List<ApiService.ShipperApi>> response) {
+            public void onResponse(@NonNull Call<List<ApiService.ShipperApi>> call,
+                                   @NonNull Response<List<ApiService.ShipperApi>> response) {
+                if (!isAdded()) return;
                 progressBarShipper.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null) {
                     tatCaShipper.clear();
@@ -172,7 +170,8 @@ public class QuanLyShipperActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<List<ApiService.ShipperApi>> call, Throwable t) {
+            public void onFailure(@NonNull Call<List<ApiService.ShipperApi>> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
                 progressBarShipper.setVisibility(View.GONE);
                 Log.e(TAG, "Lỗi kết nối khi tải shipper", t);
                 hienThiLoiMang("Mất kết nối hoặc máy chủ Render đang khởi động.\nVui lòng kiểm tra mạng rồi bấm Thử lại.");
@@ -216,28 +215,32 @@ public class QuanLyShipperActivity extends AppCompatActivity {
     }
 
     private void taiVaHienChiTietShipper(ApiService.ShipperApi s) {
-        Toast.makeText(this, "Đang tải hồ sơ " + s.ho_ten + "...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), "Đang tải hồ sơ " + s.ho_ten + "...", Toast.LENGTH_SHORT).show();
         ApiService api = ApiClient.getClient().create(ApiService.class);
         api.layChiTietShipper("Bearer " + token, s.id).enqueue(new Callback<ApiService.ShipperChiTietApi>() {
             @Override
-            public void onResponse(Call<ApiService.ShipperChiTietApi> call, Response<ApiService.ShipperChiTietApi> response) {
+            public void onResponse(@NonNull Call<ApiService.ShipperChiTietApi> call,
+                                   @NonNull Response<ApiService.ShipperChiTietApi> response) {
+                if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
                     hienDialogHoSoShipper(response.body());
                 } else if (response.code() == 401) {
                     xuLyHetPhien();
                 } else {
-                    Toast.makeText(QuanLyShipperActivity.this, "Không tải được chi tiết shipper", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Không tải được chi tiết shipper", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
-            public void onFailure(Call<ApiService.ShipperChiTietApi> call, Throwable t) {
-                Toast.makeText(QuanLyShipperActivity.this, "Lỗi mạng khi tải hồ sơ!", Toast.LENGTH_SHORT).show();
+            public void onFailure(@NonNull Call<ApiService.ShipperChiTietApi> call, @NonNull Throwable t) {
+                if (!isAdded()) return;
+                Toast.makeText(requireContext(), "Lỗi mạng khi tải hồ sơ!", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     private void hienDialogHoSoShipper(ApiService.ShipperChiTietApi s) {
+        Context ctx = requireContext();
         String tenTt = "NGHI".equals(s.trang_thai) ? "Nghỉ (khóa nhận đơn)"
                 : ("BAN".equals(s.trang_thai) ? "Đang bận" : "Đang rảnh");
         String khuVuc = (s.ten_khu_vuc != null ? s.ten_khu_vuc : "")
@@ -265,12 +268,12 @@ public class QuanLyShipperActivity extends AppCompatActivity {
             }
         }
 
-        LinearLayout box = new LinearLayout(this);
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(Color.parseColor("#FFFDF9"));
         box.setPadding(52, 40, 52, 16);
 
-        TextView tvTitle = new TextView(this);
+        TextView tvTitle = new TextView(ctx);
         tvTitle.setText("Hồ sơ Shipper");
         tvTitle.setTextColor(Color.parseColor("#18181B"));
         tvTitle.setTextSize(19f);
@@ -278,7 +281,7 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         tvTitle.setPadding(0, 0, 0, 20);
         box.addView(tvTitle);
 
-        TextView tvNoiDung = new TextView(this);
+        TextView tvNoiDung = new TextView(ctx);
         tvNoiDung.setText(sb.toString().trim());
         tvNoiDung.setTextColor(Color.parseColor("#18181B"));
         tvNoiDung.setTextSize(14f);
@@ -286,10 +289,13 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         box.addView(tvNoiDung);
 
         if (s.sdt != null && !s.sdt.trim().isEmpty()) {
-            MaterialButton btnGoi = new MaterialButton(this);
-            btnGoi.setText("📞 Gọi shipper (" + s.sdt.trim() + ")");
+            MaterialButton btnGoi = new MaterialButton(ctx);
+            btnGoi.setText("Gọi shipper (" + s.sdt.trim() + ")");
+            btnGoi.setIconResource(R.drawable.ic_phone_24);
+            btnGoi.setIconTint(ColorStateList.valueOf(Color.parseColor("#15803D")));
             btnGoi.setBackgroundColor(Color.parseColor("#DCFCE7"));
             btnGoi.setTextColor(Color.parseColor("#15803D"));
+            btnGoi.setTextSize(14f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = 28;
@@ -299,10 +305,10 @@ public class QuanLyShipperActivity extends AppCompatActivity {
             box.addView(btnGoi);
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
                 .setView(box)
                 .setPositiveButton("Sửa / Đổi TT", (d, w) -> {
-                    Intent i = new Intent(this, TaoSuaShipperActivity.class);
+                    Intent i = new Intent(ctx, TaoSuaShipperActivity.class);
                     i.putExtra("SHIPPER_ID", s.id);
                     i.putExtra("HO_TEN", s.ho_ten);
                     i.putExtra("SDT", s.sdt);
@@ -328,12 +334,13 @@ public class QuanLyShipperActivity extends AppCompatActivity {
     }
 
     private void hienDialogThemGiayTo(ApiService.ShipperChiTietApi s) {
-        LinearLayout box = new LinearLayout(this);
+        Context ctx = requireContext();
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(Color.parseColor("#FFFDF9"));
         box.setPadding(52, 40, 52, 16);
 
-        TextView tvTitle = new TextView(this);
+        TextView tvTitle = new TextView(ctx);
         tvTitle.setText("Thêm giấy tờ • " + s.ho_ten);
         tvTitle.setTextColor(Color.parseColor("#18181B"));
         tvTitle.setTextSize(18f);
@@ -342,9 +349,9 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         box.addView(tvTitle);
 
         List<String> loaiList = Arrays.asList("CCCD", "GPLX", "DANG_KY_XE");
-        Spinner spLoai = new Spinner(this);
+        Spinner spLoai = new Spinner(ctx);
         ArrayAdapter<String> loaiAdapter = new ArrayAdapter<String>(
-                this, android.R.layout.simple_spinner_item, loaiList) {
+                ctx, android.R.layout.simple_spinner_item, loaiList) {
             @NonNull @Override
             public View getView(int p, @Nullable View v, @NonNull ViewGroup g) {
                 TextView tv = (TextView) super.getView(p, v, g);
@@ -366,7 +373,7 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         spLoai.setPadding(16, 16, 16, 16);
         box.addView(spLoai);
 
-        EditText edtSo = new EditText(this);
+        EditText edtSo = new EditText(ctx);
         edtSo.setHint("Số giấy tờ (bắt buộc)");
         edtSo.setTextColor(Color.parseColor("#18181B"));
         edtSo.setHintTextColor(Color.parseColor("#A1A1AA"));
@@ -378,7 +385,7 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         edtSo.setLayoutParams(lp1);
         box.addView(edtSo);
 
-        EditText edtHan = new EditText(this);
+        EditText edtHan = new EditText(ctx);
         edtHan.setHint("Ngày hết hạn YYYY-MM-DD (không bắt buộc)");
         edtHan.setTextColor(Color.parseColor("#18181B"));
         edtHan.setHintTextColor(Color.parseColor("#A1A1AA"));
@@ -390,17 +397,17 @@ public class QuanLyShipperActivity extends AppCompatActivity {
         edtHan.setLayoutParams(lp2);
         box.addView(edtHan);
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
                 .setView(box)
                 .setPositiveButton("Lưu giấy tờ", (d, w) -> {
                     String so = edtSo.getText().toString().trim();
                     String han = edtHan.getText().toString().trim();
                     if (so.isEmpty()) {
-                        Toast.makeText(this, "Vui lòng nhập số giấy tờ!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ctx, "Vui lòng nhập số giấy tờ!", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     if (!han.isEmpty() && !han.matches("^\\d{4}-\\d{2}-\\d{2}$")) {
-                        Toast.makeText(this, "Ngày hết hạn phải dạng YYYY-MM-DD (vd: 2030-05-01)", Toast.LENGTH_LONG).show();
+                        Toast.makeText(ctx, "Ngày hết hạn phải dạng YYYY-MM-DD (vd: 2030-05-01)", Toast.LENGTH_LONG).show();
                         return;
                     }
                     ApiService.ThemGiayToRequest req = new ApiService.ThemGiayToRequest();
@@ -412,16 +419,19 @@ public class QuanLyShipperActivity extends AppCompatActivity {
                             .themGiayTo("Bearer " + token, s.id, req)
                             .enqueue(new Callback<ApiService.GiayToShipperApi>() {
                                 @Override
-                                public void onResponse(Call<ApiService.GiayToShipperApi> c, Response<ApiService.GiayToShipperApi> res) {
+                                public void onResponse(@NonNull Call<ApiService.GiayToShipperApi> c,
+                                                       @NonNull Response<ApiService.GiayToShipperApi> res) {
+                                    if (!isAdded()) return;
                                     if (res.isSuccessful()) {
-                                        Toast.makeText(QuanLyShipperActivity.this, "Đã thêm giấy tờ thành công!", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(requireContext(), "Đã thêm giấy tờ thành công!", Toast.LENGTH_SHORT).show();
                                     } else {
-                                        Toast.makeText(QuanLyShipperActivity.this, docLoi(res), Toast.LENGTH_LONG).show();
+                                        Toast.makeText(requireContext(), docLoi(res), Toast.LENGTH_LONG).show();
                                     }
                                 }
                                 @Override
-                                public void onFailure(Call<ApiService.GiayToShipperApi> c, Throwable t) {
-                                    Toast.makeText(QuanLyShipperActivity.this, "Lỗi mạng khi thêm giấy tờ!", Toast.LENGTH_SHORT).show();
+                                public void onFailure(@NonNull Call<ApiService.GiayToShipperApi> c, @NonNull Throwable t) {
+                                    if (!isAdded()) return;
+                                    Toast.makeText(requireContext(), "Lỗi mạng khi thêm giấy tờ!", Toast.LENGTH_SHORT).show();
                                 }
                             });
                 })
@@ -457,11 +467,11 @@ public class QuanLyShipperActivity extends AppCompatActivity {
     }
 
     private void xuLyHetPhien() {
-        getSharedPreferences("ChuotConPref", MODE_PRIVATE).edit().clear().apply();
-        Toast.makeText(this, "Phiên đăng nhập đã hết hạn!", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(this, LoginActivity.class);
+        requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
+        Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn!", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(requireContext(), LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        finish();
+        requireActivity().finish();
     }
 }

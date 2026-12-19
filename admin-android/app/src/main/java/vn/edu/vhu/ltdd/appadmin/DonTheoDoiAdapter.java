@@ -40,7 +40,7 @@ public class DonTheoDoiAdapter extends RecyclerView.Adapter<DonTheoDoiAdapter.Vi
 
         holder.tvMaDon.setText(don.ma_van_don != null ? don.ma_van_don : "---");
         holder.tvNguoiNhan.setText(don.nguoi_nhan != null ? don.nguoi_nhan : "");
-        holder.tvDiaChi.setText((don.dia_chi != null ? don.dia_chi : "") + (don.phuong_xa != null ? ", " + don.phuong_xa : ""));
+        holder.tvDiaChi.setText(don.dia_chi != null ? don.dia_chi : "");
 
         // Định dạng tiền COD và khối lượng
         int cod = 0;

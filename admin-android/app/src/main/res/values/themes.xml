@@ -1,9 +1,30 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AppAdmin" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Tắt màn hình chờ mặc định để chống kẹt đen màn hình trên máy ảo -->
+    <style name="Base.Theme.AppAdmin" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#F97316</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFEDD5</item>
+        <item name="colorOnPrimaryContainer">#C2410C</item>
+        <item name="colorSecondary">#F97316</item>
+        <item name="colorSecondaryContainer">#FFEDD5</item>
+        <item name="colorOnSecondaryContainer">#C2410C</item>
+        <item name="android:statusBarColor">#FAF7F2</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
 
     <style name="Theme.AppAdmin" parent="Base.Theme.AppAdmin" />
+
+    <style name="ChuotConBottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#FFEDD5</item>
+    </style>
+
+    <style name="ChuotConBottomNavTextActive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ChuotConBottomNavTextInactive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>
