@@ -95,12 +95,14 @@ class _NhanDonPanelState extends State<NhanDonPanel> {
       children: [
         if (_nhanDon != null)
           SwitchListTile(
+            dense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: const Text('Nhận đơn mới'),
             subtitle: Text(
               _dangGui
                   ? 'Đang chờ xác nhận…'
                   : _nhanDon!
-                  ? 'Bạn đang sẵn sàng nhận đơn, chờ điều phối gán đơn mới'
+                  ? 'Sẵn sàng nhận đơn mới'
                   : 'Đang tắt nhận đơn mới',
             ),
             value: _nhanDon!,

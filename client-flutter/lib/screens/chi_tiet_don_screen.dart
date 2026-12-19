@@ -240,7 +240,7 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                       )
                     else
                       _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
-                    _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChi)),
+                    _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChiHienThi)),
                     OutlinedButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(

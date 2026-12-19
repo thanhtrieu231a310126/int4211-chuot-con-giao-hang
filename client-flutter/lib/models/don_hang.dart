@@ -23,6 +23,13 @@ class DonHang {
     this.ghiChu = '',
   });
 
+  String get diaChiHienThi => diaChi
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toSet()
+      .join(', ');
+
   factory DonHang.fromJson(Map<String, dynamic> j) {
     final diaChi = (j['dia_chi'] ?? '').toString();
     final phuongXa = (j['phuong_xa'] ?? '').toString();

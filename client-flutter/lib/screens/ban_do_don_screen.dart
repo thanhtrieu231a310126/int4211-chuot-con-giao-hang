@@ -135,7 +135,7 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
           ),
           const SizedBox(height: 12),
           SelectableText(
-            _coDiaChi ? widget.don.diaChi : 'Chưa có địa chỉ giao hàng',
+            _coDiaChi ? widget.don.diaChiHienThi : 'Chưa có địa chỉ giao hàng',
           ),
           const SizedBox(height: 16),
           FilledButton.icon(

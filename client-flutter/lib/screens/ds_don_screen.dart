@@ -189,9 +189,24 @@ class _DsDonScreenState extends State<DsDonScreen> {
                         )
                       : ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          itemCount: danhSach.length,
+                          itemCount: danhSach.length + 1,
                           itemBuilder: (context, index) {
-                            final don = danhSach[index];
+                            if (index == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  16,
+                                  16,
+                                  8,
+                                ),
+                                child: Text(
+                                  '${danhSach.length} đơn đang cầm',
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                ),
+                              );
+                            }
+                            final don = danhSach[index - 1];
                             final (chu, mau) = _hienThiTrangThai(don.trangThai);
                             return Card(
                               margin: const EdgeInsets.symmetric(
@@ -233,25 +248,39 @@ class _DsDonScreenState extends State<DsDonScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const SizedBox(height: 8),
-                                    Text(don.diaChi),
+                                    Text(don.diaChiHienThi),
                                     const SizedBox(height: 8),
                                     Text(
-                                      'COD: ${tienCod(don.tienCod)} · ${don.trongLuong} kg',
+                                      don.tienCod == 0
+                                          ? 'Không thu hộ · ${don.trongLuong} kg'
+                                          : 'COD: ${tienCod(don.tienCod)} · ${don.trongLuong} kg',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF222222),
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                     Chip(
                                       label: Text(
                                         chu,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                        ),
+                                        style: TextStyle(color: mau),
                                       ),
                                       visualDensity: VisualDensity.compact,
-                                      backgroundColor: mau,
+                                      side: BorderSide.none,
+                                      backgroundColor: mau.withValues(
+                                        alpha: 0.10,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                contentPadding: const EdgeInsets.all(16),
+                                trailing: const Icon(
+                                  Icons.chevron_right,
+                                  size: 20,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
                               ),
                             );
                           },

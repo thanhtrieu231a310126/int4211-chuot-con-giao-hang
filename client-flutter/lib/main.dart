@@ -19,10 +19,16 @@ class AppClient extends StatelessWidget {
           seedColor: const Color(0xFFFF7A00),
           primary: const Color(0xFFE66300),
         ),
-        scaffoldBackgroundColor: const Color(0xFFFFF8F2),
+        scaffoldBackgroundColor: const Color(0xFFF6F7F9),
         cardTheme: const CardThemeData(
           margin: EdgeInsets.symmetric(vertical: 8),
           elevation: 0,
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
