@@ -110,6 +110,46 @@ class _DsDonScreenState extends State<DsDonScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Chuột Con Giao Hàng',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.local_shipping_outlined),
+                title: const Text('Danh sách đơn'),
+                selected: true,
+                onTap: () => Navigator.pop(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: const Text('Tiền thu hộ (COD)'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const CodScreen()));
+                },
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Đăng xuất tài khoản'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _xacNhanDangXuat();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
       appBar: AppBar(
         title: const Text('Đơn của tôi'),
         actions: [
