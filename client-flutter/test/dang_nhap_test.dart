@@ -108,12 +108,16 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(appKiemThu());
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Đăng xuất'));
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đăng xuất tài khoản'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hủy'));
       await tester.pumpAndSettle();
       expect(ApiService.token, 'token-test');
-      await tester.tap(find.byTooltip('Đăng xuất'));
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đăng xuất tài khoản'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Đăng xuất'));
       await tester.pumpAndSettle();

@@ -89,7 +89,14 @@ class _NhanDonPanelState extends State<NhanDonPanel> {
 
   @override
   Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+    margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    elevation: 0,
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Color(0xFFEAECF0)),
+    ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -97,13 +104,26 @@ class _NhanDonPanelState extends State<NhanDonPanel> {
           SwitchListTile(
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            title: const Text('Nhận đơn mới'),
+            secondary: const Icon(
+              Icons.local_shipping_outlined,
+              color: Color(0xFFE66300),
+              size: 24,
+            ),
+            title: const Text(
+              'Nhận đơn mới',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1D2939),
+              ),
+            ),
             subtitle: Text(
               _dangGui
                   ? 'Đang chờ xác nhận…'
                   : _nhanDon!
                   ? 'Sẵn sàng nhận đơn mới'
                   : 'Đang tắt nhận đơn mới',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
             ),
             value: _nhanDon!,
             onChanged: _dangTai || _dangGui || _loi != null ? null : _doi,
