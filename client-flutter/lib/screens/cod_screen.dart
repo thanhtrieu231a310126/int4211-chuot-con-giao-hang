@@ -175,7 +175,7 @@ class _CodScreenState extends State<CodScreen> {
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
                             'Ngày ${hienNgayCod(data.ngay)}',

@@ -43,6 +43,10 @@ void main() {
       await tester.pumpAndSettle();
       final list = tester.widget<ListView>(find.byType(ListView));
       expect(list.childrenDelegate, isA<SliverChildBuilderDelegate>());
+      expect(
+        tester.getSize(find.byType(Card).first).width,
+        tester.getSize(find.byType(ListView)).width - 32,
+      );
       expect(find.text('07/12/2026'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('07/12/2026'),
@@ -55,3 +59,4 @@ void main() {
     },
   );
 }
+
