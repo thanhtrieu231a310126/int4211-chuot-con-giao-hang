@@ -67,3 +67,13 @@ Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phầ
 Token được lưu bằng shared_preferences, không lưu mật khẩu. Khi mở app, máy chủ xác nhận phiên và vai trò trước khi vào danh sách. Hết hạn/sai quyền thì xóa phiên; lỗi mạng cho thử lại và giữ phiên. Đăng xuất xóa cả RAM và bộ nhớ.
 
 Kiểm tra plugin Android với HTTP giả lập: `flutter test integration_test/luu_phien_android_test.dart -d emulator-5554 --no-pub`. Không đổi đơn hoặc đăng nhập Render.
+
+
+## Dịch vụ lưu bản nháp giao hàng
+Dịch vụ `BanNhapService` lưu ảnh bằng chứng, ghi chú, lý do và cờ kết quả chưa xác định trong thư mục application support của ứng dụng. Dữ liệu tách theo tài khoản, mã đơn và loại kết quả; tên thư mục không chứa token gốc. Không lưu mật khẩu hoặc URL ảnh đã upload. Đây là dữ liệu cục bộ, không phải xác nhận giao hàng đã được máy chủ tiếp nhận.
+
+Ghi được xếp hàng; giữ tối đa hai thế hệ cho từng đơn/loại kết quả để thử đọc bản trước khi bản mới bị gián đoạn. Bản quá 7 ngày không được khôi phục, tệp cũ được dọn khi lưu tiếp. Tổng tệp nháp còn hạn được giới hạn 50 MB cho mỗi tài khoản; nếu không lưu được, dịch vụ trả lỗi để màn hình xử lý. Android tắt sao lưu ứng dụng. Chức năng này không cung cấp mã hóa dữ liệu nháp riêng.
+
+PR dịch vụ chỉ cung cấp thao tác lưu/đọc/xóa và kiểm thử, chưa nối vào form. Hộp hỏi phục hồi, cảnh báo rời form và đồng bộ trạng thái được triển khai ở PR form kết quả tiếp theo.
+
+Kiểm thử dịch vụ: `flutter test test/ban_nhap_test.dart --no-pub`. Kiểm tra plugin Android thật với dữ liệu riêng: `flutter test integration_test/ban_nhap_android_test.dart -d emulator-5554 --no-pub`. Bài native không đăng nhập, không gọi backend và xóa dữ liệu kiểm thử khi kết thúc.

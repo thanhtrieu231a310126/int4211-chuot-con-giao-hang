@@ -43,6 +43,8 @@ dependencies:
   url_launcher: ^6.3.3
   geolocator: ^14.2.0
   maplibre_gl: 0.28.1
+  path_provider: 2.1.7
+  crypto: 3.0.8
 
 dev_dependencies:
   flutter_test:
