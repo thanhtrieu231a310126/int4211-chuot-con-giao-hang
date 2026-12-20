@@ -2,6 +2,16 @@
 
 Ứng dụng Flutter của Kiệt, dùng chung backend với app điều phối.
 
+## Backend và tài khoản thử
+
+- API dùng chung: `https://chuot-con-backend.onrender.com` (cấu hình tại `lib/config/api_config.dart`).
+- Shipper thử trong seed của nhóm: `shipper1@chuotcon.vn` hoặc `shipper2@chuotcon.vn`, mật khẩu mẫu `123456`.
+- Tài khoản điều phối trong seed: `dieuphoi@chuotcon.vn`, mật khẩu mẫu `123456`; dùng app Admin, không đăng nhập app Shipper.
+
+Đây là tài khoản dữ liệu mẫu trong `docs/database/seed.sql` trên nhánh main. Nếu nhóm đã đổi tài khoản trên backend, lấy thông tin hiện tại từ người điều phối; không thử đăng nhập liên tục khi máy chủ báo giới hạn. Render có thể cần thời gian khởi động ở lần gọi đầu.
+
+Từ thư mục gốc repository, chạy `cd client-flutter` trước các lệnh bên dưới. Các thư mục backend/admin đầy đủ nằm ở main hoặc PR tương ứng; nhánh Client không chứa toàn bộ mã hai thành phần đó.
+
 ## Chạy Android
 
 ```powershell
@@ -62,3 +72,11 @@ Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chi�
 - Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
 
 Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phần lặp, thêm TP.HCM và Việt Nam) sang Google Maps, không lấy tọa độ geocoder máy làm đích. Ghim trong app là vị trí gần đúng theo tên đường, không xác nhận đúng số nhà.
+
+## Kiểm tra trước khi bàn giao
+
+- Unit/widget test dùng HTTP giả lập không chứng minh dữ liệu được lưu ở backend thật.
+- Kiểm tra thêm trên Android thật: đăng nhập, mất mạng, xoay màn hình lúc nhập, camera/cấp quyền và mở bản đồ ngoài.
+- Kiểm tra hai app cùng dữ liệu với tài khoản/đơn kiểm thử được nhóm cho phép. Không tự đổi đơn hoặc chốt phiếu thật chỉ để chụp ảnh demo.
+- Khi được yêu cầu xuất bản nộp, dùng `flutter build apk --release` từ đúng commit đã chốt; tệp ở `build/app/outputs/flutter-apk/app-release.apk`. Cài bản release đó lên điện thoại thật, không thay bằng APK debug.
+- Tổng tồn COD toàn kỳ còn cần thống nhất với backend; không suy ra từ danh sách phiếu lịch sử bị giới hạn.
