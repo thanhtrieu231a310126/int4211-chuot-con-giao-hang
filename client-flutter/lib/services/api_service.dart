@@ -8,6 +8,7 @@ import 'package:http_parser/http_parser.dart';
 import '../config/api_config.dart';
 import '../models/don_hang.dart';
 import '../models/cod.dart';
+import '../models/lich_su_giao.dart';
 
 class PhienDangNhapHetHan implements Exception {
   @override
@@ -109,6 +110,27 @@ class ApiService {
           .toList();
     } catch (e) {
       throw Exception('Dữ liệu đơn từ backend không đúng định dạng');
+    }
+  }
+
+  static Future<List<MocGiaoHang>> layLichSuGiao(int donId) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    if (donId <= 0) throw Exception('Đơn chưa có mã hợp lệ để xem lịch sử.');
+    final res = await _goi(
+      () => _request(
+        'GET',
+        Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId'),
+        headers: _header(),
+      ),
+    );
+    try {
+      final data = Map<String, dynamic>.from(_docJson(res));
+      if (data['id'] != donId) throw const FormatException();
+      return (data['lichSu'] as List)
+          .map((e) => MocGiaoHang.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (_) {
+      throw Exception('Chưa đọc được lịch sử giao hàng. Bạn hãy tải lại.');
     }
   }
 

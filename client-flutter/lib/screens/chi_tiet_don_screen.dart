@@ -5,6 +5,7 @@ import '../models/don_hang.dart';
 import '../services/api_service.dart';
 import 'ket_qua_giao_screen.dart';
 import 'ban_do_don_screen.dart';
+import 'lich_su_giao_screen.dart';
 
 class ChiTietDonScreen extends StatefulWidget {
   final DonHang don;
@@ -205,6 +206,17 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                     ? Colors.green.shade100
                     : Colors.orange.shade100,
               ),
+            ),
+            OutlinedButton.icon(
+              onPressed: don.id <= 0
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => LichSuGiaoScreen(don: don),
+                      ),
+                    ),
+              icon: const Icon(Icons.history),
+              label: const Text('Xem lịch sử giao hàng'),
             ),
             const Divider(height: 28),
             Card(
