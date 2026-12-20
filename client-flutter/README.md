@@ -62,3 +62,6 @@ Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chi�
 - Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
 
 Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phần lặp, thêm TP.HCM và Việt Nam) sang Google Maps, không lấy tọa độ geocoder máy làm đích. Ghim trong app là vị trí gần đúng theo tên đường, không xác nhận đúng số nhà.
+
+## COD còn giữ theo ngày
+Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đã nộp trên phiếu cùng ngày đã chốt (DA_KHOP/CO_CHENH_LECH). Phiếu chờ hoặc khác ngày không được trừ. Số còn giữ tối thiểu0; nộp dư hiện riêng. Tổng đã thu và tiền đã nộp được xác nhận vẫn hiển thị riêng. Đây không phải số tồn cộng dồn mọi ngày: API hiện chỉ trả tổng thu theo ngày và tối đa14phiếu lịch sử. Muốn tổng tồn toàn kỳ cần backend cung cấp thống kê toàn kỳ đầy đủ, không cộng từ lịch sử bị giới hạn.

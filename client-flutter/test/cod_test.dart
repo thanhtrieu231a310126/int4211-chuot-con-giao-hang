@@ -83,6 +83,40 @@ void main() {
     );
   });
 
+  test(
+    'COD con giu tru so da nop xac nhan, khong tru phieu cho hoac khac ngay',
+    () {
+      Map<String, dynamic> phieu(
+        num nop,
+        String state, {
+        String ngay = '2026-12-02',
+      }) => {
+        'ngay': ngay,
+        'tong_cod': 150000.25,
+        'da_nop': nop,
+        'chenh_lech': nop - 150000.25,
+        'trang_thai': state,
+      };
+      TongQuanCod doc(
+        num nop,
+        String state, {
+        bool chot = true,
+        String ngay = '2026-12-02',
+      }) => TongQuanCod.fromJson({
+        ...duLieu(),
+        'daDoiSoat': chot,
+        'phieu': phieu(nop, state, ngay: ngay),
+      });
+      expect(TongQuanCod.fromJson(duLieu()).dangGiu, 150000.25);
+      expect(doc(150000.25, 'DA_KHOP').dangGiu, 0);
+      expect(doc(100000, 'CO_CHENH_LECH').dangGiu, 50000.25);
+      expect(doc(160000, 'CO_CHENH_LECH').dangGiu, 0);
+      expect(doc(160000, 'CO_CHENH_LECH').nopDu, 9999.75);
+      expect(doc(100000, 'CHO_DOI_SOAT', chot: false).dangGiu, 150000.25);
+      expect(doc(100000, 'DA_KHOP', ngay: '2026-12-01').dangGiu, 150000.25);
+    },
+  );
+
   test('GET dung duong dan/query/Bearer, khong gui shipperId', () async {
     ApiService.taoClientKiemThu = () => MockClient((req) async {
       expect(req.method, 'GET');
@@ -137,7 +171,7 @@ void main() {
       cho.complete(jsonTra(duLieu()));
       await tester.pumpAndSettle();
       expect(find.text('150.000,25 đ'), findsOneWidget);
-      expect(find.textContaining('Chưa trừ tiền đã nộp'), findsOneWidget);
+      expect(find.text('Đã thu: 150.000,25 đ'), findsOneWidget);
       await cuon(tester, 'COD001 · Người nhận thử');
       expect(find.text('COD: 150.000,25 đ'), findsOneWidget);
       await cuon(tester, 'Chênh lệch: -20.000 đ');
