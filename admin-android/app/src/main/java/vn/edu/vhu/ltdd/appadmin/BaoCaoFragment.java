@@ -99,7 +99,27 @@ public class BaoCaoFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (token != null && !token.isEmpty()) {
-            taiDuLieuBaoCao();
+            if (!AppDataCache.canTaiLaiDon
+                    && !AppDataCache.canTaiLaiShipper
+                    && !AppDataCache.canTaiLaiBaoCao
+                    && !AppDataCache.danhSachDon.isEmpty()
+                    && !AppDataCache.danhSachShipper.isEmpty()
+                    && AppDataCache.baoCaoHieuSuat != null) {
+                progressBarBaoCao.setVisibility(View.GONE);
+                layoutLoiBaoCao.setVisibility(View.GONE);
+                scrollBaoCao.setVisibility(View.VISIBLE);
+                tatCaDon.clear();
+                tatCaDon.addAll(AppDataCache.danhSachDon);
+                tatCaShipper.clear();
+                tatCaShipper.addAll(AppDataCache.danhSachShipper);
+                hienThiKpiVaBieuDo();
+                hienThiBangCodTheoShipper();
+                tvTrangThaiBaoCao.setText("Cập nhật theo " + tatCaDon.size() + " đơn và " + tatCaShipper.size() + " Shipper");
+                hienThiHieuSuat(AppDataCache.baoCaoHieuSuat);
+                hienThiDanhSachPhieuDoiSoat(AppDataCache.danhSachDoiSoat);
+            } else {
+                taiDuLieuBaoCao();
+            }
         }
     }
 
@@ -116,6 +136,7 @@ public class BaoCaoFragment extends Fragment {
                                    @NonNull Response<List<ApiService.DonHangApi>> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuDanhSachDon(response.body());
                     tatCaDon.clear();
                     tatCaDon.addAll(response.body());
                     taiDanhSachShipper();
@@ -146,6 +167,7 @@ public class BaoCaoFragment extends Fragment {
                 scrollBaoCao.setVisibility(View.VISIBLE);
 
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuDanhSachShipper(response.body());
                     tatCaShipper.clear();
                     tatCaShipper.addAll(response.body());
                     hienThiKpiVaBieuDo();
@@ -178,6 +200,7 @@ public class BaoCaoFragment extends Fragment {
                                    @NonNull Response<ApiService.BaoCaoHieuSuatResponse> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuBaoCaoHieuSuat(response.body());
                     hienThiHieuSuat(response.body());
                 } else {
                     tvHieuSuatTong.setText("Chưa tải được báo cáo hiệu suất (Mã: " + response.code() + ")");
@@ -229,6 +252,7 @@ public class BaoCaoFragment extends Fragment {
                                    @NonNull Response<List<ApiService.PhieuDoiSoatApi>> response) {
                 if (!isAdded()) return;
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuDanhSachDoiSoat(response.body());
                     hienThiDanhSachPhieuDoiSoat(response.body());
                 }
             }
@@ -709,6 +733,7 @@ public class BaoCaoFragment extends Fragment {
     }
 
     private void xuLyHetPhien() {
+        AppDataCache.xoaTatCa();
         requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
         Intent intent = new Intent(requireContext(), LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

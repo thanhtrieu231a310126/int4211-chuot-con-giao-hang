@@ -139,7 +139,16 @@ public class ShipperFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (token != null && !token.isEmpty()) {
-            taiDanhSachShipper();
+            if (!AppDataCache.canTaiLaiShipper && !AppDataCache.danhSachShipper.isEmpty()) {
+                progressBarShipper.setVisibility(View.GONE);
+                layoutLoiShipper.setVisibility(View.GONE);
+                tatCaShipper.clear();
+                tatCaShipper.addAll(AppDataCache.danhSachShipper);
+                capNhatThongKeHeader();
+                locDanhSachShipper();
+            } else {
+                taiDanhSachShipper();
+            }
         }
     }
 
@@ -158,6 +167,7 @@ public class ShipperFragment extends Fragment {
                 if (!isAdded()) return;
                 progressBarShipper.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuDanhSachShipper(response.body());
                     tatCaShipper.clear();
                     tatCaShipper.addAll(response.body());
                     capNhatThongKeHeader();
@@ -467,6 +477,7 @@ public class ShipperFragment extends Fragment {
     }
 
     private void xuLyHetPhien() {
+        AppDataCache.xoaTatCa();
         requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
         Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn!", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(requireContext(), LoginActivity.class);

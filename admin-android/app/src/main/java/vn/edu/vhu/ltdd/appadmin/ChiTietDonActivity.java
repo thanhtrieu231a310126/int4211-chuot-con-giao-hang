@@ -342,6 +342,7 @@ public class ChiTietDonActivity extends AppCompatActivity {
                 progressBarChiTiet.setVisibility(View.GONE);
                 if (response.isSuccessful()) {
                     Toast.makeText(ChiTietDonActivity.this, "Cập nhật trạng thái thành công!", Toast.LENGTH_SHORT).show();
+                    AppDataCache.danhDauDonThayDoi();
                     finish();
                 } else if (response.code() == 401) {
                     xuLyHetPhien();

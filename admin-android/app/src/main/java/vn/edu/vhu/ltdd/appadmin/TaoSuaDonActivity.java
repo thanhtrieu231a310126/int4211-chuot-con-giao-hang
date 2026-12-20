@@ -323,6 +323,7 @@ public class TaoSuaDonActivity extends AppCompatActivity {
                             : "Đã tạo đơn #" + response.body().ma_van_don;
                     Toast.makeText(TaoSuaDonActivity.this, msg, Toast.LENGTH_LONG).show();
                     setResult(RESULT_OK);
+                    AppDataCache.danhDauDonThayDoi();
                     finish();
                 } else if (response.code() == 401) {
                     xuLyHetPhien();

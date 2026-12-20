@@ -277,6 +277,7 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
                     Toast.makeText(TaoSuaShipperActivity.this,
                             (shipperId <= 0 ? "Đã thêm shipper: " : "Đã cập nhật: ") + response.body().ho_ten,
                             Toast.LENGTH_LONG).show();
+                    AppDataCache.danhDauShipperThayDoi();
                     finish();
                 } else if (response.code() == 401) {
                     xuLyHetPhien();

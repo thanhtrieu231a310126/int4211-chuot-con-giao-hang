@@ -115,7 +115,11 @@ public class DieuPhoiFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (token != null && !token.isEmpty()) {
-            goiApiLayDanhSachDonThat();
+            if (!AppDataCache.canTaiLaiDon && !AppDataCache.danhSachDon.isEmpty()) {
+                napDonChoGanTuDanhSach(AppDataCache.danhSachDon);
+            } else {
+                goiApiLayDanhSachDonThat();
+            }
         }
     }
 
@@ -136,30 +140,8 @@ public class DieuPhoiFragment extends Fragment {
                 rvDonHang.setVisibility(View.VISIBLE);
 
                 if (response.isSuccessful() && response.body() != null) {
-                    danhSachGoc.clear();
-                    for (ApiService.DonHangApi apiItem : response.body()) {
-                        if (!"CHUA_GAN".equals(apiItem.trang_thai) && !"CHO_GIAO_LAI".equals(apiItem.trang_thai)) {
-                            continue;
-                        }
-                        double kg = 0.0;
-                        int cod = 0;
-                        try {
-                            if (apiItem.trong_luong != null) kg = Double.parseDouble(apiItem.trong_luong);
-                            if (apiItem.tien_cod != null) cod = (int) Double.parseDouble(apiItem.tien_cod);
-                        } catch (Exception ignored) {}
-
-                        danhSachGoc.add(new DonHang(
-                                apiItem.id,
-                                apiItem.ma_van_don,
-                                apiItem.nguoi_nhan,
-                                apiItem.sdt_nhan,
-                                apiItem.dia_chi,
-                                apiItem.phuong_xa,
-                                kg,
-                                cod
-                        ));
-                    }
-                    locDonHang();
+                    AppDataCache.luuDanhSachDon(response.body());
+                    napDonChoGanTuDanhSach(response.body());
                     Log.d(TAG, "Tải thành công " + danhSachGoc.size() + " đơn chờ gán từ Render");
                 } else if (response.code() == 401) {
                     Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn!", Toast.LENGTH_SHORT).show();
@@ -191,7 +173,28 @@ public class DieuPhoiFragment extends Fragment {
             }
         });
     }
+    private void napDonChoGanTuDanhSach(List<ApiService.DonHangApi> tatCaDon) {
+        progressBar.setVisibility(View.GONE);
+        rvDonHang.setVisibility(View.VISIBLE);
+        danhSachGoc.clear();
+        for (ApiService.DonHangApi apiItem : tatCaDon) {
+            if (!"CHUA_GAN".equals(apiItem.trang_thai) && !"CHO_GIAO_LAI".equals(apiItem.trang_thai)) {
+                continue;
+            }
+            double kg = 0.0;
+            int cod = 0;
+            try {
+                if (apiItem.trong_luong != null) kg = Double.parseDouble(apiItem.trong_luong);
+                if (apiItem.tien_cod != null) cod = (int) Double.parseDouble(apiItem.tien_cod);
+            } catch (Exception ignored) {}
 
+            danhSachGoc.add(new DonHang(
+                    apiItem.id, apiItem.ma_van_don, apiItem.nguoi_nhan,
+                    apiItem.sdt_nhan, apiItem.dia_chi, apiItem.phuong_xa, kg, cod
+            ));
+        }
+        locDonHang();
+    }
     private void locDonHang() {
         String tuKhoa = edtLocPhuong.getText().toString().trim().toLowerCase();
         int idNutChon = chipGroupTrongLuong.getCheckedChipId();
@@ -235,6 +238,7 @@ public class DieuPhoiFragment extends Fragment {
     }
 
     private void thucHienDangXuat() {
+        AppDataCache.xoaTatCa();
         requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
         Intent intent = new Intent(requireContext(), LoginActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -316,6 +320,8 @@ public class DieuPhoiFragment extends Fragment {
                     public void onResponse(@NonNull Call<Object> call, @NonNull Response<Object> response) {
                         if (!isAdded()) return;
                         if (response.isSuccessful()) {
+                            AppDataCache.danhDauDonThayDoi();
+                            AppDataCache.danhDauShipperThayDoi();
                             Toast.makeText(requireContext(), "Gán đơn thành công cho " + tenShipper + "!", Toast.LENGTH_LONG).show();
                             goiApiLayDanhSachDonThat();
                         } else {

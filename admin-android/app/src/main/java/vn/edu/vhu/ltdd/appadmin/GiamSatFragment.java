@@ -111,7 +111,15 @@ public class GiamSatFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (token != null && !token.isEmpty()) {
-            goiApiLayTatCaDon();
+            if (!AppDataCache.canTaiLaiDon && !AppDataCache.danhSachDon.isEmpty()) {
+                progressBarTheoDoi.setVisibility(View.GONE);
+                rvTheoDoiDon.setVisibility(View.VISIBLE);
+                danhSachGoc.clear();
+                danhSachGoc.addAll(AppDataCache.danhSachDon);
+                locDonTheoTrangThai();
+            } else {
+                goiApiLayTatCaDon();
+            }
         }
     }
 
@@ -132,6 +140,7 @@ public class GiamSatFragment extends Fragment {
                 rvTheoDoiDon.setVisibility(View.VISIBLE);
 
                 if (response.isSuccessful() && response.body() != null) {
+                    AppDataCache.luuDanhSachDon(response.body());
                     danhSachGoc.clear();
                     danhSachGoc.addAll(response.body());
                     locDonTheoTrangThai();
@@ -223,6 +232,7 @@ public class GiamSatFragment extends Fragment {
     }
 
     private void xuLyHetPhien() {
+        AppDataCache.xoaTatCa();
         requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).edit().clear().apply();
         Toast.makeText(requireContext(), "Phiên đăng nhập đã hết hạn!", Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(requireContext(), LoginActivity.class);
