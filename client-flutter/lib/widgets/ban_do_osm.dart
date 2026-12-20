@@ -205,18 +205,30 @@ class _BanDoOsmState extends State<BanDoOsm> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Điểm giao gần đúng'),
+      const Text(
+        'Điểm giao gần đúng',
+        style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
+      ),
+      const SizedBox(height: 8),
       Wrap(
         spacing: 8,
         children: [
           OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              textStyle: const TextStyle(fontSize: 12),
+              minimumSize: const Size(0, 40),
+            ),
             onPressed: _sanSang && !_dangLay ? _viTriToi : null,
-            icon: const Icon(Icons.my_location),
+            icon: const Icon(Icons.my_location, size: 18),
             label: Text(_dangLay ? 'Đang lấy vị trí…' : 'Vị trí của tôi'),
           ),
           OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              textStyle: const TextStyle(fontSize: 12),
+              minimumSize: const Size(0, 40),
+            ),
             onPressed: _sanSang ? () => _ve(widget.viTri, 16) : null,
-            icon: const Icon(Icons.location_on),
+            icon: const Icon(Icons.location_on, size: 18),
             label: const Text('Về điểm giao'),
           ),
         ],
@@ -229,12 +241,18 @@ class _BanDoOsmState extends State<BanDoOsm> {
               : s.hasError
               ? 'Chưa đối chiếu được địa chỉ điểm ghim. Hãy kiểm tra với người nhận.'
               : 'Gần: ${s.data}',
+          style: const TextStyle(
+            fontSize: 12,
+            height: 1.4,
+            color: Color(0xFF667085),
+          ),
         ),
       ),
       if (_saiSo != null)
         Text(
           'Vị trí của tôi: sai số ước tính ${_saiSo!.round()} m. Bấm lại để cập nhật.',
         ),
+      const SizedBox(height: 10),
       SizedBox(
         height: 320,
         child: FutureBuilder<String>(
