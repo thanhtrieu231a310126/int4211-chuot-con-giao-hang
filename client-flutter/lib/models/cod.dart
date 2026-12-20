@@ -14,7 +14,10 @@ String tienCod(num tien) {
 
 num _so(dynamic value) {
   final so = value is num ? value : num.tryParse(value.toString());
-  if (so == null || !so.isFinite) {
+  if (so == null ||
+      !so.isFinite ||
+      so.abs() > 9000000000000 ||
+      (so * 100 - (so * 100).round()).abs() > 0.001) {
     throw const FormatException('Số tiền không hợp lệ');
   }
   return so;
@@ -41,7 +44,13 @@ class PhieuCod {
       tong = _so(j['tong_cod']),
       daNop = _so(j['da_nop']),
       chenhLech = _so(j['chenh_lech']),
-      trangThai = j['trang_thai'] as String;
+      trangThai = j['trang_thai'] as String {
+    if (tong < 0 ||
+        daNop < 0 ||
+        !['CHO_DOI_SOAT', 'DA_KHOP', 'CO_CHENH_LECH'].contains(trangThai)) {
+      throw const FormatException('Phiếu COD không hợp lệ');
+    }
+  }
 
   String get tenTrangThai => switch (trangThai) {
     'CHO_DOI_SOAT' => 'Chờ đối soát',
@@ -60,7 +69,9 @@ class DonCod {
       nguoiNhan = j['nguoi_nhan'] as String,
       phuongXa = (j['phuong_xa'] ?? '').toString(),
       tien = _so(j['tien_cod']),
-      lucGiao = DateTime.tryParse((j['luc_giao'] ?? '').toString());
+      lucGiao = DateTime.tryParse((j['luc_giao'] ?? '').toString()) {
+    if (tien < 0) throw const FormatException('Tiền COD không hợp lệ');
+  }
 
   String get gioGiao {
     final gio = lucGiao?.toUtc().add(const Duration(hours: 7));

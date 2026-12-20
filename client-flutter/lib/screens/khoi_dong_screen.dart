@@ -33,8 +33,10 @@ class _KhoiDongScreenState extends State<KhoiDongScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Chưa kiểm tra được phiên đăng nhập. Bạn hãy kiểm tra kết nối rồi thử lại.',
+                  Text(
+                    snapshot.error is MayChuGioiHan
+                        ? snapshot.error.toString()
+                        : 'Chưa kiểm tra được phiên đăng nhập. Bạn hãy kiểm tra kết nối rồi thử lại.',
                     textAlign: TextAlign.center,
                   ),
                   TextButton(

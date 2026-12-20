@@ -23,8 +23,43 @@ class KhongDuQuyen implements Exception {
   String toString() => thongBao;
 }
 
+// Kết quả có thể đã được máy chủ ghi: không tự gửi lại PATCH.
+class KetQuaChuaRo implements Exception {
+  final String thongBao;
+  KetQuaChuaRo(this.thongBao);
+  @override
+  String toString() => thongBao;
+}
+
+class MayChuGioiHan implements Exception {
+  final DateTime den;
+  MayChuGioiHan(this.den);
+  @override
+  String toString() {
+    final giay = den
+        .difference(ApiService.gioHienTai)
+        .inSeconds
+        .clamp(1, 86400);
+    return 'Máy chủ đang giới hạn yêu cầu. Hãy thử lại sau khoảng $giay giây.';
+  }
+}
+
 class ApiService {
   static String? token;
+  static DateTime? _choDen;
+  @visibleForTesting
+  static void datLaiGioKiemThu() {
+    _choDen = null;
+    _gioPhanHoi = null;
+    _demGio = null;
+  }
+
+  static DateTime? _gioPhanHoi;
+  static Stopwatch? _demGio;
+  static bool get coGioMayChu => _gioPhanHoi != null;
+  static DateTime get gioHienTai => _gioPhanHoi == null
+      ? DateTime.now().toUtc()
+      : _gioPhanHoi!.add(_demGio!.elapsed);
 
   @visibleForTesting
   static http.Client Function()? taoClientKiemThu;
@@ -40,7 +75,9 @@ class ApiService {
     if (body != null) req.body = body;
     final client = taoClientKiemThu?.call() ?? http.Client();
     try {
-      return await http.Response.fromStream(await client.send(req));
+      return await (() async => http.Response.fromStream(
+        await client.send(req),
+      ))().timeout(_thoiGianCho);
     } finally {
       client.close();
     }
@@ -154,6 +191,28 @@ class ApiService {
     }
   }
 
+  static Future<DonHang> layChiTietDon(int donId) async {
+    if (token == null) throw PhienDangNhapHetHan();
+    if (donId <= 0) throw const FormatException('Mã đơn không hợp lệ');
+    final res = await _goi(
+      () => _request(
+        'GET',
+        Uri.parse('${ApiConfig.baseUrl}/don-giao/$donId'),
+        headers: _header(),
+      ),
+    );
+    try {
+      final data = Map<String, dynamic>.from(_docJson(res));
+      final don = DonHang.fromJson(data);
+      if (don.id != donId) throw const FormatException();
+      return don;
+    } catch (_) {
+      throw Exception(
+        'Chưa đọc được thông tin đơn mới nhất. Hãy tải lại trước khi thao tác.',
+      );
+    }
+  }
+
   static bool _docNhanDon(http.Response res) {
     try {
       final giaTri = _docJson(res)['nhan_don'];
@@ -212,6 +271,7 @@ class ApiService {
         headers: _header(),
         body: jsonEncode({'trangThai': trangThai}),
       ),
+      thayDoiDon: true,
     );
     try {
       final don = DonHang.fromJson(Map<String, dynamic>.from(_docJson(res)));
@@ -220,7 +280,7 @@ class ApiService {
       }
       return don;
     } catch (_) {
-      throw Exception(
+      throw KetQuaChuaRo(
         'Chưa xác định được trạng thái đơn sau cập nhật. Bạn hãy quay lại danh sách để tải lại.',
       );
     }
@@ -293,7 +353,9 @@ class ApiService {
     final res = await _goi(() async {
       final client = taoClientKiemThu?.call() ?? http.Client();
       try {
-        return await http.Response.fromStream(await client.send(req));
+        return await (() async => http.Response.fromStream(
+          await client.send(req),
+        ))().timeout(_thoiGianCho);
       } finally {
         client.close();
       }
@@ -341,6 +403,7 @@ class ApiService {
           if (ghiChu.trim().isNotEmpty) 'ghiChu': ghiChu.trim(),
         }),
       ),
+      thayDoiDon: true,
     );
     try {
       final don = DonHang.fromJson(Map<String, dynamic>.from(_docJson(res)));
@@ -349,7 +412,7 @@ class ApiService {
       }
       return don;
     } catch (_) {
-      throw Exception(
+      throw KetQuaChuaRo(
         'Chưa xác định được kết quả giao hàng. Bạn hãy quay lại danh sách để tải lại.',
       );
     }
@@ -358,22 +421,63 @@ class ApiService {
   static Future<http.Response> _goi(
     Future<http.Response> Function() yeuCau, {
     bool canDangNhap = true,
+    bool thayDoiDon = false,
   }) async {
+    if (_choDen != null && gioHienTai.isBefore(_choDen!)) {
+      throw MayChuGioiHan(_choDen!);
+    }
     final http.Response res;
     try {
       res = await yeuCau().timeout(_thoiGianCho);
     } on TimeoutException {
+      if (thayDoiDon) {
+        throw KetQuaChuaRo(
+          'Chưa nhận được kết quả từ máy chủ. Hãy kiểm tra trạng thái trước khi gửi lại.',
+        );
+      }
       throw Exception(
         'Máy chủ đang khởi động hoặc quá chậm, đợi 1 lát rồi thử lại',
       );
     } catch (_) {
+      if (thayDoiDon) {
+        throw KetQuaChuaRo(
+          'Kết nối gián đoạn khi cập nhật đơn. Hãy kiểm tra trạng thái trước khi gửi lại.',
+        );
+      }
       throw Exception('Không kết nối được máy chủ, kiểm tra mạng');
+    }
+    final date = res.headers['date'];
+    if (date != null) {
+      try {
+        _gioPhanHoi = parseHttpDate(date).toUtc();
+        _demGio = Stopwatch()..start();
+      } catch (_) {
+        /* Không dùng header sai làm hỏng request. */
+      }
+    }
+    if (res.statusCode == 429) {
+      final retry = res.headers['retry-after'];
+      var seconds = int.tryParse(retry ?? '') ?? 60;
+      if (int.tryParse(retry ?? '') == null && retry != null) {
+        try {
+          seconds = parseHttpDate(retry).difference(gioHienTai).inSeconds;
+        } catch (_) {}
+      }
+      _choDen = gioHienTai.add(Duration(seconds: seconds.clamp(1, 86400)));
+      throw MayChuGioiHan(_choDen!);
     }
     if (res.statusCode == 401 && canDangNhap) {
       await dangXuat();
       throw PhienDangNhapHetHan();
     }
     if (res.statusCode == 403) throw KhongDuQuyen(_docLoi(res));
+    if (thayDoiDon && (res.statusCode >= 500 || res.statusCode == 409)) {
+      throw KetQuaChuaRo(
+        res.statusCode == 409
+            ? '${_docLoi(res)}. Bạn hãy quay lại danh sách để tải lại trạng thái mới nhất.'
+            : _docLoi(res),
+      );
+    }
     if (res.statusCode < 200 || res.statusCode >= 300) {
       if (res.statusCode == 409) {
         throw Exception(
