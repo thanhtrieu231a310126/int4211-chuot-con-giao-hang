@@ -185,11 +185,11 @@ class _CodScreenState extends State<CodScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tổng COD giao thành công',
+                              'COD đang giữ trong ngày',
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             Text(
-                              tienCod(data.tong),
+                              tienCod(data.dangGiu),
                               style: Theme.of(context).textTheme.headlineMedium,
                             ),
                             Text('${data.soDon} đơn giao thành công'),
@@ -198,9 +198,20 @@ class _CodScreenState extends State<CodScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Chưa trừ tiền đã nộp',
-                      style: TextStyle(color: Colors.black54),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Đã thu: ${tienCod(data.tong)}'),
+                        Text(
+                          'Đã nộp được xác nhận: ${tienCod(data.daNopXacNhan)}',
+                        ),
+                        if (data.nopDu > 0)
+                          Text('Nộp dư: ${tienCod(data.nopDu)}'),
+                        const Text(
+                          'Chỉ tính ngày đang chọn, không bao gồm tiền còn giữ từ ngày khác.',
+                          style: TextStyle(color: Colors.black54),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 20),
                     Text(
