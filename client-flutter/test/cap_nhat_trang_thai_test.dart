@@ -118,7 +118,9 @@ void main() {
   });
 
   for (final ma in [403, 409, 500]) {
-    testWidgets('Loi $ma giu trang thai va mo lai nut', (tester) async {
+    testWidgets('Loi $ma giu trang thai va khoa gui neu ket qua chua ro', (
+      tester,
+    ) async {
       await http.runWithClient(
         () async {
           await tester.pumpWidget(appChiTiet());
@@ -135,11 +137,14 @@ void main() {
                   find.widgetWithText(FilledButton, 'Đã lấy hàng'),
                 )
                 .onPressed,
-            isNotNull,
+            ma == 403 ? isNotNull : isNull,
           );
           expect(find.textContaining('Loi kiem thu'), findsOneWidget);
-          if (ma == 409) {
-            expect(find.textContaining('tải lại trạng thái'), findsOneWidget);
+          if (ma != 403) {
+            expect(
+              find.textContaining('Kết quả cập nhật chưa rõ'),
+              findsOneWidget,
+            );
           }
         },
         () => MockClient(

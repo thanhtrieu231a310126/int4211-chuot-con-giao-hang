@@ -5,6 +5,7 @@ import '../models/don_hang.dart';
 import '../services/api_service.dart';
 import 'ket_qua_giao_screen.dart';
 import 'ban_do_don_screen.dart';
+import 'lich_su_giao_screen.dart';
 
 class ChiTietDonScreen extends StatefulWidget {
   final DonHang don;
@@ -20,14 +21,65 @@ class ChiTietDonScreen extends StatefulWidget {
   State<ChiTietDonScreen> createState() => _ChiTietDonScreenState();
 }
 
-class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
+class _ChiTietDonScreenState extends State<ChiTietDonScreen>
+    with WidgetsBindingObserver {
   late DonHang don;
   bool _dangCapNhat = false;
+  bool _dangDongBo = false;
+  String? _loiDongBo;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     don = widget.don;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      _dongBo();
+    }
+  }
+
+  Future<void> _dongBo() async {
+    if (_dangDongBo || _dangCapNhat || don.id <= 0) return;
+    setState(() => _dangDongBo = true);
+    try {
+      final moi = await ApiService.layChiTietDon(don.id);
+      if (!mounted) return;
+      setState(() {
+        don = moi;
+        _loiDongBo = null;
+      });
+    } on PhienDangNhapHetHan {
+      if (mounted) {
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil('/dang-nhap', (_) => false);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _loiDongBo =
+              'Chưa xác nhận được đơn mới nhất. Tải lại trước khi cập nhật.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _dangDongBo = false);
+    }
+  }
+
+  Future<void> _moBanDo() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => BanDoDonScreen(don: don)));
+    if (mounted) await _dongBo();
   }
 
   String get tenTrangThai => switch (don.trangThai) {
@@ -45,6 +97,7 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
   };
 
   Future<void> _ketThuc(bool thanhCong) async {
+    if (_dangDongBo || _loiDongBo != null) return;
     final donMoi = await Navigator.of(context).push<DonHang>(
       MaterialPageRoute(
         builder: (_) => KetQuaGiaoScreen(don: don, thanhCong: thanhCong),
@@ -58,7 +111,9 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
 
   Future<void> _capNhat() async {
     final buocTiep = _buocTiep;
-    if (_dangCapNhat || buocTiep == null) return;
+    if (_dangCapNhat || _dangDongBo || _loiDongBo != null || buocTiep == null) {
+      return;
+    }
     setState(() => _dangCapNhat = true);
     try {
       final dongY = await showDialog<bool>(
@@ -101,6 +156,11 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
       ).showSnackBar(SnackBar(content: Text(PhienDangNhapHetHan().toString())));
     } catch (e) {
       if (!mounted) return;
+      if (e is KetQuaChuaRo) {
+        setState(
+          () => _loiDongBo = 'Kết quả cập nhật chưa rõ. Hãy tải lại đơn trước khi thao tác tiếp.',
+        );
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
       );
@@ -144,7 +204,16 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
     return PopScope(
       canPop: !_dangCapNhat,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Chi tiết đơn')),
+        appBar: AppBar(
+          title: const Text('Chi tiết đơn'),
+          actions: [
+            IconButton(
+              onPressed: _dangDongBo ? null : _dongBo,
+              tooltip: 'Tải lại đơn',
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
         bottomNavigationBar: don.trangThai == 'DANG_GIAO'
             ? SafeArea(
                 child: Padding(
@@ -155,7 +224,9 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                     alignment: WrapAlignment.center,
                     children: [
                       FilledButton(
-                        onPressed: () => _ketThuc(true),
+                        onPressed: _dangDongBo || _loiDongBo != null
+                            ? null
+                            : () => _ketThuc(true),
                         child: const Text('Giao thành công'),
                       ),
                       OutlinedButton(
@@ -163,7 +234,9 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                           foregroundColor: Colors.red.shade700,
                           side: BorderSide(color: Colors.red.shade300),
                         ),
-                        onPressed: () => _ketThuc(false),
+                        onPressed: _dangDongBo || _loiDongBo != null
+                            ? null
+                            : () => _ketThuc(false),
                         child: const Text('Giao thất bại'),
                       ),
                     ],
@@ -176,7 +249,9 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: FilledButton(
-                    onPressed: _dangCapNhat ? null : _capNhat,
+                    onPressed: _dangCapNhat || _dangDongBo || _loiDongBo != null
+                        ? null
+                        : _capNhat,
                     child: Text(
                       _dangCapNhat
                           ? 'Đang xử lý…'
@@ -188,32 +263,75 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                 ),
               ),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              _hienThi(don.maDon),
-              style: Theme.of(context).textTheme.headlineSmall,
+            if (_dangDongBo) const LinearProgressIndicator(),
+            if (_loiDongBo != null)
+              Card(
+                color: const Color(0xFFFFF3E8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(_loiDongBo!),
+                ),
+              ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  _hienThi(don.maDon),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF667085),
+                  ),
+                ),
+                Chip(
+                  label: Text(tenTrangThai),
+                  side: BorderSide.none,
+                  backgroundColor: don.trangThai == 'THAT_BAI'
+                      ? const Color(0xFFFEF3F2)
+                      : don.trangThai == 'THANH_CONG'
+                      ? const Color(0xFFECFDF3)
+                      : const Color(0xFFFFF3E8),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Chip(
-                label: Text(tenTrangThai),
-                backgroundColor: don.trangThai == 'THAT_BAI'
-                    ? Colors.red.shade100
-                    : don.trangThai == 'THANH_CONG'
-                    ? Colors.green.shade100
-                    : Colors.orange.shade100,
-              ),
-            ),
-            const Divider(height: 28),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _thongTin('Người nhận', _hienThi(don.tenNguoiNhan)),
+                    const Text(
+                      'ĐỊA CHỈ GIAO HÀNG',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                        color: Color(0xFF667085),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SelectableText(
+                      _hienThi(don.diaChiHienThi),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1D2939),
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _hienThi(don.tenNguoiNhan),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF475467),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     if (don.sdtNhan.trim().isNotEmpty)
                       OutlinedButton.icon(
                         onPressed: () async {
@@ -235,19 +353,15 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
                             }
                           }
                         },
-                        icon: const Icon(Icons.call_outlined),
+                        icon: const Icon(Icons.call_outlined, size: 18),
                         label: Text(don.sdtNhan),
                       )
                     else
                       _thongTin('Số điện thoại', _hienThi(don.sdtNhan)),
-                    _thongTin('Địa chỉ giao hàng', _hienThi(don.diaChiHienThi)),
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => BanDoDonScreen(don: don),
-                        ),
-                      ),
-                      icon: const Icon(Icons.map_outlined),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _moBanDo,
+                      icon: const Icon(Icons.near_me_outlined, size: 18),
                       label: const Text('Xem bản đồ giao hàng'),
                     ),
                   ],
@@ -255,27 +369,56 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen> {
               ),
             ),
             Card(
+              color: const Color(0xFFFFF3E8),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _thongTin(
+                    const Text(
                       'Tiền thu hộ (COD)',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF93370D)),
+                    ),
+                    const SizedBox(height: 6),
+                    SelectableText(
                       '${_dinhDangTien(don.tienCod)} đ',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF7A2E0E),
+                      ),
                     ),
-                    _thongTin('Trọng lượng', '${don.trongLuong} kg'),
+                    const Divider(height: 24, color: Color(0xFFFED7AA)),
                     _thongTin('Hạn giao', _hanGiao()),
-                    _thongTin(
-                      'Ghi chú giao hàng',
-                      don.ghiChu.trim().isEmpty
-                          ? 'Không có ghi chú giao hàng'
-                          : don.ghiChu,
-                    ),
+                    _thongTin('Trọng lượng', '${don.trongLuong} kg'),
                   ],
                 ),
               ),
             ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: _thongTin(
+                  'Ghi chú giao hàng',
+                  don.ghiChu.trim().isEmpty
+                      ? 'Không có ghi chú giao hàng'
+                      : don.ghiChu,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: don.id <= 0
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => LichSuGiaoScreen(don: don),
+                      ),
+                    ),
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text('Xem lịch sử giao hàng'),
+            ),
+            const SizedBox(height: 12),
           ],
         ),
       ),

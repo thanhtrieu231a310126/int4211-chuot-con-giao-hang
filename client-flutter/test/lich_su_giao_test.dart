@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:app_client/models/don_hang.dart';
 import 'package:app_client/models/lich_su_giao.dart';
 import 'package:app_client/screens/lich_su_giao_screen.dart';
+import 'package:app_client/screens/chi_tiet_don_screen.dart';
 import 'package:app_client/screens/dang_nhap_screen.dart';
 import 'package:app_client/widgets/anh_bang_chung.dart';
 import 'package:app_client/services/api_service.dart';
@@ -100,6 +101,37 @@ void main() {
       () => MocGiaoHang.fromJson({...moc(), 'thoi_diem': 'sai'}),
       throwsFormatException,
     );
+  });
+  testWidgets('Tu chi tiet mo lich su, hien ly do va quay lai', (tester) async {
+    ApiService.taoClientKiemThu = () => MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'id': 15,
+          'lichSu': [moc()],
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      ),
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ChiTietDonScreen(don: don, tenTrangThai: 'Đang giao'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Xem lịch sử giao hàng'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Xem lịch sử giao hàng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LichSuGiaoScreen), findsOneWidget);
+    expect(find.text('Lý do: Không liên lạc được'), findsOneWidget);
+    expect(find.text('Hẹn lại'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ChiTietDonScreen), findsOneWidget);
   });
   testWidgets('Loi API cho thu lai va hien lich su rong', (tester) async {
     var calls = 0;
