@@ -212,6 +212,7 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
                 ),
               ] else
                 DropdownButtonFormField<int>(
+                  itemHeight: null,
                   initialValue: _lyDoId,
                   isExpanded: true,
                   decoration: const InputDecoration(
@@ -221,7 +222,7 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
                       .map(
                         (ld) => DropdownMenuItem(
                           value: ld.id,
-                          child: Text(ld.moTa, overflow: TextOverflow.ellipsis),
+                          child: Text(ld.moTaHienThi),
                         ),
                       )
                       .toList(),
