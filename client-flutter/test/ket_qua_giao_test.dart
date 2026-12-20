@@ -204,12 +204,17 @@ void main() {
         await gui(tester);
         expect(ketQua, isNull);
         expect(find.text('Lỗi thử nghiệm'), findsOneWidget);
+        await bam(tester, 'Kiểm tra kết quả trên máy chủ');
+        expect(patches, 1);
         await gui(tester);
         expect(uploads, 1);
         expect(patches, 2);
         expect(ketQua?.trangThai, 'THANH_CONG');
       },
       () => MockClient((req) async {
+        if (req.method == 'GET') {
+          return jsonTra({'id': 15, 'tien_cod': 0, 'trang_thai': 'DANG_GIAO'});
+        }
         if (req.url.path == '/upload/anh') {
           uploads++;
           return jsonTra({'anhUrl': anhUrl});
@@ -247,6 +252,7 @@ void main() {
           );
           expect(patches, 0);
           await tester.ensureVisible(find.byType(DropdownButtonFormField<int>));
+          await tester.pumpAndSettle();
           await tester.tap(find.byType(DropdownButtonFormField<int>));
           await tester.pumpAndSettle();
           await tester.tap(find.text('Không liên lạc được').last);

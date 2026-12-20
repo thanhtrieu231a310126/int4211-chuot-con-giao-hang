@@ -320,7 +320,13 @@ class ApiService {
     try {
       final data = _docJson(res) as List;
       return data
-          .map((e) => LyDoThatBai(e['id'] as int, e['mo_ta'] as String))
+          .map(
+            (e) => LyDoThatBai(
+              e['id'] as int,
+              e['mo_ta'] as String,
+              ma: (e['ma'] ?? '').toString(),
+            ),
+          )
           .toList();
     } catch (_) {
       throw Exception('Chưa đọc được danh sách lý do. Bạn vui lòng tải lại.');
@@ -528,5 +534,35 @@ class ApiService {
 class LyDoThatBai {
   final int id;
   final String moTa;
-  const LyDoThatBai(this.id, this.moTa);
+  final String ma;
+  const LyDoThatBai(this.id, this.moTa, {this.ma = ''});
+
+  // Chỉ bổ sung dấu cho đúng các mô tả seed cũ. Giữ mô tả mới từ backend.
+  String get moTaHienThi {
+    final mau = _moTaSeed[ma];
+    return mau != null && moTa.trim() == mau.$1 ? mau.$2 : moTa;
+  }
+
+  static const _moTaSeed = {
+    'KHONG_LIEN_LAC': (
+      'Khong lien lac duoc voi nguoi nhan sau 3 lan goi',
+      'Không liên lạc được với người nhận sau 3 lần gọi',
+    ),
+    'KHACH_TU_CHOI': (
+      'Khach hang tu choi nhan hang',
+      'Khách hàng từ chối nhận hàng',
+    ),
+    'SAI_DIA_CHI': (
+      'Dia chi giao hang khong chinh xac hoac khong tim thay',
+      'Địa chỉ giao hàng không chính xác hoặc không tìm thấy',
+    ),
+    'HEN_LAI_NGAY': (
+      'Khach hen giao lai vao khung gio khac',
+      'Khách hẹn giao lại vào khung giờ khác',
+    ),
+    'HU_HONG_HANG': (
+      'Hang hoa bi hu hong trong qua trinh van chuyen',
+      'Hàng hóa bị hư hỏng trong quá trình vận chuyển',
+    ),
+  };
 }
