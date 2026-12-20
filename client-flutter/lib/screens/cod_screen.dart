@@ -168,68 +168,83 @@ class _CodScreenState extends State<CodScreen> {
               final data = snapshot.data!;
               return RefreshIndicator(
                 onRefresh: _taiLai,
-                child: ListView(
+                child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
-                  children: [
-                    Text(
-                      'Ngày ${hienNgayCod(data.ngay)}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    Card(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Tổng COD giao thành công',
-                              style: Theme.of(context).textTheme.titleMedium,
+                  itemCount: 2 + data.don.length + data.lichSu.length,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Ngày ${hienNgayCod(data.ngay)}',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          Card(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Tổng COD giao thành công',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                  Text(
+                                    tienCod(data.tong),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineMedium,
+                                  ),
+                                  Text('${data.soDon} đơn giao thành công'),
+                                ],
+                              ),
                             ),
-                            Text(
-                              tienCod(data.tong),
-                              style: Theme.of(context).textTheme.headlineMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Chưa trừ tiền đã nộp',
+                            style: TextStyle(color: Colors.black54),
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            'Đối soát ngày đã chọn',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            data.daDoiSoat
+                                ? 'Đã chốt đối soát'
+                                : 'Chưa chốt đối soát',
+                          ),
+                          if (data.phieu == null)
+                            const Text('Chưa có phiếu đối soát cho ngày này.')
+                          else
+                            _phieu(data.phieu!),
+                          const SizedBox(height: 20),
+                          Text(
+                            'Đơn giao thành công',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          if (data.don.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Text(
+                                'Không có đơn giao thành công trong ngày này.',
+                              ),
                             ),
-                            Text('${data.soDon} đơn giao thành công'),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Chưa trừ tiền đã nộp',
-                      style: TextStyle(color: Colors.black54),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Đối soát ngày đã chọn',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      data.daDoiSoat
-                          ? 'Đã chốt đối soát'
-                          : 'Chưa chốt đối soát',
-                    ),
-                    if (data.phieu == null)
-                      const Text('Chưa có phiếu đối soát cho ngày này.')
-                    else
-                      _phieu(data.phieu!),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Đơn giao thành công',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    if (data.don.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Text(
-                          'Không có đơn giao thành công trong ngày này.',
-                        ),
-                      ),
-                    for (final don in data.don)
-                      Card(
+                        ],
+                      );
+                    }
+                    if (index <= data.don.length) {
+                      final don = data.don[index - 1];
+                      return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
@@ -247,17 +262,25 @@ class _CodScreenState extends State<CodScreen> {
                             ],
                           ),
                         ),
-                      ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Lịch sử đối soát gần nhất',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                      );
+                    }
+                    if (index == data.don.length + 1) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 20),
+                          Text(
+                            'Lịch sử đối soát gần nhất',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
 
-                    if (data.lichSu.isEmpty)
-                      const Text('Chưa có lịch sử đối soát.'),
-                    for (final phieu in data.lichSu) _phieu(phieu),
-                  ],
+                          if (data.lichSu.isEmpty)
+                            const Text('Chưa có lịch sử đối soát.'),
+                        ],
+                      );
+                    }
+                    return _phieu(data.lichSu[index - data.don.length - 2]);
+                  },
                 ),
               );
             },
