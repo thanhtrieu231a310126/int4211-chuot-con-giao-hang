@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:app_client/services/api_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:app_client/models/don_hang.dart';
 import 'package:app_client/screens/ban_do_don_screen.dart';
@@ -44,7 +49,6 @@ class DichVuGia extends BanDoService {
 }
 
 void main() {
-
   Future<void> moMan(
     WidgetTester tester,
     DichVuGia dichVu, {
@@ -165,6 +169,17 @@ void main() {
   testWidgets('Màn nhỏ cuộn được và điều hướng từ chi tiết đúng đơn', (
     tester,
   ) async {
+    ApiService.token = 'test';
+    ApiService.taoClientKiemThu = () => MockClient(
+      (_) async => http.Response(
+        jsonEncode({'id': 27, 'tien_cod': 245000, 'trang_thai': 'DANG_GIAO'}),
+        200,
+      ),
+    );
+    addTearDown(() {
+      ApiService.taoClientKiemThu = null;
+      ApiService.token = null;
+    });
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
