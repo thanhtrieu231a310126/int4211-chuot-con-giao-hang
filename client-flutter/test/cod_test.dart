@@ -83,6 +83,40 @@ void main() {
     );
   });
 
+  test(
+    'COD con giu tru so da nop xac nhan, khong tru phieu cho hoac khac ngay',
+    () {
+      Map<String, dynamic> phieu(
+        num nop,
+        String state, {
+        String ngay = '2026-12-02',
+      }) => {
+        'ngay': ngay,
+        'tong_cod': 150000.25,
+        'da_nop': nop,
+        'chenh_lech': nop - 150000.25,
+        'trang_thai': state,
+      };
+      TongQuanCod doc(
+        num nop,
+        String state, {
+        bool chot = true,
+        String ngay = '2026-12-02',
+      }) => TongQuanCod.fromJson({
+        ...duLieu(),
+        'daDoiSoat': chot,
+        'phieu': phieu(nop, state, ngay: ngay),
+      });
+      expect(TongQuanCod.fromJson(duLieu()).dangGiu, 150000.25);
+      expect(doc(150000.25, 'DA_KHOP').dangGiu, 0);
+      expect(doc(100000, 'CO_CHENH_LECH').dangGiu, 50000.25);
+      expect(doc(160000, 'CO_CHENH_LECH').dangGiu, 0);
+      expect(doc(160000, 'CO_CHENH_LECH').nopDu, 9999.75);
+      expect(doc(100000, 'CHO_DOI_SOAT', chot: false).dangGiu, 150000.25);
+      expect(doc(100000, 'DA_KHOP', ngay: '2026-12-01').dangGiu, 150000.25);
+    },
+  );
+
   test('GET dung duong dan/query/Bearer, khong gui shipperId', () async {
     ApiService.taoClientKiemThu = () => MockClient((req) async {
       expect(req.method, 'GET');
@@ -108,8 +142,20 @@ void main() {
     await tester.pumpWidget(appTest());
     await tester.pumpAndSettle();
     expect(find.text('Đã chốt đối soát'), findsOneWidget);
-    await cuon(tester, 'Đã nộp: 150.000,25 đ');
-    expect(find.text('Chênh lệch: 0 đ'), findsOneWidget);
+    await cuon(tester, 'Đã nộp');
+    expect(find.text('150.000,25 đ'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find
+            .ancestor(
+              of: find.text('Chênh lệch').first,
+              matching: find.byType(Row),
+            )
+            .first,
+        matching: find.text('0 đ'),
+      ),
+      findsOneWidget,
+    );
   });
 
   test('JSON sai hoac ngay tra ve khac khong duoc hien nhu 0 dong', () async {
@@ -136,11 +182,13 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       cho.complete(jsonTra(duLieu()));
       await tester.pumpAndSettle();
-      expect(find.text('150.000,25 đ'), findsOneWidget);
-      expect(find.textContaining('Chưa trừ tiền đã nộp'), findsOneWidget);
-      await cuon(tester, 'COD001 · Người nhận thử');
-      expect(find.text('COD: 150.000,25 đ'), findsOneWidget);
-      await cuon(tester, 'Chênh lệch: -20.000 đ');
+      expect(find.text('150.000,25 đ'), findsWidgets);
+      expect(find.text('Đã thu'), findsOneWidget);
+      await cuon(tester, 'COD001');
+      expect(find.text('Người nhận thử'), findsOneWidget);
+      expect(find.text('Tiền thu hộ'), findsOneWidget);
+      await cuon(tester, 'Chênh lệch');
+      expect(find.text('-20.000 đ'), findsOneWidget);
       expect(find.text('01/12/2026'), findsOneWidget);
       expect(find.text('Có chênh lệch'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -153,8 +201,8 @@ void main() {
     );
     await tester.pumpWidget(appTest());
     await tester.pumpAndSettle();
-    expect(find.text('0 đ'), findsOneWidget);
-    await cuon(tester, 'Không có đơn giao thành công trong ngày này.');
+    expect(find.text('0 đ'), findsWidgets);
+    await cuon(tester, 'Chưa có đơn giao thành công trong ngày này.');
     await cuon(tester, 'Chưa có lịch sử đối soát.');
   });
 
@@ -173,7 +221,7 @@ void main() {
     expect(find.text('0 đ'), findsNothing);
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
-    expect(find.text('150.000,25 đ'), findsOneWidget);
+    expect(find.text('150.000,25 đ'), findsWidgets);
   });
 
   testWidgets('Chon ngay gui query va Hom nay bo query', (tester) async {
@@ -189,7 +237,7 @@ void main() {
     });
     await tester.pumpWidget(appTest());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Chọn ngày'));
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xem'));
     await tester.pumpAndSettle();
