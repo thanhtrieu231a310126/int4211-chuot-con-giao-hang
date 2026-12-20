@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -74,11 +75,8 @@ class BanDoService {
 
   static Uri linkChiDuong(String diaChi) => Uri.https(
     'www.google.com',
-    '/maps/dir/',
-    {
-      'api': '1',
-      'destination': diaChiTimKiem(diaChi),
-    },
+    '/maps/search/',
+    {'api': '1', 'query': diaChiTimKiem(diaChi)},
   );
 
   Future<LatLng?> timViTri(String diaChi) async {
@@ -96,6 +94,24 @@ class BanDoService {
     return null;
   }
 
-  Future<bool> moChiDuong(String diaChi) =>
-      launchUrl(linkChiDuong(diaChi), mode: LaunchMode.externalApplication);
+  Future<bool> moChiDuong(String diaChi) async {
+    final q = diaChi.trim();
+    if (q.isEmpty) throw const FormatException('Đơn chưa có địa chỉ');
+
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final ok = await const MethodChannel('chuotcon/maps')
+            .invokeMethod<bool>('moGoogleMaps', {'query': q});
+        if (ok == true) return true;
+      } on PlatformException {
+        /* Dùng trang Google Maps nếu ứng dụng không mở được. */
+      } on MissingPluginException {
+        /* Nền tảng không có bộ mở Maps. */
+      }
+    }
+    return launchUrl(
+      Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': q}),
+      mode: LaunchMode.externalApplication,
+    );
+  }
 }

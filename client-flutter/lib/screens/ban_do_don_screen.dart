@@ -22,6 +22,8 @@ class BanDoDonScreen extends StatefulWidget {
 class _BanDoDonScreenState extends State<BanDoDonScreen> {
   Future<LatLng?>? _viTri;
   bool _dangMo = false;
+  bool _dangXacNhan = false;
+  final _diaChiController = TextEditingController();
 
   bool get _coDiaChi => widget.don.diaChi.trim().isNotEmpty;
 
@@ -33,11 +35,152 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    _diaChiController.dispose();
+    super.dispose();
+  }
+
   Future<void> _chiDuong() async {
-    if (_dangMo || !_coDiaChi) return;
+    if (_dangMo || _dangXacNhan || !_coDiaChi) return;
+    _dangXacNhan = true;
+    final controller = _diaChiController;
+    controller.text = BanDoService.diaChiTimKiem(widget.don.diaChiHienThi);
+    final query = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        title: Row(
+          children: [
+            Icon(
+              Icons.location_on_outlined,
+              color: Theme.of(context).colorScheme.primary,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Mở địa điểm',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F7F9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'ĐỊA CHỈ ĐƠN',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF667085),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.don.diaChiHienThi,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        color: Color(0xFF344054),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 2,
+                style: const TextStyle(fontSize: 15, height: 1.4),
+                decoration: InputDecoration(
+                  labelText: 'Địa chỉ tìm kiếm',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.all(14),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  controller.text =
+                      '${widget.don.diaChiHienThi.split(',').first}, Hồ Chí Minh, Vietnam';
+                },
+                icon: const Icon(Icons.manage_search, size: 18),
+                label: const Text('Thử tìm theo số nhà và đường (TP.HCM)'),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Giữ khu vực để tránh trùng tên đường. Nếu tìm rút gọn, hãy đối chiếu kỹ kết quả.',
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: Color(0xFF667085),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (controller.text.trim().isNotEmpty) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Mở Google Maps'),
+          ),
+        ],
+      ),
+    );
+    _dangXacNhan = false;
+    if (!mounted || query == null) return;
     setState(() => _dangMo = true);
     try {
-      final daMo = await widget.dichVu.moChiDuong(widget.don.diaChi);
+      final daMo = await widget.dichVu.moChiDuong(query);
       if (!daMo) throw StateError('Không mở được Google Maps');
     } catch (_) {
       if (mounted) {
@@ -115,7 +258,10 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
           children: [
             BanDoOsm(key: ValueKey(viTri), viTri: viTri, dichVu: widget.dichVu),
             const SizedBox(height: 12),
-            const Text('Vị trí gần đúng, cần đối chiếu số nhà với người nhận.'),
+            const Text(
+              'Vị trí gần đúng, cần đối chiếu số nhà với người nhận.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
+            ),
           ],
         );
       },
@@ -125,26 +271,46 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Bản đồ giao hàng')),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: FilledButton.icon(
+          onPressed: _coDiaChi && !_dangMo ? _chiDuong : null,
+          icon: const Icon(Icons.near_me_outlined, size: 18),
+          label: Text(_dangMo ? 'Đang mở…' : 'Tìm địa chỉ trên Google Maps'),
+        ),
+      ),
+    ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
             'Đơn ${widget.don.maDon}',
-            style: Theme.of(context).textTheme.titleLarge,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           SelectableText(
             _coDiaChi ? widget.don.diaChiHienThi : 'Chưa có địa chỉ giao hàng',
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1D2939),
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _coDiaChi && !_dangMo ? _chiDuong : null,
-            icon: const Icon(Icons.directions),
-            label: Text(_dangMo ? 'Đang mở…' : 'Chỉ đường bằng Google Maps'),
+          _banDo(),
+          const SizedBox(height: 12),
+          const Text(
+            'Đối chiếu địa chỉ trong Google Maps trước khi chọn Chỉ đường.',
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.4,
+              color: Color(0xFF667085),
+            ),
           ),
           const SizedBox(height: 12),
-          _banDo(),
         ],
       ),
     ),

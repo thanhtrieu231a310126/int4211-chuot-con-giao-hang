@@ -61,7 +61,7 @@ Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chi�
 - Câu tìm địa chỉ đã loại phần bị lặp (vd phường), vẫn giữ nguyên địa chỉ backend. App tra ngược tọa độ để hiện địa chỉ tìm được cho người dùng đối chiếu. Đây chưa phải xác minh đúng số nhà; nếu không khớp cần hỏi người nhận/điều phối. Không tự ghi tọa độ vào đơn hoặc dùng GPS shipper thay điểm giao.
 - Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
 
-Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phần lặp, thêm TP.HCM và Việt Nam) sang Google Maps, không lấy tọa độ geocoder máy làm đích. Ghim trong app là vị trí gần đúng theo tên đường, không xác nhận đúng số nhà.
+Nút Tìm địa chỉ trên Google Maps mở bước xác nhận trước khi gửi câu tìm. Không dùng tọa độ geocoder thiết bị làm đích chỉ đường và không tự bắt đầu dẫn đường.
 
 ## Phiên đăng nhập
 Token được lưu bằng shared_preferences, không lưu mật khẩu. Khi mở app, máy chủ xác nhận phiên và vai trò trước khi vào danh sách. Hết hạn/sai quyền thì xóa phiên; lỗi mạng cho thử lại và giữ phiên. Đăng xuất xóa cả RAM và bộ nhớ.
@@ -74,9 +74,12 @@ Dịch vụ `BanNhapService` lưu ảnh bằng chứng, ghi chú, lý do và c�
 
 Ghi được xếp hàng; giữ tối đa hai thế hệ cho từng đơn/loại kết quả để thử đọc bản trước khi bản mới bị gián đoạn. Bản quá 7 ngày không được khôi phục, tệp cũ được dọn khi lưu tiếp. Tổng tệp nháp còn hạn được giới hạn 50 MB cho mỗi tài khoản; nếu không lưu được, dịch vụ trả lỗi để màn hình xử lý. Android tắt sao lưu ứng dụng. Chức năng này không cung cấp mã hóa dữ liệu nháp riêng.
 
-PR dịch vụ chỉ cung cấp thao tác lưu/đọc/xóa và kiểm thử, chưa nối vào form. Hộp hỏi phục hồi, cảnh báo rời form và đồng bộ trạng thái được triển khai ở PR form kết quả tiếp theo.
+Dịch vụ đã được tích hợp vào form kết quả: hỏi phục hồi khi mở lại, cảnh báo khi rời màn hình và yêu cầu đối chiếu trạng thái trước khi gửi bản nháp cũ. Tự lưu được trì hoãn 400 ms và khi tạm dừng ứng dụng; không bảo đảm dữ liệu chưa kịp lưu nếu tiến trình bị đóng đột ngột.
 
 Kiểm thử dịch vụ: `flutter test test/ban_nhap_test.dart --no-pub`. Kiểm tra plugin Android thật với dữ liệu riêng: `flutter test integration_test/ban_nhap_android_test.dart -d emulator-5554 --no-pub`. Bài native không đăng nhập, không gọi backend và xóa dữ liệu kiểm thử khi kết thúc.
 
 ## COD còn giữ theo ngày
 Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đã nộp trên phiếu cùng ngày đã chốt (DA_KHOP/CO_CHENH_LECH). Phiếu chờ hoặc khác ngày không được trừ. Số còn giữ tối thiểu0; nộp dư hiện riêng. Tổng đã thu và tiền đã nộp được xác nhận vẫn hiển thị riêng. Đây không phải số tồn cộng dồn mọi ngày: API hiện chỉ trả tổng thu theo ngày và tối đa14phiếu lịch sử. Muốn tổng tồn toàn kỳ cần backend cung cấp thống kê toàn kỳ đầy đủ, không cộng từ lịch sử bị giới hạn.
+
+## Xác nhận địa chỉ trước khi chỉ đường
+Nút Tìm địa chỉ trên Google Maps hiện địa chỉ đơn gốc và câu tìm kiếm có thể sửa. Mặc định giữ đầy đủ khu vực trong câu tìm kiếm để tránh trùng đường. Người dùng có thể chủ động chọn tìm rút gọn theo số nhà/tên đường tại TP.HCM và phải đối chiếu kết quả. Android dùng geo URI chỉ định ứng dụng Google Maps; nếu không mở được ứng dụng thì dùng Google Maps trên web; nền tảng khác dùng Maps Search trên web. Google quyết định kết quả nên không bảo đảm mọi địa chỉ đều mở được thẻ duy nhất. Người dùng kiểm tra số nhà/tên đường, chọn đúng kết quả rồi bấm Chỉ đường trong Maps. Không tự chuyển địa chỉ thành tọa độ và không tự coi địa điểm Maps đoán là đích chính xác. Kiểm tra trên máy ảo: liên kết directions cũ gửi35NguyễnDu nhưng Maps chọnMUJI35-45LêThánhTôn; nguyên nhân nội bộ bộ tìm kiếm Google chưa xác định. Search cũng không bảo đảm đúng số nhà nếu dữ liệu thiếu.

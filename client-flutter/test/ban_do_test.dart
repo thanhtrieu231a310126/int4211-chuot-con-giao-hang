@@ -10,6 +10,7 @@ import 'package:app_client/screens/ban_do_don_screen.dart';
 import 'package:app_client/screens/chi_tiet_don_screen.dart';
 import 'package:app_client/services/ban_do_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -64,16 +65,64 @@ void main() {
     final uri = BanDoService.linkChiDuong(diaChi);
     expect(uri.scheme, 'https');
     expect(uri.host, 'www.google.com');
-    expect(uri.path, '/maps/dir/');
+    expect(uri.path, '/maps/search/');
     expect(uri.queryParameters, {
       'api': '1',
-      'destination': '$diaChi, Thành phố Hồ Chí Minh, Việt Nam',
+      'query': '$diaChi, Thành phố Hồ Chí Minh, Việt Nam',
     });
     expect(() => BanDoService.linkChiDuong('  '), throwsFormatException);
     expect(
       BanDoService.diaChiTimKiem('12 Lê Lợi, TP.HCM'),
       '12 Lê Lợi, TP.HCM, Việt Nam',
     );
+  });
+
+  testWidgets('Hủy tìm không mở Maps; sửa câu tìm chỉ gửi khi xác nhận', (
+    tester,
+  ) async {
+    final dichVu = DichVuGia();
+    await moMan(tester, dichVu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tìm địa chỉ trên Google Maps'));
+    await tester.pumpAndSettle();
+    expect(dichVu.soLanMo, 0);
+    await tester.tap(find.text('Để sau'));
+    await tester.pumpAndSettle();
+    expect(dichVu.soLanMo, 0);
+    await tester.tap(find.text('Tìm địa chỉ trên Google Maps'));
+    await tester.pumpAndSettle();
+    const query = '35 Nguyễn Du, Hồ Chí Minh, Việt Nam';
+    await tester.enterText(find.byType(TextField), query);
+    await tester.tap(find.text('Mở Google Maps'));
+    await tester.pumpAndSettle();
+    expect(dichVu.soLanMo, 1);
+    expect(dichVu.diaChiDaMo, query);
+    expect(don.diaChi, '64 Lê Thánh Tôn, Phường Bến Thành, Quận 1');
+  });
+
+  test('Android gửi nguyên câu tìm đã xác nhận qua kênh Maps', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    const channel = MethodChannel('chuotcon/maps');
+    MethodCall? received;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      received = call;
+      return true;
+    });
+    try {
+      const query = '35 Nguyễn Du, Phường Bến Nghé, Quận 1';
+      expect(await const BanDoService().moChiDuong(query), true);
+      expect(received!.method, 'moGoogleMaps');
+      expect(received!.arguments, {'query': query});
+      await expectLater(
+        const BanDoService().moChiDuong(' '),
+        throwsFormatException,
+      );
+    } finally {
+      messenger.setMockMethodCallHandler(channel, null);
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('Thiết bị chưa hỗ trợ tìm vị trí vẫn mở chỉ đường đúng đơn', (
@@ -88,9 +137,14 @@ void main() {
     );
     expect(find.text('Bản đồ vector · OpenStreetMap'), findsNothing);
     expect(dichVu.soLanTim, 0);
-    await tester.tap(find.text('Chỉ đường bằng Google Maps'));
+    await tester.tap(find.text('Tìm địa chỉ trên Google Maps'));
     await tester.pumpAndSettle();
-    expect(dichVu.diaChiDaMo, don.diaChi);
+    await tester.tap(find.text('Mở Google Maps'));
+    await tester.pumpAndSettle();
+    expect(
+      dichVu.diaChiDaMo,
+      '64 Lê Thánh Tôn, Phường Bến Thành, Quận 1, Thành phố Hồ Chí Minh, Việt Nam',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -112,7 +166,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('liên hệ người điều phối'), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Tìm địa chỉ trên Google Maps'),
+          )
+          .onPressed,
       isNull,
     );
     expect(dichVu.soLanTim, 0);
@@ -121,11 +179,17 @@ void main() {
   testWidgets('Lỗi mở Maps hiện hướng dẫn, nút được bật lại', (tester) async {
     final dichVu = DichVuGia()..mo = () async => false;
     await moMan(tester, dichVu);
-    await tester.tap(find.text('Chỉ đường bằng Google Maps'));
+    await tester.tap(find.text('Tìm địa chỉ trên Google Maps'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mở Google Maps'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Chưa mở được Google Maps.'), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Tìm địa chỉ trên Google Maps'),
+          )
+          .onPressed,
       isNotNull,
     );
   });
@@ -136,11 +200,15 @@ void main() {
     final choMo = Completer<bool>();
     final dichVu = DichVuGia()..mo = () => choMo.future;
     await moMan(tester, dichVu);
-    await tester.tap(find.text('Chỉ đường bằng Google Maps'));
+    await tester.tap(find.text('Tìm địa chỉ trên Google Maps'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mở Google Maps'));
     await tester.pump();
     expect(find.text('Đang mở…'), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Đang mở…'))
+          .onPressed,
       isNull,
     );
     expect(dichVu.soLanMo, 1);
