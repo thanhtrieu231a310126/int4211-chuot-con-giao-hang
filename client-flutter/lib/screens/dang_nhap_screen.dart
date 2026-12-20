@@ -63,12 +63,19 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.delivery_dining,
-                        size: 80,
-                        color: Colors.orange,
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFEBDD),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const Icon(
+                          Icons.local_shipping_outlined,
+                          size: 48,
+                          color: Color(0xFFE66300),
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 24),
                       const Text(
                         'Chuột Con Giao Hàng',
                         style: TextStyle(
@@ -126,12 +133,22 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,
-                        height: 48,
+                        height: 52,
                         child: ElevatedButton(
                           onPressed: _dangTai ? null : _dangNhap,
                           child: _dangTai
-                              ? const CircularProgressIndicator()
-                              : const Text('ĐĂNG NHẬP'),
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'ĐĂNG NHẬP',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
                         ),
                       ),
                     ],
