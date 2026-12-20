@@ -89,6 +89,30 @@ class TongQuanCod {
   final List<DonCod> don;
   final List<PhieuCod> lichSu;
 
+  num get daNopXacNhan {
+    final p = phieu;
+    if (p == null ||
+        p.ngay != ngay ||
+        !daDoiSoat ||
+        !['DA_KHOP', 'CO_CHENH_LECH'].contains(p.trangThai)) {
+      return 0;
+    }
+    return p.daNop;
+  }
+
+  num get dangGiu =>
+      ((tong * 100).round() - (daNopXacNhan * 100).round()).clamp(
+        0,
+        900000000000000,
+      ) /
+      100;
+  num get nopDu =>
+      ((daNopXacNhan * 100).round() - (tong * 100).round()).clamp(
+        0,
+        900000000000000,
+      ) /
+      100;
+
   TongQuanCod.fromJson(Map<String, dynamic> j)
     : ngay = _ngay(j['ngay']),
       tong = _so(j['tongCod']),

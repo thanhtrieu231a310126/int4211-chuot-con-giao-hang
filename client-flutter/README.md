@@ -77,3 +77,6 @@ Ghi được xếp hàng; giữ tối đa hai thế hệ cho từng đơn/loại
 PR dịch vụ chỉ cung cấp thao tác lưu/đọc/xóa và kiểm thử, chưa nối vào form. Hộp hỏi phục hồi, cảnh báo rời form và đồng bộ trạng thái được triển khai ở PR form kết quả tiếp theo.
 
 Kiểm thử dịch vụ: `flutter test test/ban_nhap_test.dart --no-pub`. Kiểm tra plugin Android thật với dữ liệu riêng: `flutter test integration_test/ban_nhap_android_test.dart -d emulator-5554 --no-pub`. Bài native không đăng nhập, không gọi backend và xóa dữ liệu kiểm thử khi kết thúc.
+
+## COD còn giữ theo ngày
+Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đã nộp trên phiếu cùng ngày đã chốt (DA_KHOP/CO_CHENH_LECH). Phiếu chờ hoặc khác ngày không được trừ. Số còn giữ tối thiểu0; nộp dư hiện riêng. Tổng đã thu và tiền đã nộp được xác nhận vẫn hiển thị riêng. Đây không phải số tồn cộng dồn mọi ngày: API hiện chỉ trả tổng thu theo ngày và tối đa14phiếu lịch sử. Muốn tổng tồn toàn kỳ cần backend cung cấp thống kê toàn kỳ đầy đủ, không cộng từ lịch sử bị giới hạn.
