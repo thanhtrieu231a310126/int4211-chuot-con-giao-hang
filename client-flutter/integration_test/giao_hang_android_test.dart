@@ -231,7 +231,7 @@ void main() {
       debugPrint('E2E_PASSED camera=2 uploads=3 steps=${lichSu.join(',')}');
     } finally {
       ApiService.taoClientKiemThu = null;
-      ApiService.dangXuat();
+      await ApiService.dangXuat();
     }
   }, timeout: const Timeout(Duration(minutes: 8)));
 }

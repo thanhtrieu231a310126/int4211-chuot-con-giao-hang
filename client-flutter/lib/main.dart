@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/dang_nhap_screen.dart';
+import 'screens/khoi_dong_screen.dart';
 
 void main() {
   runApp(const AppClient());
@@ -55,7 +56,7 @@ class AppClient extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const DangNhapScreen(),
+      home: const KhoiDongScreen(),
       routes: {'/dang-nhap': (_) => const DangNhapScreen()},
     );
   }

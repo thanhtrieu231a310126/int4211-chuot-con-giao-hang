@@ -62,8 +62,8 @@ Future<void> cuon(WidgetTester tester, String text) async {
 
 void main() {
   setUp(() => ApiService.token = 'token-cod');
-  tearDown(() {
-    ApiService.dangXuat();
+  tearDown(() async {
+    await ApiService.dangXuat();
     ApiService.taoClientKiemThu = null;
   });
 
