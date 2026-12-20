@@ -225,6 +225,7 @@ void main() {
                 'id': 15,
                 'ma_van_don': 'TEST015',
                 'trang_thai': 'THANH_CONG',
+                'tien_cod': 0,
               });
       }),
     );

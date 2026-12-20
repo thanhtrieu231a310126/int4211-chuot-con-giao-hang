@@ -136,6 +136,7 @@ void main() {
             {
               'id': 1,
               'ma_van_don': 'TEST001',
+              'tien_cod': 0,
               'nguoi_nhan': 'Kiểm thử',
               'trang_thai': 'DA_GAN',
             },

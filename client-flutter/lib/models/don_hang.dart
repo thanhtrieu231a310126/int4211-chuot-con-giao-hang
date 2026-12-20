@@ -40,11 +40,27 @@ class DonHang {
       sdtNhan: (j['sdt_nhan'] ?? '').toString(),
       diaChi: phuongXa.isEmpty ? diaChi : '$diaChi, $phuongXa',
       trangThai: (j['trang_thai'] ?? '').toString(),
-      tienCod: docSo(j['tien_cod']).round(),
+      tienCod: docTien(j['tien_cod']),
       trongLuong: docSo(j['trong_luong']),
       hanGiao: DateTime.tryParse((j['han_giao'] ?? '').toString()),
       ghiChu: j['ghi_chu'] is String ? (j['ghi_chu'] as String).trim() : '',
     );
+  }
+
+  static int docTien(dynamic value) {
+    final n = value is num
+        ? value
+        : num.tryParse(value?.toString().trim() ?? '');
+    if (n == null ||
+        !n.isFinite ||
+        n < 0 ||
+        n > 9000000000000 ||
+        n != n.roundToDouble()) {
+      throw const FormatException(
+        'Tiền COD của đơn không hợp lệ. Hãy tải lại hoặc liên hệ điều phối.',
+      );
+    }
+    return n.toInt();
   }
 
   // backend co the tra so dang chuoi "150000"
