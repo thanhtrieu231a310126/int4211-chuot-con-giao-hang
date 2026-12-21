@@ -62,3 +62,8 @@ Bài cuối dùng MapLibre/plugin/network tile thật, địa chỉ đối chi�
 - Android khai báo coarse/fine, iOS có NSLocationWhenInUseUsageDescription; chưa kiểm thử iOS. Google Maps ngoài vẫn nhận địa chỉ đơn và tự xử lý quyền riêng.
 
 Nút chỉ đường gửi trực tiếp địa chỉ đơn (loại thành phần lặp, thêm TP.HCM và Việt Nam) sang Google Maps, không lấy tọa độ geocoder máy làm đích. Ghim trong app là vị trí gần đúng theo tên đường, không xác nhận đúng số nhà.
+
+## Phiên đăng nhập
+Token được lưu bằng shared_preferences, không lưu mật khẩu. Khi mở app, máy chủ xác nhận phiên và vai trò trước khi vào danh sách. Hết hạn/sai quyền thì xóa phiên; lỗi mạng cho thử lại và giữ phiên. Đăng xuất xóa cả RAM và bộ nhớ.
+
+Kiểm tra plugin Android với HTTP giả lập: `flutter test integration_test/luu_phien_android_test.dart -d emulator-5554 --no-pub`. Không đổi đơn hoặc đăng nhập Render.

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
 import '../models/don_hang.dart';
@@ -13,6 +14,13 @@ class PhienDangNhapHetHan implements Exception {
   @override
   String toString() =>
       'Phiên đăng nhập đã hết hạn. Bạn vui lòng đăng nhập lại.';
+}
+
+class KhongDuQuyen implements Exception {
+  final String thongBao;
+  KhongDuQuyen(this.thongBao);
+  @override
+  String toString() => thongBao;
 }
 
 class ApiService {
@@ -38,7 +46,37 @@ class ApiService {
     }
   }
 
-  static void dangXuat() => token = null;
+  static const khoaToken = 'chuotcon.shipper.token';
+
+  static Future<void> dangXuat() async {
+    token = null;
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.remove(khoaToken)) {
+      throw Exception('Chưa xóa được phiên đã lưu. Bạn hãy thử đăng xuất lại.');
+    }
+  }
+
+  static Future<bool> khoiPhucPhien() async {
+    final prefs = await SharedPreferences.getInstance();
+    final daLuu = prefs.get(khoaToken);
+    if (daLuu is! String || daLuu.trim().isEmpty) {
+      await dangXuat();
+      return false;
+    }
+    token = daLuu;
+    try {
+      // Máy chủ xác nhận token và vai trò trước khi mở màn đơn.
+      await layTrangThaiNhanDon();
+      return true;
+    } on KhongDuQuyen {
+      await dangXuat();
+      return false;
+    } on PhienDangNhapHetHan {
+      return false;
+    } catch (_) {
+      rethrow; // Mất mạng: giữ phiên để người dùng thử lại.
+    }
+  }
 
   static Future<TongQuanCod> layCod({String? ngay}) async {
     if (token == null) throw PhienDangNhapHetHan();
@@ -68,7 +106,7 @@ class ApiService {
 
   // POST /auth/dang-nhap
   static Future<void> dangNhap(String email, String matKhau) async {
-    dangXuat();
+    await dangXuat();
     final res = await _goi(
       () => _request(
         'POST',
@@ -87,6 +125,10 @@ class ApiService {
       throw Exception(
         'Ứng dụng này dành cho tài khoản Shipper. Bạn vui lòng dùng đúng tài khoản.',
       );
+    }
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(khoaToken, tokenMoi)) {
+      throw Exception('Chưa lưu được phiên đăng nhập. Bạn vui lòng thử lại.');
     }
     token = tokenMoi;
   }
@@ -328,9 +370,10 @@ class ApiService {
       throw Exception('Không kết nối được máy chủ, kiểm tra mạng');
     }
     if (res.statusCode == 401 && canDangNhap) {
-      dangXuat();
+      await dangXuat();
       throw PhienDangNhapHetHan();
     }
+    if (res.statusCode == 403) throw KhongDuQuyen(_docLoi(res));
     if (res.statusCode < 200 || res.statusCode >= 300) {
       if (res.statusCode == 409) {
         throw Exception(

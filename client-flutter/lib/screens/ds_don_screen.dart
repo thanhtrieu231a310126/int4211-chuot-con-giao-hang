@@ -25,10 +25,19 @@ class _DsDonScreenState extends State<DsDonScreen> {
     _tuongLaiDs = _layDon();
   }
 
-  void _veDangNhap({bool hetHan = false}) {
+  Future<void> _veDangNhap({bool hetHan = false}) async {
     if (!mounted || _dangVeDangNhap) return;
     _dangVeDangNhap = true;
-    ApiService.dangXuat();
+    try {
+      await ApiService.dangXuat();
+    } catch (e) {
+      if (!mounted) return;
+      _dangVeDangNhap = false;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil('/dang-nhap', (_) => false);
     if (hetHan) {
       ScaffoldMessenger.of(
