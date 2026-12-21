@@ -38,7 +38,15 @@ Mọi lỗi đều trả về một object có trường `loi`, một số lỗi
 
 ## 3. Mã trạng thái dùng chung
 
-**Vai trò (`vai_tro`):** `DIEU_PHOI`, `SHIPPER`
+**Vai trò (`vai_tro`):** `QUAN_LY`, `DIEU_PHOI` (app Admin), `SHIPPER` (app Shipper)
+
+| Vai trò | Được làm |
+|---|---|
+| `QUAN_LY` | Mọi việc của `DIEU_PHOI`, thêm: thêm / sửa shipper và giấy tờ, đối soát COD, báo cáo hiệu suất |
+| `DIEU_PHOI` | Bàn điều phối, tạo / sửa / hủy đơn, gán shipper, giám sát, xử lý đơn thất bại, xem danh sách và chi tiết shipper |
+| `SHIPPER` | Đơn của mình, cập nhật tiến trình giao, tải ảnh, bật/tắt nhận đơn, COD của mình |
+
+Gọi API ngoài quyền trả **403** `Không có quyền thực hiện`, kể cả khi gọi thẳng bằng Postman. App Admin dựa vào `vaiTro` trong phản hồi đăng nhập để ẩn các tab quản lý với điều phối viên.
 
 **Trạng thái đơn (`trang_thai` của `don_giao`):**
 
@@ -66,7 +74,8 @@ Lấy từ dữ liệu mẫu `docs/database/seed.sql` (Hưng).
 
 | Email | Vai trò | Ghi chú |
 |---|---|---|
-| `dieuphoi@chuotcon.vn`, `dieuphoi2@chuotcon.vn` | DIEU_PHOI | Dùng cho app Admin |
+| `quanly@chuotcon.vn` | QUAN_LY | App Admin, thấy đủ mọi tab |
+| `dieuphoi@chuotcon.vn`, `dieuphoi2@chuotcon.vn` | DIEU_PHOI | App Admin, không thấy quản lý shipper / đối soát / báo cáo |
 | `shipper1@chuotcon.vn` | SHIPPER | Shipper #1, giới hạn 2 đơn, dễ thử lỗi "đủ số đơn" |
 | `shipper2@chuotcon.vn` … `shipper10@chuotcon.vn` | SHIPPER | Shipper #5 và #9 đang `NGHI`, thử lỗi gán cho shipper nghỉ |
 
@@ -78,24 +87,25 @@ Lấy từ dữ liệu mẫu `docs/database/seed.sql` (Hưng).
 |---|---|---|---|
 | GET | `/health` | Không cần | Kiểm tra server |
 | POST | `/auth/dang-nhap` | Không cần | Cả hai app |
-| GET | `/don-giao` | DIEU_PHOI | App Admin – bàn điều phối, theo dõi đơn |
-| POST | `/don-giao` | DIEU_PHOI | App Admin – tạo đơn |
-| GET | `/don-giao/:id` | Cả hai | Chi tiết đơn kèm lịch sử trạng thái |
-| PUT | `/don-giao/:id` | DIEU_PHOI | App Admin – sửa đơn khi shipper chưa lấy hàng |
-| PATCH | `/don-giao/:id/gan-shipper` | DIEU_PHOI | App Admin – gán đơn |
-| PATCH | `/don-giao/:id/trang-thai` | SHIPPER, DIEU_PHOI | Flutter – cập nhật tiến trình giao; Admin – xử lý đơn thất bại, hủy đơn |
-| GET | `/shipper` | DIEU_PHOI | App Admin – chọn shipper khi gán, quản lý shipper |
-| POST | `/shipper` | DIEU_PHOI | App Admin – thêm shipper kèm tài khoản |
-| GET | `/shipper/:id` | DIEU_PHOI | App Admin – chi tiết shipper kèm giấy tờ |
-| PUT | `/shipper/:id` | DIEU_PHOI | App Admin – sửa shipper, giới hạn số đơn, khóa nhận đơn |
-| POST | `/shipper/:id/giay-to` | DIEU_PHOI | App Admin – thêm CCCD, GPLX, đăng ký xe |
+| GET | `/don-giao` | DIEU_PHOI, QUAN_LY | App Admin – bàn điều phối, theo dõi đơn |
+| POST | `/don-giao` | DIEU_PHOI, QUAN_LY | App Admin – tạo đơn |
+| GET | `/don-giao/:id` | Cả ba (shipper chỉ đơn của mình) | Chi tiết đơn kèm lịch sử trạng thái |
+| PUT | `/don-giao/:id` | DIEU_PHOI, QUAN_LY | App Admin – sửa đơn khi shipper chưa lấy hàng |
+| PATCH | `/don-giao/:id/gan-shipper` | DIEU_PHOI, QUAN_LY | App Admin – gán đơn |
+| PATCH | `/don-giao/:id/trang-thai` | SHIPPER, DIEU_PHOI, QUAN_LY | Flutter – cập nhật tiến trình giao; Admin – xử lý đơn thất bại, hủy đơn |
+| GET | `/shipper` | DIEU_PHOI, QUAN_LY | App Admin – chọn shipper khi gán, quản lý shipper |
+| POST | `/shipper` | QUAN_LY | App Admin – thêm shipper kèm tài khoản |
+| GET | `/shipper/:id` | DIEU_PHOI, QUAN_LY | App Admin – chi tiết shipper kèm giấy tờ |
+| PUT | `/shipper/:id` | QUAN_LY | App Admin – sửa shipper, giới hạn số đơn, khóa nhận đơn |
+| POST | `/shipper/:id/giay-to` | QUAN_LY | App Admin – thêm CCCD, GPLX, đăng ký xe |
 | GET | `/shipper/toi/don` | SHIPPER | App Flutter – đơn được gán |
 | GET | `/shipper/toi/cod` | SHIPPER | App Flutter – COD đang giữ trong ngày + lịch sử đối soát |
-| GET | `/doi-soat` | DIEU_PHOI | App Admin – danh sách phiếu đối soát COD |
-| GET | `/doi-soat/:id` | DIEU_PHOI | App Admin – chi tiết phiếu kèm các đơn |
-| POST | `/doi-soat` | DIEU_PHOI | App Admin – lập phiếu, máy chủ tự cộng COD |
-| POST | `/doi-soat/:id/xac-nhan` | DIEU_PHOI | App Admin – nhập tiền đã nộp, máy chủ tính chênh lệch |
-| GET | `/bao-cao/hieu-suat` | DIEU_PHOI | App Admin – báo cáo theo khu vực |
+| GET | `/shipper/toi/cod/dang-giu` | SHIPPER | App Flutter – tổng COD còn giữ cộng dồn qua các ngày chưa nộp đủ |
+| GET | `/doi-soat` | QUAN_LY | App Admin – danh sách phiếu đối soát COD |
+| GET | `/doi-soat/:id` | QUAN_LY | App Admin – chi tiết phiếu kèm các đơn |
+| POST | `/doi-soat` | QUAN_LY | App Admin – lập phiếu, máy chủ tự cộng COD |
+| POST | `/doi-soat/:id/xac-nhan` | QUAN_LY | App Admin – nhập tiền đã nộp, máy chủ tính chênh lệch |
+| GET | `/bao-cao/hieu-suat` | QUAN_LY | App Admin – báo cáo theo khu vực |
 | GET | `/ly-do-that-bai` | Cả hai | Flutter – danh sách lý do khi giao thất bại |
 | POST | `/upload/anh` | SHIPPER | Flutter – tải ảnh bằng chứng, nhận `anhUrl` |
 | GET | `/shipper/toi` | SHIPPER | Flutter – hồ sơ + trạng thái nhận đơn hiện tại |
@@ -377,8 +387,8 @@ Phản hồi 200: mảng đơn, cùng các trường như `GET /don-giao` (có `
 | SHIPPER | `DA_GAN` | `DA_LAY_HANG` |
 | SHIPPER | `DA_LAY_HANG` | `DANG_GIAO` |
 | SHIPPER | `DANG_GIAO` | `THANH_CONG` hoặc `THAT_BAI` |
-| DIEU_PHOI | `THAT_BAI` | `CHO_GIAO_LAI` (đơn quay về chờ gán, bỏ shipper cũ) hoặc `DA_HOAN_TRA` |
-| DIEU_PHOI | `CHUA_GAN` hoặc `DA_GAN` | `DA_HUY` (hủy khi shipper chưa lấy hàng, phải ghi lý do vào `ghiChu`) |
+| DIEU_PHOI, QUAN_LY | `THAT_BAI` | `CHO_GIAO_LAI` (đơn quay về chờ gán, bỏ shipper cũ) hoặc `DA_HOAN_TRA` |
+| DIEU_PHOI, QUAN_LY | `CHUA_GAN` hoặc `DA_GAN` | `DA_HUY` (hủy khi shipper chưa lấy hàng, phải ghi lý do vào `ghiChu`) |
 
 Shipper chỉ cập nhật được đơn đang gán cho chính mình.
 
@@ -519,7 +529,32 @@ Phản hồi 200:
 
 `daDoiSoat` là `true` khi phiếu ngày đó đã chốt (`DA_KHOP` hoặc `CO_CHENH_LECH`). Không có đơn thì `tongCod` là 0. `ngay` sai dạng trả 400.
 
-### Đối soát COD (điều phối)
+### GET /shipper/toi/cod/dang-giu
+
+Tổng COD shipper **còn giữ qua mọi ngày**, dùng cho dòng "Đang giữ" trên màn hình COD. Mỗi ngày có đơn giao thành công được đối chiếu với phiếu đối soát cùng ngày:
+
+| Phiếu của ngày đó | Còn giữ |
+|---|---|
+| Chưa có phiếu, hoặc `CHO_DOI_SOAT` | Toàn bộ COD ngày đó |
+| `DA_KHOP` | 0 |
+| `CO_CHENH_LECH` | COD ngày đó − đã nộp (nộp dư thì 0) |
+
+Chỉ trả những ngày còn giữ > 0, mới nhất trước. Phản hồi 200:
+
+```json
+{
+  "tongDangGiu": 450000, "soNgay": 3,
+  "theoNgay": [
+    { "ngay": "2026-12-20", "tong_cod": 80000, "so_don": 1, "phieu_id": null, "trang_thai_phieu": null, "da_nop": null, "con_giu": 80000 },
+    { "ngay": "2026-12-19", "tong_cod": 250000, "so_don": 2, "phieu_id": 61, "trang_thai_phieu": "CHO_DOI_SOAT", "da_nop": 0, "con_giu": 250000 },
+    { "ngay": "2026-12-18", "tong_cod": 300000, "so_don": 3, "phieu_id": 58, "trang_thai_phieu": "CO_CHENH_LECH", "da_nop": 180000, "con_giu": 120000 }
+  ]
+}
+```
+
+Không còn giữ đồng nào thì `{ "tongDangGiu": 0, "soNgay": 0, "theoNgay": [] }`. Chỉ vai trò `SHIPPER` gọi được.
+
+### Đối soát COD (chỉ QUAN_LY)
 
 Trạng thái phiếu: `CHO_DOI_SOAT` → `DA_KHOP` (nộp đủ) hoặc `CO_CHENH_LECH`. Mỗi shipper mỗi ngày một phiếu. Mọi ngày trả về dạng chuỗi `YYYY-MM-DD`.
 

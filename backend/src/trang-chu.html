@@ -159,7 +159,7 @@
     </div>
   </section>
 
-  <footer>Các API cần đăng nhập (JWT). Giảng viên cần tài khoản dùng thử vui lòng liên hệ nhóm.</footer>
+  <footer>Các API cần đăng nhập (JWT). Cột vai trò: "Điều phối" gồm cả Quản lý; "Quản lý" là chỉ riêng Quản lý. Giảng viên cần tài khoản dùng thử vui lòng liên hệ nhóm.</footer>
 </div>
 
 <script>
@@ -174,19 +174,20 @@
     ['PATCH', '/don-giao/:id/gan-shipper', 'Điều phối', 'Gán đơn, chặn vượt số đơn tối đa'],
     ['PATCH', '/don-giao/:id/trang-thai', 'Cả hai', 'Cập nhật tiến trình giao, xử lý đơn thất bại, hủy đơn'],
     ['GET', '/shipper', 'Điều phối', 'Danh sách shipper và số đơn đang cầm'],
-    ['POST', '/shipper', 'Điều phối', 'Thêm shipper kèm tài khoản đăng nhập'],
+    ['POST', '/shipper', 'Quản lý', 'Thêm shipper kèm tài khoản đăng nhập'],
     ['GET', '/shipper/:id', 'Điều phối', 'Chi tiết shipper kèm giấy tờ'],
-    ['PUT', '/shipper/:id', 'Điều phối', 'Sửa thông tin, giới hạn số đơn, khóa nhận đơn'],
-    ['POST', '/shipper/:id/giay-to', 'Điều phối', 'Thêm CCCD, GPLX, đăng ký xe'],
+    ['PUT', '/shipper/:id', 'Quản lý', 'Sửa thông tin, giới hạn số đơn, khóa nhận đơn'],
+    ['POST', '/shipper/:id/giay-to', 'Quản lý', 'Thêm CCCD, GPLX, đăng ký xe'],
     ['GET', '/shipper/toi', 'Shipper', 'Hồ sơ và trạng thái nhận đơn'],
     ['GET', '/shipper/toi/don', 'Shipper', 'Đơn đang được gán'],
     ['PATCH', '/shipper/toi/trang-thai', 'Shipper', 'Bật / tắt nhận đơn'],
-    ['GET', '/shipper/toi/cod', 'Shipper', 'COD đang giữ trong ngày và lịch sử đối soát'],
+    ['GET', '/shipper/toi/cod', 'Shipper', 'COD trong ngày và lịch sử đối soát'],
+    ['GET', '/shipper/toi/cod/dang-giu', 'Shipper', 'Tổng COD còn giữ qua các ngày chưa nộp đủ'],
     ['POST', '/upload/anh', 'Shipper', 'Tải ảnh bằng chứng giao hàng'],
-    ['GET', '/doi-soat', 'Điều phối', 'Danh sách phiếu đối soát COD'],
-    ['POST', '/doi-soat', 'Điều phối', 'Lập phiếu đối soát, máy chủ tự cộng COD'],
-    ['POST', '/doi-soat/:id/xac-nhan', 'Điều phối', 'Nhập tiền đã nộp, máy chủ tính chênh lệch'],
-    ['GET', '/bao-cao/hieu-suat', 'Điều phối', 'Tỷ lệ thành công, thời gian giao, đơn trễ theo khu vực'],
+    ['GET', '/doi-soat', 'Quản lý', 'Danh sách phiếu đối soát COD'],
+    ['POST', '/doi-soat', 'Quản lý', 'Lập phiếu đối soát, máy chủ tự cộng COD'],
+    ['POST', '/doi-soat/:id/xac-nhan', 'Quản lý', 'Nhập tiền đã nộp, máy chủ tính chênh lệch'],
+    ['GET', '/bao-cao/hieu-suat', 'Quản lý', 'Tỷ lệ thành công, thời gian giao, đơn trễ theo khu vực'],
     ['GET', '/ly-do-that-bai', 'Cả hai', 'Danh mục lý do giao thất bại'],
     ['GET', '/danh-muc', 'Cả hai', 'Mọi danh mục: trạng thái, lý do, khu vực'],
   ];
