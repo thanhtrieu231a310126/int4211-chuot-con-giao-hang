@@ -90,9 +90,16 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
                           labelText: 'Email',
                           prefixIcon: Icon(Icons.email),
                         ),
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? 'Vui lòng nhập email'
-                            : null,
+                        validator: (v) {
+                          final email = v?.trim() ?? '';
+                          if (email.isEmpty) return 'Vui lòng nhập email';
+                          if (email.length > 255 ||
+                              !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                  .hasMatch(email)) {
+                            return 'Email chưa đúng định dạng, ví dụ ban@example.com';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
