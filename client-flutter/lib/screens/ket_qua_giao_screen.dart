@@ -25,6 +25,7 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
   final _ghiChu = TextEditingController();
   Uint8List? _anh;
   String? _anhUrl;
+  int _doiAnh = 0;
   List<LyDoThatBai>? _lyDo;
   int? _lyDoId;
   bool _dangXuLy = false;
@@ -91,7 +92,9 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
       final bytes = await file.readAsBytes();
       ApiService.dinhDangAnh(bytes);
       if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         setState(() {
+          _doiAnh++;
           _anh = bytes;
           _anhUrl = null;
         });
@@ -107,6 +110,55 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
     } finally {
       if (mounted) setState(() => _dangXuLy = false);
     }
+  }
+
+  Future<void> _xoaAnh() async {
+    if (_dangXuLy || _anh == null) return;
+    final dongY = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa ảnh đang soạn?'),
+        content: const Text(
+          'Ảnh này sẽ được bỏ khỏi form. Bạn có thể bấm Hoàn tác để khôi phục.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa ảnh'),
+          ),
+        ],
+      ),
+    );
+    if (dongY != true || !mounted || _dangXuLy) return;
+    final anhCu = _anh;
+    final urlCu = _anhUrl;
+    final lanXoa = ++_doiAnh;
+    setState(() {
+      _anh = null;
+      _anhUrl = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Đã xóa ảnh khỏi form.'),
+        action: SnackBarAction(
+          label: 'Hoàn tác',
+          onPressed: () {
+            if (!mounted || _dangXuLy || _doiAnh != lanXoa || _anh != null) {
+              return;
+            }
+            setState(() {
+              _doiAnh++;
+              _anh = anhCu;
+              _anhUrl = urlCu;
+            });
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _gui() async {
@@ -198,6 +250,12 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen> {
                 _anh == null ? 'Chụp ảnh bằng chứng' : 'Chụp lại ảnh',
               ),
             ),
+            if (_anh != null)
+              TextButton.icon(
+                onPressed: _dangXuLy ? null : _xoaAnh,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Xóa ảnh'),
+              ),
             if (!widget.thanhCong) ...[
               const SizedBox(height: 16),
               if (_dangTaiLyDo)
