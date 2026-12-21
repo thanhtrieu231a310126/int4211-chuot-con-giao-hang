@@ -107,12 +107,33 @@ public class TaoSuaDonActivity extends AppCompatActivity {
             docHanGiaoCu(intent.getStringExtra("HAN_GIAO"));
         }
 
+        // Khôi phục hạn giao và khu vực đã chọn khi xoay màn hình
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey("KEY_HAN_GIAO_MS")) {
+                lichHanGiao.setTimeInMillis(savedInstanceState.getLong("KEY_HAN_GIAO_MS"));
+            }
+            khuVucIdBanDau = savedInstanceState.getInt("KEY_KHU_VUC_ID", khuVucIdBanDau);
+        }
+
         capNhatNhanHanGiao();
         btnChonHanGiao.setOnClickListener(v -> moChonNgayGio());
         btnLuuDonHang.setOnClickListener(v -> guiDuLieuDon());
 
         cauHinhSpinnerKhuVuc();
         taiDanhMucKhuVuc();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (lichHanGiao != null) {
+            outState.putLong("KEY_HAN_GIAO_MS", lichHanGiao.getTimeInMillis());
+        }
+        int khuVucDangChon = khuVucIdBanDau;
+        if (spKhuVuc != null && spKhuVuc.getSelectedItem() instanceof ApiService.KhuVucApi) {
+            khuVucDangChon = ((ApiService.KhuVucApi) spKhuVuc.getSelectedItem()).id;
+        }
+        outState.putInt("KEY_KHU_VUC_ID", khuVucDangChon);
     }
 
     private void cauHinhSpinnerKhuVuc() {
