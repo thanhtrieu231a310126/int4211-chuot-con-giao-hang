@@ -1,6 +1,7 @@
 package vn.edu.vhu.ltdd.appadmin;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 import android.util.Log;
@@ -30,9 +31,12 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+
         // Auto vào thẳng Bàn điều phối nếu đã có Token lưu sẵn
-        String savedToken = getSharedPreferences("ChuotConPref", MODE_PRIVATE).getString("TOKEN", null);
-        if (savedToken != null && !savedToken.isEmpty()) {
+        SharedPreferences prefLogin = getSharedPreferences("ChuotConPref", MODE_PRIVATE);
+        String savedToken = prefLogin.getString("TOKEN", null);
+        String savedVaiTro = prefLogin.getString("VAI_TRO", null);
+        if (savedToken != null && !savedToken.isEmpty() && savedVaiTro != null && !savedVaiTro.isEmpty()) {
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
@@ -92,24 +96,28 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null && response.body().nguoiDung != null) {
                     ApiService.DangNhapResponse data = response.body();
 
-                    // Kiểm tra phân quyền: đúng DIEU_PHOI mới cho vào app Admin
-                    if ("DIEU_PHOI".equals(data.nguoiDung.vaiTro)) {
+                    // Kiểm tra phân quyền: cho DIEU_PHOI hoặc QUAN_LY vào app Admin
+                    String vaiTro = data.nguoiDung.vaiTro;
+                    if ("DIEU_PHOI".equals(vaiTro) || "QUAN_LY".equals(vaiTro)) {
                         Toast.makeText(LoginActivity.this, "Đăng nhập thành công: " + data.nguoiDung.hoTen, Toast.LENGTH_SHORT).show();
 
-                        // Lưu Token và Tên người dùng vào bộ nhớ máy
+                        // Lưu Token, Tên và Vai trò vào bộ nhớ máy
                         getSharedPreferences("ChuotConPref", MODE_PRIVATE)
                                 .edit()
                                 .putString("TOKEN", data.token)
                                 .putString("HO_TEN", data.nguoiDung.hoTen)
+                                .putString("VAI_TRO", vaiTro)
                                 .apply();
 
-                        // Chuyển sang Bàn điều phối
+                        // Chuyển sang màn hình chính
                         Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                         startActivity(intent);
                         finish();
-                    } else {
+                    } else if ("SHIPPER".equals(vaiTro)) {
                         // Tài khoản Shipper -> Chặn quyền
                         Toast.makeText(LoginActivity.this, "Tài khoản của bạn là Shipper! Vui lòng dùng App Shipper.", Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(LoginActivity.this, "Tài khoản không có quyền truy cập App Admin!", Toast.LENGTH_LONG).show();
                     }
                 } else {
                     int code = response.code();
