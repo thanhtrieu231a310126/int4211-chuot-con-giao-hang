@@ -1,5 +1,5 @@
 const express = require('express');
-const { pool, truyVan, trongGiaoDich } = require('../db');
+const { truyVan, trongGiaoDich } = require('../db');
 const { xacThuc, choPhep } = require('../middleware/auth');
 const { loi, boc } = require('../loi');
 const { ngayHopLe, homNayVN } = require('../ngay');
@@ -14,8 +14,10 @@ const SELECT_PHIEU = `
     JOIN shipper s ON s.id = p.shipper_id
     JOIN nguoi_dung n ON n.id = s.nguoi_dung_id`;
 
+// Đối soát COD là việc về tiền nên chỉ vai trò QUAN_LY được làm, điều phối viên bị 403.
+
 // GET /doi-soat?shipper=&ngay=&trangThai=   (UC-15: danh sách phiếu đối soát, mới nhất trước)
-router.get('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const { shipper, ngay, trangThai } = req.query;
   const dieuKien = [];
   const thamSo = [];
@@ -39,19 +41,19 @@ router.get('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 }));
 
 // GET /doi-soat/:id   (chi tiết phiếu kèm danh sách đơn thành công của ngày đó và tổng COD tính lại)
-router.get('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/:id', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw loi(400, 'Mã phiếu không hợp lệ');
   const p = (await truyVan(`${SELECT_PHIEU} WHERE p.id = $1`, [id])).rows[0];
   if (!p) throw loi(404, 'Không tìm thấy phiếu đối soát');
-  const cod = await donThanhCongTrongNgay(pool, p.shipper_id, p.ngay);
+  const cod = await donThanhCongTrongNgay({ query: truyVan }, p.shipper_id, p.ngay);
   res.json({ ...p, tongCodTinhLai: cod.tongCod, don: cod.don });
 }));
 
 // POST /doi-soat   body: { shipperId, ngay }
 // Lập phiếu Chờ đối soát: backend tự cộng COD của các đơn giao thành công trong ngày (UC-15 bước 1).
 // Mỗi shipper mỗi ngày chỉ có một phiếu (UNIQUE trong CSDL), lập lần hai trả 409.
-router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.post('/', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const { shipperId, ngay } = req.body || {};
   if (!Number.isInteger(shipperId)) throw loi(400, 'shipperId phải là số nguyên', { truong: 'shipperId' });
   if (!ngayHopLe(ngay)) throw loi(400, 'ngay phải có dạng YYYY-MM-DD', { truong: 'ngay' });
@@ -79,7 +81,7 @@ router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 // POST /doi-soat/:id/xac-nhan   body: { daNop }
 // Điều phối nhập số tiền shipper thực nộp. Backend tính lại tong_cod tại thời điểm chốt,
 // chenh_lech = da_nop - tong_cod: bằng 0 -> DA_KHOP, khác 0 -> CO_CHENH_LECH. Phiếu đã chốt thì 409.
-router.post('/:id/xac-nhan', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.post('/:id/xac-nhan', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw loi(400, 'Mã phiếu không hợp lệ');
   const daNop = Number(req.body && req.body.daNop);

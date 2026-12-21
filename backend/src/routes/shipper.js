@@ -1,10 +1,10 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { pool, truyVan, trongGiaoDich } = require('../db');
-const { xacThuc, choPhep } = require('../middleware/auth');
+const { truyVan, trongGiaoDich } = require('../db');
+const { xacThuc, choPhep, DIEU_HANH } = require('../middleware/auth');
 const { loi, boc } = require('../loi');
 const { ngayHopLe, homNayVN } = require('../ngay');
-const { donThanhCongTrongNgay } = require('../cod');
+const { donThanhCongTrongNgay, codDangGiu } = require('../cod');
 
 const router = express.Router();
 
@@ -24,7 +24,7 @@ const SELECT_SHIPPER = `
     LEFT JOIN khu_vuc k ON k.id = s.khu_vuc_phu_trach`;
 
 // GET /shipper   (điều phối xem danh sách shipper, số đơn đang cầm và khu vực trước khi gán)
-router.get('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const r = await truyVan(`${SELECT_SHIPPER} ORDER BY s.id`);
   res.json(r.rows);
 }));
@@ -84,7 +84,7 @@ router.get('/toi/cod', xacThuc, choPhep('SHIPPER'), boc(async (req, res) => {
   const toi = await layShipperCuaToi(req.nguoiDung.id);
 
   const [cod, phieu, lichSu] = await Promise.all([
-    donThanhCongTrongNgay(pool, toi.id, ngay),
+    donThanhCongTrongNgay({ query: truyVan }, toi.id, ngay),
     truyVan('SELECT * FROM doi_soat_cod WHERE shipper_id = $1 AND ngay = $2', [toi.id, ngay]),
     truyVan(
       `SELECT id, ngay, tong_cod, da_nop, chenh_lech, trang_thai
@@ -105,7 +105,15 @@ router.get('/toi/cod', xacThuc, choPhep('SHIPPER'), boc(async (req, res) => {
   });
 }));
 
-// ===== Quản lý shipper (UC-04, điều phối) =====
+// GET /shipper/toi/cod/dang-giu   (COD shipper còn giữ, cộng dồn qua mọi ngày chưa nộp đủ)
+// Ngày chưa có phiếu hoặc phiếu còn CHO_DOI_SOAT: còn giữ toàn bộ COD ngày đó.
+// Phiếu DA_KHOP: đã nộp đủ. Phiếu CO_CHENH_LECH: còn giữ phần nộp thiếu (nộp dư thì tính 0).
+router.get('/toi/cod/dang-giu', xacThuc, choPhep('SHIPPER'), boc(async (req, res) => {
+  const toi = await layShipperCuaToi(req.nguoiDung.id);
+  res.json(await codDangGiu({ query: truyVan }, toi.id));
+}));
+
+// ===== Quản lý shipper (UC-04): điều phối được xem, chỉ quản lý được thêm / sửa =====
 
 // Đọc và kiểm tra các trường shipper có gửi lên. batBuoc = true khi thêm mới.
 function docDuLieuShipper(body, batBuoc) {
@@ -160,7 +168,7 @@ async function kiemTraTrungSdt(client, sdt, boQuaNguoiDungId) {
 
 // POST /shipper   (thêm shipper: tạo tài khoản đăng nhập + hồ sơ shipper trong một transaction)
 // body: { email, matKhau, hoTen, sdt, bienSo, khuVucPhuTrach, soDonToiDa? }
-router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.post('/', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const body = req.body || {};
   const tt = docDuLieuShipper(body, true);
   const { email, matKhau } = body;
@@ -193,7 +201,7 @@ router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 }));
 
 // GET /shipper/:id   (chi tiết shipper kèm giấy tờ)
-router.get('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/:id', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw loi(400, 'Mã shipper không hợp lệ');
   const s = (await truyVan(`${SELECT_SHIPPER} WHERE s.id = $1`, [id])).rows[0];
@@ -206,7 +214,7 @@ router.get('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 // PUT /shipper/:id   (sửa thông tin, giới hạn số đơn, hoặc khóa nhận đơn bằng trangThai = NGHI)
 // body: { hoTen?, sdt?, bienSo?, khuVucPhuTrach?, soDonToiDa?, trangThai? }
 // Hạ soDonToiDa hay chuyển NGHI không ảnh hưởng các đơn shipper đang cầm, chỉ chặn gán đơn mới.
-router.put('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.put('/:id', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw loi(400, 'Mã shipper không hợp lệ');
   const tt = docDuLieuShipper(req.body || {}, false);
@@ -236,7 +244,7 @@ router.put('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 }));
 
 // POST /shipper/:id/giay-to   body: { loai: CCCD | GPLX | DANG_KY_XE, soGiayTo, anhUrl?, ngayHetHan? }
-router.post('/:id/giay-to', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.post('/:id/giay-to', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw loi(400, 'Mã shipper không hợp lệ');
   const { loai, soGiayTo, anhUrl, ngayHetHan } = req.body || {};

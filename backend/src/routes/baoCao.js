@@ -6,14 +6,14 @@ const { ngayHopLe, homNayVN, congNgay } = require('../ngay');
 
 const router = express.Router();
 
-// GET /bao-cao/hieu-suat?tu=YYYY-MM-DD&den=YYYY-MM-DD   (UC-16, mặc định 7 ngày gần nhất)
+// GET /bao-cao/hieu-suat?tu=YYYY-MM-DD&den=YYYY-MM-DD   (UC-16, chỉ QUAN_LY, mặc định 7 ngày gần nhất)
 // Lấy các đơn có hạn giao trong khoảng ngày (giờ Việt Nam), bỏ đơn đã hủy, tổng hợp theo khu vực.
 // Công thức do nhóm tự định nghĩa (đề không ghi rõ), xem docs/PHAN_TICH_NGHIEP_VU.md mục UC-16:
 //   - Tỷ lệ thành công = đơn THANH_CONG / (đơn THANH_CONG + đơn giao thất bại).
 //     Đơn giao thất bại = đơn đang ở THAT_BAI, CHO_GIAO_LAI hoặc DA_HOAN_TRA.
 //   - Thời gian giao TB = từ lần DA_LAY_HANG đầu tiên tới lần THANH_CONG, tính bằng phút.
 //   - Đơn trễ hẹn = THANH_CONG sau han_giao, hoặc chưa kết thúc mà đã quá han_giao.
-router.get('/hieu-suat', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/hieu-suat', xacThuc, choPhep('QUAN_LY'), boc(async (req, res) => {
   const den = req.query.den || homNayVN();
   const tu = req.query.tu || congNgay(den, -6);
   if (!ngayHopLe(tu) || !ngayHopLe(den)) throw loi(400, 'tu và den phải có dạng YYYY-MM-DD');
