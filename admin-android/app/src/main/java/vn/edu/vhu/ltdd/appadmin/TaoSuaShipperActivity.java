@@ -53,8 +53,13 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tao_sua_shipper);
 
-        token = getSharedPreferences("ChuotConPref", MODE_PRIVATE).getString("TOKEN", null);
-        if (token == null || token.isEmpty()) {
+        android.content.SharedPreferences pref = getSharedPreferences("ChuotConPref", MODE_PRIVATE);
+        token = pref.getString("TOKEN", null);
+        String vaiTro = pref.getString("VAI_TRO", null);
+        if (token == null || token.isEmpty() || !"QUAN_LY".equals(vaiTro)) {
+            if (token != null && !token.isEmpty()) {
+                Toast.makeText(this, "Chỉ Quản lý mới được thêm hoặc sửa Shipper!", Toast.LENGTH_SHORT).show();
+            }
             finish();
             return;
         }
