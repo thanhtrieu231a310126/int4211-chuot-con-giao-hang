@@ -32,7 +32,8 @@ Hệ thống giải quyết bằng một **bàn điều phối** (app Android) c
 
 | Tác nhân | Mã vai trò | Dùng | Trách nhiệm | Giới hạn quyền |
 |---|---|---|---|---|
-| Người điều phối | `DIEU_PHOI` | App Admin (Android) | Tạo đơn, quản lý shipper, gán đơn, theo dõi, xử lý thất bại, đối soát COD, xem báo cáo | Không sửa hoặc xóa lịch sử trạng thái |
+| Quản lý | `QUAN_LY` | App Admin (Android) | Mọi việc của điều phối, thêm: quản lý shipper và giấy tờ, đối soát COD, xem báo cáo | Không sửa hoặc xóa lịch sử trạng thái |
+| Người điều phối | `DIEU_PHOI` | App Admin (Android) | Tạo / sửa / hủy đơn, gán đơn, theo dõi, xử lý thất bại, xem danh sách shipper | Không thêm / sửa shipper, không đối soát COD, không xem báo cáo (backend trả 403) |
 | Shipper | `SHIPPER` | App Shipper (Flutter) | Bật/tắt nhận đơn, xem đơn được gán, mở bản đồ, cập nhật trạng thái, gửi ảnh bằng chứng, xem COD | Chỉ xem và cập nhật đơn đang gán cho chính mình |
 | Google Maps | (hệ thống ngoài) | Được app Shipper gọi | Nhận địa chỉ và mở chỉ đường | Chỉ nhận địa chỉ được truyền sang |
 
@@ -284,7 +285,7 @@ Mã lỗi chung cho mọi API cần đăng nhập: **401** khi thiếu hoặc sa
   2. Backend cộng `tien_cod` của các đơn **giao thành công** trong ngày chưa đối soát.
   3. Hiện tổng tiền, danh sách đơn và lịch sử các phiếu đối soát trước đó, kèm chênh lệch nếu có.
 - **Luồng thay thế:** không có COD → hiện 0.
-- **API:** `GET /shipper/toi/cod?ngay=` · **Màn hình:** Shipper "COD của tôi"
+- **API:** `GET /shipper/toi/cod?ngay=` (theo ngày), `GET /shipper/toi/cod/dang-giu` (tổng còn giữ qua các ngày chưa nộp đủ) · **Màn hình:** Shipper "COD của tôi"
 </details>
 
 <details>
@@ -394,7 +395,7 @@ Trạng thái shipper: `RANH` (nhận đơn), `BAN` (đang giao), `NGHI` (không
 
 | Mã | Quy tắc | Backend thực thi bằng |
 |---|---|---|
-| BR-01 | Mọi API nghiệp vụ cần JWT hợp lệ. Backend kiểm tra vai trò, không chỉ dựa vào app ẩn nút | middleware `xacThuc` và `choPhep(vaiTro)` |
+| BR-01 | Mọi API nghiệp vụ cần JWT hợp lệ. Backend kiểm tra vai trò, không chỉ dựa vào app ẩn nút. App Admin có 2 vai trò `QUAN_LY` và `DIEU_PHOI` thấy chức năng khác nhau | middleware `xacThuc` và `choPhep(vaiTro)`, nhóm `DIEU_HANH = [DIEU_PHOI, QUAN_LY]` |
 | BR-02 | Mật khẩu chỉ lưu dạng băm. Đăng nhập sai không cho biết sai email hay sai mật khẩu | bcrypt, thông báo 401 giống nhau |
 | BR-03 | Đơn mới luôn ở trạng thái Chưa gán | giá trị mặc định cột `trang_thai` |
 | BR-04 | **Không gán vượt `so_don_toi_da`**, kể cả khi gọi API trực tiếp bằng Postman hoặc hai người gán cùng lúc | giao dịch + `SELECT ... FOR UPDATE` trên dòng shipper |
@@ -429,7 +430,7 @@ erDiagram
         string mat_khau_hash
         string ho_ten
         string sdt
-        string vai_tro "DIEU_PHOI / SHIPPER" }
+        string vai_tro "QUAN_LY / DIEU_PHOI / SHIPPER" }
     khu_vuc { int id PK
         string ten "quận"
         string phuong_xa "không duy nhất: nhiều quận trùng tên phường" }
@@ -525,7 +526,7 @@ flowchart LR
 | `ds_don_screen`: đơn đang cầm, sắp theo hạn giao + công tắc nhận đơn | UC-08, UC-18 | `GET /shipper/toi/don`, `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Đã có |
 | `chi_tiet_don_screen`, `ban_do_don_screen`: thông tin đơn, chỉ đường Google Maps, bản đồ OpenStreetMap trong app | UC-09 | dữ liệu từ danh sách | Đã có |
 | `ket_qua_giao_screen`: cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Đã có |
-| `cod_screen`: COD theo ngày + lịch sử đối soát | UC-14 | `GET /shipper/toi/cod` | Đã có |
+| `cod_screen`: COD theo ngày + lịch sử đối soát + tổng còn giữ | UC-14 | `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu` | Theo ngày đã có; tổng còn giữ: backend sẵn |
 
 ```mermaid
 flowchart LR
@@ -557,7 +558,7 @@ flowchart LR
 | `GET /danh-muc` (trạng thái, lý do thất bại, khu vực) | Đã đăng nhập | dùng chung | ✅ Chạy trên Render |
 | `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | ✅ Chạy trên Render |
 | `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Điều phối | UC-04 | ✅ Chạy trên Render |
-| `GET /shipper/toi/cod`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Điều phối | UC-14, UC-15 | ✅ Chạy trên Render |
+| `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Quản lý | UC-14, UC-15 | ✅ Chạy trên Render (`/cod/dang-giu` chờ deploy) |
 | `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | ✅ Chạy trên Render |
 
 ## 10. Điểm nhấn kỹ thuật
@@ -610,4 +611,4 @@ Yêu cầu thứ hai chỉ chạy tiếp sau khi yêu cầu thứ nhất COMMIT.
 | 10 | Gán cho shipper đang Nghỉ | 409 |
 | 11 | COD đang giữ | Bằng tổng COD các đơn thành công chưa đối soát trong ngày |
 
-Bộ kiểm thử tự động trong repo (`backend/tests/`, Triều viết) có **46 ca**, chạy bằng `npm test` trên PostgreSQL nhúng (PGlite) nạp đúng `schema.sql` và `triggers.sql`, bao phủ các tình huống 1–10 ở trên kể cả hai yêu cầu gán đồng thời. Danh sách ca theo luồng nằm trong [`docs/TEST_CASE_THEO_FLOW.md`](TEST_CASE_THEO_FLOW.md).
+Bộ kiểm thử tự động trong repo (`backend/tests/`) có **53 ca** (46 ca Triều viết, 7 ca phân quyền hai vai trò và COD còn giữ), chạy bằng `npm test` trên PostgreSQL nhúng (PGlite) nạp đúng `schema.sql` và `triggers.sql`, bao phủ các tình huống 1–10 ở trên kể cả hai yêu cầu gán đồng thời. Danh sách ca theo luồng nằm trong [`docs/TEST_CASE_THEO_FLOW.md`](TEST_CASE_THEO_FLOW.md).
