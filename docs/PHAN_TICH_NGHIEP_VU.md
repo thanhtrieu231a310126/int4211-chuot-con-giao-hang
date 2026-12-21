@@ -208,9 +208,11 @@ Mã lỗi chung cho mọi API cần đăng nhập: **401** khi thiếu hoặc sa
 - **Luồng chính:**
   1. Hiện người nhận, SĐT, địa chỉ, tiền COD, ghi chú, hạn giao, trạng thái.
   2. Shipper bấm "Chỉ đường".
-  3. App mở Google Maps bằng đường dẫn `https://www.google.com/maps/dir/?api=1&destination=<địa chỉ>`.
+  3. App mở Google Maps bằng **chữ địa chỉ** (`https://www.google.com/maps/dir/?api=1&destination=<địa chỉ>`), để Google Maps tự tìm đúng số nhà.
+  4. Màn hình "Bản đồ giao hàng" trong app (OpenStreetMap) hiện điểm giao gần đúng theo tên đường và vị trí hiện tại của shipper, chỉ để hình dung đường đi.
 - **Luồng thay thế:** máy không có Google Maps → mở bằng trình duyệt.
-- **API:** dữ liệu lấy từ `GET /shipper/toi/don` · **Màn hình:** Shipper `chi_tiet_don_screen`
+- **Giả định của nhóm:** bản đồ trong app tra tọa độ từ địa chỉ nên chỉ chính xác tới đoạn đường; chỉ đường chính xác luôn đi qua Google Maps.
+- **API:** dữ liệu lấy từ `GET /shipper/toi/don` · **Màn hình:** Shipper `chi_tiet_don_screen`, `ban_do_don_screen`
 </details>
 
 <details>
@@ -294,11 +296,13 @@ Mã lỗi chung cho mọi API cần đăng nhập: **401** khi thiếu hoặc sa
   2. Nhập số tiền thực nộp (`da_nop`).
   3. Backend tính `chenh_lech = da_nop − tong_cod`.
   4. Chênh lệch bằng 0 → **Đã khớp**. Khác 0 → **Có chênh lệch**.
-  5. Lưu phiếu kèm người xác nhận và thời điểm.
+  5. Lưu phiếu. Lúc chốt, backend tính lại `tong_cod` để không sót đơn giao sau khi lập phiếu.
 - **Luồng lỗi:**
   - Số tiền âm → **400**.
-  - Phiếu đã chốt → **409**. Chỉ điều phối mở lại được và phải ghi lý do.
-- **API:** `GET /doi-soat?shipper=&ngay=`, `POST /doi-soat/:id/xac-nhan` · **Màn hình:** Admin "Đối soát COD"
+  - Lập phiếu lần hai cho cùng shipper và ngày → **409** (`UNIQUE (shipper_id, ngay)`).
+  - Phiếu đã chốt → **409**, không xác nhận lại được.
+- **Ngoài phạm vi phiên bản này:** mở lại phiếu đã chốt và lưu tên người xác nhận (bảng `doi_soat_cod` chưa có cột cho hai thông tin này).
+- **API:** `GET /doi-soat?shipper=&ngay=`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` · **Màn hình:** Admin "Đối soát COD"
 </details>
 
 <details>
@@ -306,13 +310,14 @@ Mã lỗi chung cho mọi API cần đăng nhập: **401** khi thiếu hoặc sa
 
 - **Luồng chính:**
   1. Chọn khoảng ngày `tu`–`den`.
-  2. Backend tổng hợp theo khu vực:
-     - Tỷ lệ giao thành công = số đơn `THANH_CONG` / số đơn đã kết thúc giao (thành công + thất bại).
-     - Thời gian giao trung bình = từ lúc `DA_LAY_HANG` đến lúc `THANH_CONG`, lấy từ bảng lịch sử.
-     - Đơn trễ hẹn = đơn có thời điểm `THANH_CONG` sau `han_giao`, hoặc đã quá hạn mà chưa kết thúc.
+  2. Backend lấy các đơn có **hạn giao** trong khoảng ngày (giờ Việt Nam), bỏ đơn đã hủy, rồi tổng hợp theo khu vực:
+     - Tỷ lệ giao thành công = số đơn `THANH_CONG` / (số đơn `THANH_CONG` + số đơn giao thất bại). Đơn giao thất bại là đơn đang ở `THAT_BAI`, `CHO_GIAO_LAI` hoặc `DA_HOAN_TRA`. Mẫu số bằng 0 thì trả `null`.
+     - Thời gian giao trung bình (phút) = từ lần `DA_LAY_HANG` đầu tiên đến lúc `THANH_CONG`, lấy từ bảng lịch sử.
+     - Đơn trễ hẹn = đơn có thời điểm `THANH_CONG` sau `han_giao`, hoặc chưa kết thúc mà đã quá `han_giao`.
+     - Không truyền ngày thì lấy 7 ngày gần nhất; khoảng tối đa 92 ngày.
   3. App hiện số liệu và biểu đồ.
 - **Luồng thay thế:**
-  - Khoảng ngày sai (`tu > den`) → **400**.
+  - Khoảng ngày sai (`tu > den`), ngày không có thật hoặc quá 92 ngày → **400**.
   - Không có dữ liệu → hiện 0.
 - **Giả định của nhóm:** công thức ở bước 2 do nhóm tự định nghĩa vì đề không ghi rõ.
 - **API:** `GET /bao-cao/hieu-suat?tu=&den=` · **Màn hình:** Admin "Báo cáo"
@@ -426,8 +431,8 @@ erDiagram
         string sdt
         string vai_tro "DIEU_PHOI / SHIPPER" }
     khu_vuc { int id PK
-        string ten
-        string phuong_xa UK }
+        string ten "quận"
+        string phuong_xa "không duy nhất: nhiều quận trùng tên phường" }
     shipper { int id PK
         int nguoi_dung_id FK
         string bien_so
@@ -444,13 +449,16 @@ erDiagram
         string ma_van_don UK
         string nguoi_nhan
         string sdt_nhan
+        string nguoi_gui
+        string dia_chi_lay
         string dia_chi
-        string phuong_xa FK
+        int khu_vuc_id FK
         decimal trong_luong ">0"
         decimal tien_cod ">=0"
         int shipper_id FK "NULL khi chưa gán"
         string trang_thai
-        timestamp han_giao }
+        timestamp han_giao
+        string ghi_chu }
     lich_su_trang_thai { int id PK
         int don_id FK
         string trang_thai
@@ -475,24 +483,26 @@ erDiagram
 - `CHECK` cho các cột mã trạng thái (`vai_tro`, `shipper.trang_thai`, `don_giao.trang_thai`), `trong_luong > 0`, `tien_cod >= 0`, `so_don_toi_da > 0`.
 - `lich_su_trang_thai`: trigger `BEFORE UPDATE OR DELETE` báo lỗi. Đây là lớp chặn thứ hai, phòng trường hợp code backend có lỗi.
 - `doi_soat_cod`: `UNIQUE (shipper_id, ngay)`, mỗi shipper mỗi ngày chỉ có một phiếu.
-- Index trên `don_giao (trang_thai)`, `don_giao (shipper_id)`, `lich_su_trang_thai (don_id)` cho bàn điều phối và màn hình theo dõi.
+- `don_giao.khu_vuc_id` tham chiếu `khu_vuc`; backend JOIN bảng này để trả `phuong_xa` và `ten_khu_vuc` cho hai app.
+- Trigger thứ hai chặn gán đơn cho shipper đang `NGHI` hoặc đã đủ `so_don_toi_da`, là lớp chặn thứ hai sau giao dịch của backend (BR-04).
+- Index trên `don_giao (trang_thai)`, `don_giao (shipper_id)`, `don_giao (khu_vuc_id)`, `lich_su_trang_thai (don_id)` cho bàn điều phối và màn hình theo dõi.
 
-**Dữ liệu mẫu (theo đề):** tối thiểu 10 shipper, 200 đơn rải trong 7 ngày với đủ các trạng thái kể cả thất bại, 7 phiếu đối soát, danh mục lý do thất bại chuẩn.
+**Dữ liệu mẫu (`seed.sql`):** 2 điều phối và 10 shipper (mật khẩu thử `123456`), 8 khu vực, 5 lý do thất bại, 200 đơn rải đều 7 ngày (26/11 – 02/12/2026) đủ 9 trạng thái, 909 dòng lịch sử, 56 phiếu đối soát (mỗi shipper có phiếu theo ngày), 30 giấy tờ. Vượt mức tối thiểu của đề (10 shipper, 200 đơn, 7 phiếu đối soát).
 
 ## 8. Màn hình hai ứng dụng
 
-### App Admin (Android, Java + XML) — Thành, PR #2
+### App Admin (Android, Java + XML) — Thành
 
 | Màn hình | Use case | API gọi | Tình trạng |
 |---|---|---|---|
-| `LoginActivity` (lưu token bằng SharedPreferences, tự đăng nhập lại) | UC-01 | `POST /auth/dang-nhap` | Đã có, nối API thật |
+| `LoginActivity` (lưu token bằng SharedPreferences, tự đăng nhập lại) | UC-01 | `POST /auth/dang-nhap` | Đã có |
 | `MainActivity`: bàn điều phối đơn chưa gán, lọc phường/xã + chip trọng lượng | UC-03 | `GET /don-giao?trangThai=CHUA_GAN` | Đã có |
 | Dialog chọn shipper: xem đang cầm / tối đa rồi gán | UC-05, UC-06 | `GET /shipper`, `PATCH /don-giao/:id/gan-shipper` | Đã có |
-| `TheoDoiDonActivity`: toàn bộ đơn trong ngày | UC-07 | `GET /don-giao` | Đã có |
-| Chi tiết đơn + lịch sử, xử lý đơn thất bại | UC-07, UC-13 | `GET /don-giao/:id`, `PATCH /don-giao/:id/trang-thai` | Xử lý thất bại và hủy đơn đã có (nhánh `feature/admin-ds-don`); màn hình lịch sử chưa gọi `GET /don-giao/:id` |
-| Tạo/sửa đơn | UC-02 | `POST`, `PUT /don-giao` | Backend sẵn, app chưa làm |
-| Quản lý shipper + giấy tờ | UC-04 | `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Backend sẵn, app chưa làm |
-| Đối soát COD, Báo cáo | UC-15, UC-16 | `/doi-soat`, `/bao-cao/hieu-suat` | Báo cáo có biểu đồ đã có (tính tại app từ `GET /don-giao`); đối soát: backend sẵn, app chưa làm |
+| `TheoDoiDonActivity`: giám sát đủ 9 trạng thái | UC-07 | `GET /don-giao` | Đã có |
+| `ChiTietDonActivity`: chi tiết + lịch sử trạng thái, sửa đơn, hủy đơn, xử lý đơn thất bại | UC-02, UC-07, UC-13 | `GET /don-giao/:id`, `PATCH /don-giao/:id/trang-thai` | Đã có |
+| `TaoSuaDonActivity`: tạo và sửa đơn | UC-02 | `POST`, `PUT /don-giao`, `GET /danh-muc` | Đã có |
+| `QuanLyShipperActivity`, `TaoSuaShipperActivity`: danh sách, thêm/sửa shipper, khóa nhận đơn, giấy tờ | UC-04 | `GET`, `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Đã có |
+| `BaoCaoActivity`: đối soát COD (lập phiếu, xác nhận) và báo cáo hiệu suất có biểu đồ | UC-15, UC-16 | `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan`, `GET /bao-cao/hieu-suat` | Đã có |
 
 ```mermaid
 flowchart LR
@@ -507,21 +517,22 @@ flowchart LR
     B --> I[Báo cáo]
 ```
 
-### App Shipper (Flutter) — Kiệt, PR #1
+### App Shipper (Flutter) — Kiệt
 
 | Màn hình | Use case | API gọi | Tình trạng |
 |---|---|---|---|
-| `dang_nhap_screen` (chỉ nhận tài khoản SHIPPER, timeout 60 s vì Render free khởi động chậm) | UC-01 | `POST /auth/dang-nhap` | Đã có, nối API thật |
-| `ds_don_screen`: đơn đang cầm, sắp theo hạn giao + công tắc nhận đơn | UC-08, UC-18 | `GET /shipper/toi/don`, `GET`/`PATCH /shipper/toi` | Danh sách đã có, công tắc tuần 13 |
-| `chi_tiet_don_screen`: thông tin đơn, hạn giao, nút chỉ đường | UC-09 | dữ liệu từ danh sách | Đã có, đang nối Google Maps |
-| Cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Đã có (nhánh `feature/client-ds-don`) |
-| COD của tôi + lịch sử đối soát | UC-14 | `GET /shipper/toi/cod` | Backend sẵn, app chưa làm |
+| `dang_nhap_screen` (chỉ nhận tài khoản SHIPPER, timeout 60 s vì Render free khởi động chậm) | UC-01 | `POST /auth/dang-nhap` | Đã có |
+| `ds_don_screen`: đơn đang cầm, sắp theo hạn giao + công tắc nhận đơn | UC-08, UC-18 | `GET /shipper/toi/don`, `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Đã có |
+| `chi_tiet_don_screen`, `ban_do_don_screen`: thông tin đơn, chỉ đường Google Maps, bản đồ OpenStreetMap trong app | UC-09 | dữ liệu từ danh sách | Đã có |
+| `ket_qua_giao_screen`: cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Đã có |
+| `cod_screen`: COD theo ngày + lịch sử đối soát | UC-14 | `GET /shipper/toi/cod` | Đã có |
 
 ```mermaid
 flowchart LR
     A[Đăng nhập] --> B[Danh sách đơn<br/>+ công tắc nhận đơn]
     B --> C[Chi tiết đơn]
     C -->|Chỉ đường| M[(Google Maps)]
+    C --> O[Bản đồ trong app<br/>OpenStreetMap]
     C -->|Đã lấy hàng → Đang giao| C
     C -->|Thành công| P[Chụp ảnh] --> B
     C -->|Thất bại| L[Chọn lý do + chụp ảnh] --> B
@@ -530,25 +541,24 @@ flowchart LR
 
 ## 9. API
 
-Định dạng lỗi chung: `{ "loi": "thông báo tiếng Việt", ...chi tiết }`. Chi tiết request/response nằm trong [`backend/api.md`](../backend/api.md).
+Định dạng lỗi chung: `{ "loi": "thông báo tiếng Việt", ...chi tiết }`. Chi tiết request/response nằm trong [`backend/api.md`](../backend/api.md). Toàn bộ API dưới đây đã triển khai trên Render từ ngày 15/12/2026, CSDL Supabase đã nạp `schema.sql`, `triggers.sql`, `seed.sql`.
 
 | API | Vai trò | Use case | Tình trạng |
 |---|---|---|---|
 | `POST /auth/dang-nhap` | Công khai | UC-01 | ✅ Chạy trên Render |
-| `GET /don-giao?trangThai=&phuongXa=&shipper=` | Điều phối | UC-03, UC-07 | ✅ Chạy trên Render |
+| `GET /don-giao?trangThai=&phuongXa=&khuVucId=&shipper=&tuKg=&denKg=` | Điều phối | UC-03, UC-07 | ✅ Chạy trên Render |
 | `PATCH /don-giao/:id/gan-shipper` | Điều phối | UC-06 | ✅ Chạy trên Render |
 | `GET /shipper` | Điều phối | UC-05 | ✅ Chạy trên Render |
 | `GET /shipper/toi/don` | Shipper | UC-08 | ✅ Chạy trên Render |
-| `PATCH /don-giao/:id/trang-thai` (bắt buộc ảnh, hủy từ Đã gán) | Shipper, Điều phối | UC-02, UC-10–13 | 🟡 Code xong, kiểm thử tự động đạt, chờ triển khai |
-| `GET /ly-do-that-bai` | Đã đăng nhập | UC-12 | 🟡 như trên |
-| `POST /upload/anh` | Shipper | UC-17 | 🟡 như trên |
-| `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Shipper | UC-18 | 🟡 như trên |
-| `GET /danh-muc` (trạng thái, lý do thất bại, khu vực) | Đã đăng nhập | dùng chung | 🟡 như trên |
-| `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | 🟡 như trên |
-| Lọc phường/xã qua bảng `khu_vuc`, lọc trọng lượng phía máy chủ (`tuKg`, `denKg`) | Điều phối | UC-03 | 🟡 như trên |
-| `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Điều phối | UC-04 | 🟡 như trên |
-| `GET /shipper/toi/cod`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Điều phối | UC-14, UC-15 | 🟡 như trên |
-| `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | 🟡 như trên |
+| `PATCH /don-giao/:id/trang-thai` (bắt buộc ảnh, hủy từ Đã gán) | Shipper, Điều phối | UC-02, UC-10–13 | ✅ Chạy trên Render |
+| `GET /ly-do-that-bai` | Đã đăng nhập | UC-12 | ✅ Chạy trên Render |
+| `POST /upload/anh` | Shipper | UC-17 | ✅ Chạy trên Render |
+| `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Shipper | UC-18 | ✅ Chạy trên Render |
+| `GET /danh-muc` (trạng thái, lý do thất bại, khu vực) | Đã đăng nhập | dùng chung | ✅ Chạy trên Render |
+| `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | ✅ Chạy trên Render |
+| `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Điều phối | UC-04 | ✅ Chạy trên Render |
+| `GET /shipper/toi/cod`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Điều phối | UC-14, UC-15 | ✅ Chạy trên Render |
+| `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | ✅ Chạy trên Render |
 
 ## 10. Điểm nhấn kỹ thuật
 
@@ -600,4 +610,4 @@ Yêu cầu thứ hai chỉ chạy tiếp sau khi yêu cầu thứ nhất COMMIT.
 | 10 | Gán cho shipper đang Nghỉ | 409 |
 | 11 | COD đang giữ | Bằng tổng COD các đơn thành công chưa đối soát trong ngày |
 
-Bộ kiểm thử tự động của backend hiện có 82 ca, chạy trên PostgreSQL thật đã nạp `schema.sql`, `triggers.sql` và `seed.sql` của Hưng, bao phủ phần lớn các tình huống trên (kể cả hai yêu cầu gán đồng thời khi shipper chỉ còn một chỗ). Bộ ca kiểm thử đầy đủ do Triều phụ trách.
+Bộ kiểm thử tự động trong repo (`backend/tests/`, Triều viết) có **46 ca**, chạy bằng `npm test` trên PostgreSQL nhúng (PGlite) nạp đúng `schema.sql` và `triggers.sql`, bao phủ các tình huống 1–10 ở trên kể cả hai yêu cầu gán đồng thời. Danh sách ca theo luồng nằm trong [`docs/TEST_CASE_THEO_FLOW.md`](TEST_CASE_THEO_FLOW.md).
