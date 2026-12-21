@@ -1,6 +1,6 @@
 const express = require('express');
 const { truyVan, trongGiaoDich } = require('../db');
-const { xacThuc, choPhep } = require('../middleware/auth');
+const { xacThuc, choPhep, DIEU_HANH } = require('../middleware/auth');
 const { loi, boc } = require('../loi');
 const { linkCongKhai } = require('./upload');
 
@@ -27,7 +27,7 @@ async function layDon(client, donId) {
 }
 
 // GET /don-giao?trangThai=&phuongXa=&khuVucId=&shipper=&tuKg=&denKg=   (bộ lọc cho bàn điều phối)
-router.get('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.get('/', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const { trangThai, phuongXa, khuVucId, shipper, tuKg, denKg } = req.query;
   if ([khuVucId, shipper].some((v) => v && !Number.isInteger(Number(v))))
     throw loi(400, 'khuVucId và shipper phải là số nguyên');
@@ -64,7 +64,7 @@ router.get('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 
 // GET /don-giao/:id   (chi tiết đơn kèm toàn bộ lịch sử trạng thái, cũ nhất trước)
 // Điều phối xem mọi đơn; shipper chỉ xem đơn đang gán cho mình.
-router.get('/:id', xacThuc, choPhep('DIEU_PHOI', 'SHIPPER'), boc(async (req, res) => {
+router.get('/:id', xacThuc, choPhep(...DIEU_HANH, 'SHIPPER'), boc(async (req, res) => {
   const donId = Number(req.params.id);
   if (!Number.isInteger(donId)) throw loi(400, 'Mã đơn không hợp lệ');
 
@@ -155,7 +155,7 @@ async function kiemTraKhuVuc(client, khuVucId) {
 
 // POST /don-giao   (điều phối tạo đơn mới, luôn ở trạng thái Chưa gán)
 // body: { nguoiNhan, sdtNhan, diaChi, khuVucId, trongLuong, tienCod, hanGiao, nguoiGui?, diaChiLay?, ghiChu?, maVanDon? }
-router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.post('/', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const body = req.body || {};
   const cot = docDuLieuDon(body, true);
   if (new Date(cot.han_giao) < new Date()) throw loi(400, 'Hạn giao đã qua', { truong: 'hanGiao' });
@@ -203,7 +203,7 @@ router.post('/', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 
 // PUT /don-giao/:id   (điều phối sửa thông tin đơn khi shipper chưa lấy hàng)
 // Gửi trường nào sửa trường đó. Không sửa trạng thái, shipper hay mã vận đơn ở đây.
-router.put('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.put('/:id', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const donId = Number(req.params.id);
   if (!Number.isInteger(donId)) throw loi(400, 'Mã đơn không hợp lệ');
   const cot = docDuLieuDon(req.body || {}, false);
@@ -232,7 +232,7 @@ router.put('/:id', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
 
 // PATCH /don-giao/:id/gan-shipper   body: { shipperId }
 // Điểm nhấn của đề: máy chủ chặn gán vượt so_don_toi_da, mọi bước nằm trong một transaction.
-router.patch('/:id/gan-shipper', xacThuc, choPhep('DIEU_PHOI'), boc(async (req, res) => {
+router.patch('/:id/gan-shipper', xacThuc, choPhep(...DIEU_HANH), boc(async (req, res) => {
   const donId = Number(req.params.id);
   const shipperId = Number(req.body.shipperId);
   if (!Number.isInteger(donId) || !Number.isInteger(shipperId))
@@ -295,7 +295,7 @@ const CHUYEN_TRANG_THAI = {
 
 // PATCH /don-giao/:id/trang-thai   body: { trangThai, lyDoId?, ghiChu?, anhUrl? }
 // Shipper cập nhật tiến trình giao; điều phối xử lý đơn thất bại hoặc hủy đơn.
-router.patch('/:id/trang-thai', xacThuc, choPhep('SHIPPER', 'DIEU_PHOI'), boc(async (req, res) => {
+router.patch('/:id/trang-thai', xacThuc, choPhep('SHIPPER', ...DIEU_HANH), boc(async (req, res) => {
   const donId = Number(req.params.id);
   const { trangThai, lyDoId, ghiChu, anhUrl } = req.body;
   if (!Number.isInteger(donId)) throw loi(400, 'Mã đơn không hợp lệ');
@@ -327,7 +327,9 @@ router.patch('/:id/trang-thai', xacThuc, choPhep('SHIPPER', 'DIEU_PHOI'), boc(as
       throw loi(403, 'Đơn này không được gán cho bạn');
 
     // 3. Kiểm tra bước chuyển có nằm trong bảng hợp lệ không
-    const duocPhep = (CHUYEN_TRANG_THAI[vaiTro][d.trang_thai] || []);
+    //    Quản lý dùng chung bảng của điều phối
+    const bang = CHUYEN_TRANG_THAI[vaiTro === 'SHIPPER' ? 'SHIPPER' : 'DIEU_PHOI'];
+    const duocPhep = bang[d.trang_thai] || [];
     if (!duocPhep.includes(trangThai))
       throw loi(409, 'Không thể chuyển trạng thái', { tu: d.trang_thai, den: trangThai, duocPhep });
 

@@ -12,7 +12,11 @@ function xacThuc(req, res, next) {
   }
 }
 
-// Dùng: router.get('/', xacThuc, choPhep('DIEU_PHOI'), handler)
+// Hai vai trò dùng app Admin. QUAN_LY làm được mọi việc của DIEU_PHOI, thêm quản lý shipper,
+// đối soát COD và báo cáo. Các route điều phối đơn dùng choPhep(...DIEU_HANH).
+const DIEU_HANH = ['DIEU_PHOI', 'QUAN_LY'];
+
+// Dùng: router.get('/', xacThuc, choPhep(...DIEU_HANH), handler)
 function choPhep(...vaiTroChoPhep) {
   return (req, res, next) => {
     if (!vaiTroChoPhep.includes(req.nguoiDung.vaiTro)) {
@@ -22,4 +26,4 @@ function choPhep(...vaiTroChoPhep) {
   };
 }
 
-module.exports = { xacThuc, choPhep };
+module.exports = { xacThuc, choPhep, DIEU_HANH };
