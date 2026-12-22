@@ -83,3 +83,8 @@ Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đ�
 
 ## Xác nhận địa chỉ trước khi chỉ đường
 Nút Tìm địa chỉ trên Google Maps hiện địa chỉ đơn gốc và câu tìm kiếm có thể sửa. Mặc định giữ đầy đủ khu vực trong câu tìm kiếm để tránh trùng đường. Người dùng có thể chủ động chọn tìm rút gọn theo số nhà/tên đường tại TP.HCM và phải đối chiếu kết quả. Android dùng geo URI chỉ định ứng dụng Google Maps; nếu không mở được ứng dụng thì dùng Google Maps trên web; nền tảng khác dùng Maps Search trên web. Google quyết định kết quả nên không bảo đảm mọi địa chỉ đều mở được thẻ duy nhất. Người dùng kiểm tra số nhà/tên đường, chọn đúng kết quả rồi bấm Chỉ đường trong Maps. Không tự chuyển địa chỉ thành tọa độ và không tự coi địa điểm Maps đoán là đích chính xác. Kiểm tra trên máy ảo: liên kết directions cũ gửi35NguyễnDu nhưng Maps chọnMUJI35-45LêThánhTôn; nguyên nhân nội bộ bộ tìm kiếm Google chưa xác định. Search cũng không bảo đảm đúng số nhà nếu dữ liệu thiếu.
+
+## Package Android của nhóm
+Application ID và namespace Android: `vn.edu.vhu.ltdd.chuotcon.client`. Activity khởi động: `vn.edu.vhu.ltdd.chuotcon.client/.MainActivity`. Giữ tên hiển thị Chuột Con Giao Hàng và kênh mở Google Maps hiện có; tên Dart package vẫn là `app_client`.
+
+Do đổi Application ID từ bản cũ, Android cài thành ứng dụng riêng. Phiên đăng nhập và nháp của package cũ không tự chuyển sang package mới; cần đăng nhập lại. Không gỡ ứng dụng cũ tự động hoặc xóa dữ liệu của nó.
