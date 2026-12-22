@@ -1,4 +1,4 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import org.junit.Test;
 

@@ -1,4 +1,4 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import java.util.List;
 

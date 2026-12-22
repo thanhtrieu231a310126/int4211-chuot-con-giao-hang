@@ -1,4 +1,4 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import android.content.Context;
 
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
     public void useAppContext() {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("vn.edu.vhu.ltdd.appadmin", appContext.getPackageName());
+        assertEquals("vn.edu.vhu.ltdd.chuotcon.admin", appContext.getPackageName());
     }
 }

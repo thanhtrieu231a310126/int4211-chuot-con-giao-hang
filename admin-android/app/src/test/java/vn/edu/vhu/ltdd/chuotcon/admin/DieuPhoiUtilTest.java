@@ -1,7 +1,8 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import org.junit.Test;
 import static org.junit.Assert.*;
+
 public class DieuPhoiUtilTest {
 
     @Test

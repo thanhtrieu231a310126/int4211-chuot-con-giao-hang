@@ -1,4 +1,4 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 
 public class DonHang {
     private int id;             // Mã ID số trong Database (dùng để gửi API gán đơn)

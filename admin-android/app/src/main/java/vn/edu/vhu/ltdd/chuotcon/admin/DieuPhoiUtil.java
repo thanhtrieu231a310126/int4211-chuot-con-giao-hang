@@ -1,4 +1,4 @@
-package vn.edu.vhu.ltdd.appadmin;
+package vn.edu.vhu.ltdd.chuotcon.admin;
 public class DieuPhoiUtil {
 
     // 1. Kiểm tra Shipper có đủ điều kiện nhận thêm đơn không (BR-04)
