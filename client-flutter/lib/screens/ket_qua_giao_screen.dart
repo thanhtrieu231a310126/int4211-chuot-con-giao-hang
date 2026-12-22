@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -459,7 +461,11 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
       child: Scaffold(
         appBar: AppBar(title: Text(ketQua)),
         bottomNavigationBar: SafeArea(
-          child: Padding(
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(top: BorderSide(color: Color(0xFFD3DDE8))),
+            ),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -521,9 +527,14 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              'Đơn ${widget.don.maDon}',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF667085)),
+            InfoBand(
+              title: 'Đơn ${widget.don.maDon}',
+              subtitle: widget.thanhCong
+                  ? 'Lưu bằng chứng giao thành công'
+                  : 'Ghi nhận giao thất bại và lý do',
+              icon: widget.thanhCong
+                  ? Icons.check_circle_outline
+                  : Icons.error_outline,
             ),
             const SizedBox(height: 12),
             Card(
@@ -532,13 +543,10 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    const RegionTitle(
                       'Ảnh bằng chứng · Bắt buộc',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1D2939),
-                      ),
+                      icon: Icons.camera_alt_outlined,
+                      tint: Color(0xFF294B73),
                     ),
                     const SizedBox(height: 6),
                     const Text(
@@ -550,7 +558,7 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         height: 180,
-                        color: const Color(0xFFF6F7F9),
+                        color: const Color(0xFFE4EBF4),
                         child: _anh != null
                             ? Image.memory(
                                 _anh!,
@@ -601,18 +609,16 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
             ),
             if (!widget.thanhCong)
               Card(
+                color: const Color(0xFFFFEFE9),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
+                      const RegionTitle(
                         'Lý do · Bắt buộc',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1D2939),
-                        ),
+                        icon: Icons.error_outline,
+                        tint: Color(0xFFB42318),
                       ),
                       const SizedBox(height: 16),
                       if (_dangTaiLyDo)
@@ -656,18 +662,16 @@ class _KetQuaGiaoScreenState extends State<KetQuaGiaoScreen>
                 ),
               ),
             Card(
+              color: const Color(0xFFE6EDF7),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    const RegionTitle(
                       'Ghi chú thêm',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1D2939),
-                      ),
+                      icon: Icons.edit_note_outlined,
+                      tint: Color(0xFF294B73),
                     ),
                     const SizedBox(height: 16),
                     TextField(
