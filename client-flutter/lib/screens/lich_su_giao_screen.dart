@@ -179,14 +179,14 @@ class _LichSuGiaoScreenState extends State<LichSuGiaoScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
-                          'Lý do: ${moc.lyDo}',
+                          'Lý do: ${moc.lyDoHienThi}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             height: 1.4,
                           ),
                         ),
                       ),
-                    if (moc.ghiChu.isNotEmpty) Text(moc.ghiChu),
+                    if (moc.ghiChu.isNotEmpty) Text(moc.ghiChuHienThi),
                     if (moc.anhUrl.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       AnhBangChung(

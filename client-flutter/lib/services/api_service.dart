@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
 import '../models/don_hang.dart';
 import '../models/cod.dart';
+import '../models/ly_do_hien_thi.dart';
 import '../models/lich_su_giao.dart';
 
 class PhienDangNhapHetHan implements Exception {
@@ -537,32 +538,5 @@ class LyDoThatBai {
   final String ma;
   const LyDoThatBai(this.id, this.moTa, {this.ma = ''});
 
-  // Chỉ bổ sung dấu cho đúng các mô tả seed cũ. Giữ mô tả mới từ backend.
-  String get moTaHienThi {
-    final mau = _moTaSeed[ma];
-    return mau != null && moTa.trim() == mau.$1 ? mau.$2 : moTa;
-  }
-
-  static const _moTaSeed = {
-    'KHONG_LIEN_LAC': (
-      'Khong lien lac duoc voi nguoi nhan sau 3 lan goi',
-      'Không liên lạc được với người nhận sau 3 lần gọi',
-    ),
-    'KHACH_TU_CHOI': (
-      'Khach hang tu choi nhan hang',
-      'Khách hàng từ chối nhận hàng',
-    ),
-    'SAI_DIA_CHI': (
-      'Dia chi giao hang khong chinh xac hoac khong tim thay',
-      'Địa chỉ giao hàng không chính xác hoặc không tìm thấy',
-    ),
-    'HEN_LAI_NGAY': (
-      'Khach hen giao lai vao khung gio khac',
-      'Khách hẹn giao lại vào khung giờ khác',
-    ),
-    'HU_HONG_HANG': (
-      'Hang hoa bi hu hong trong qua trinh van chuyen',
-      'Hàng hóa bị hư hỏng trong quá trình vận chuyển',
-    ),
-  };
+  String get moTaHienThi => LyDoHienThi.moTa(moTa, ma: ma);
 }
