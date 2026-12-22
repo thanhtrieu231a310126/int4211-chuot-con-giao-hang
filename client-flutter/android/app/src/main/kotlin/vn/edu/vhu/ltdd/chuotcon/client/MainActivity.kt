@@ -1,4 +1,4 @@
-package com.chuotcon.app_client
+package vn.edu.vhu.ltdd.chuotcon.client
 
 import android.content.Intent
 import android.net.Uri
