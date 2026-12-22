@@ -3,38 +3,41 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7F2"
+    android:background="@color/bg_canvas"
     android:orientation="vertical">
 
     <!-- Header -->
     <LinearLayout
+        android:id="@+id/headerTaoSuaShipper"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
-        android:paddingTop="20dp"
+        android:paddingTop="12dp"
         android:paddingBottom="12dp">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btnQuayLaiTaoShipper"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
             android:clickable="true"
+            android:contentDescription="Quay lại"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="#FFFDF9"
-            app:cardCornerRadius="12dp"
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="@dimen/radius_control"
             app:cardElevation="0dp"
-            app:strokeColor="#E4DFD7"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
+                android:contentDescription="Quay lại"
                 android:src="@drawable/ic_arrow_back_24"
-                android:contentDescription="Quay lại" />
+                app:tint="@color/text_primary" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
@@ -49,8 +52,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Thêm Shipper Mới"
-                android:textColor="#18181B"
-                android:textSize="18sp"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_title_section"
                 android:textStyle="bold" />
 
             <TextView
@@ -59,23 +62,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Tạo đồng thời tài khoản đăng nhập App Shipper"
-                android:textColor="#71717A"
-                android:textSize="12.5sp" />
+                android:textColor="@color/text_muted"
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/scrollTaoSuaShipper"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp"
         android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="16dp">
 
             <!-- Khối tài khoản đăng nhập (chỉ hiện khi Thêm mới) -->
             <com.google.android.material.card.MaterialCardView
@@ -83,10 +88,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#FFFDF9"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="@color/bg_surface"
+                app:cardCornerRadius="@dimen/radius_control"
                 app:cardElevation="0dp"
-                app:strokeColor="#F0EBE1"
+                app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -96,38 +101,40 @@
                     android:padding="16dp">
 
                     <TextView
+                        style="@style/ChuotCon.SectionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TÀI KHOẢN ĐĂNG NHẬP (*)"
-                        android:textColor="#71717A"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        android:text="TÀI KHOẢN ĐĂNG NHẬP (*)" />
 
                     <EditText
                         android:id="@+id/edtEmailShipper"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
-                        android:background="#FAF7F2"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_input_outlined"
                         android:hint="Email (vd: shipper11@chuotcon.vn)"
                         android:inputType="textEmailAddress"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#18181B"
-                        android:textColorHint="#A1A1AA"
-                        android:textSize="14sp" />
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textSize="@dimen/text_body" />
 
                     <EditText
                         android:id="@+id/edtMatKhauShipper"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="8dp"
-                        android:background="#FAF7F2"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_input_outlined"
                         android:hint="Mật khẩu (6–72 ký tự)"
                         android:inputType="textPassword"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#18181B"
-                        android:textColorHint="#A1A1AA"
-                        android:textSize="14sp" />
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textSize="@dimen/text_body" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -136,10 +143,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#FFFDF9"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="@color/bg_surface"
+                app:cardCornerRadius="@dimen/radius_control"
                 app:cardElevation="0dp"
-                app:strokeColor="#F0EBE1"
+                app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -149,61 +156,63 @@
                     android:padding="16dp">
 
                     <TextView
+                        style="@style/ChuotCon.SectionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="HỒ SƠ SHIPPER"
-                        android:textColor="#71717A"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        android:text="HỒ SƠ SHIPPER" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:text="Họ và tên *"
-                        android:textColor="#18181B"
-                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <EditText
                         android:id="@+id/edtHoTenShipper"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="4dp"
-                        android:background="#FAF7F2"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_outlined"
                         android:hint="Ví dụ: Phan Văn Mười"
                         android:inputType="textPersonName"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#18181B"
-                        android:textColorHint="#A1A1AA"
-                        android:textSize="14sp" />
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textSize="@dimen/text_body" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:text="Số điện thoại *"
-                        android:textColor="#18181B"
-                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <EditText
                         android:id="@+id/edtSdtShipper"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="4dp"
-                        android:background="#FAF7F2"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_outlined"
                         android:hint="10–11 chữ số, bắt đầu bằng 0"
                         android:inputType="phone"
-                        android:paddingHorizontal="12dp"
-                        android:textColor="#18181B"
-                        android:textColorHint="#A1A1AA"
-                        android:textSize="14sp" />
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textSize="@dimen/text_body" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:orientation="horizontal">
 
                         <LinearLayout
@@ -217,22 +226,24 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Biển số xe *"
-                                android:textColor="#18181B"
-                                android:textSize="13sp"
+                                android:textColor="@color/text_primary"
+                                android:textSize="@dimen/text_caption"
                                 android:textStyle="bold" />
 
                             <EditText
                                 android:id="@+id/edtBienSoShipper"
                                 android:layout_width="match_parent"
-                                android:layout_height="44dp"
-                                android:layout_marginTop="4dp"
-                                android:background="#FAF7F2"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_input_outlined"
                                 android:hint="59X1-123.45"
                                 android:inputType="text"
-                                android:paddingHorizontal="12dp"
-                                android:textColor="#18181B"
-                                android:textColorHint="#A1A1AA"
-                                android:textSize="14sp" />
+                                android:minHeight="@dimen/touch_target_min"
+                                android:paddingHorizontal="14dp"
+                                android:paddingVertical="12dp"
+                                android:textColor="@color/text_primary"
+                                android:textColorHint="@color/text_muted"
+                                android:textSize="@dimen/text_body" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -246,42 +257,45 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Số đơn tối đa (1–50)"
-                                android:textColor="#18181B"
-                                android:textSize="13sp"
+                                android:textColor="@color/text_primary"
+                                android:textSize="@dimen/text_caption"
                                 android:textStyle="bold" />
 
                             <EditText
                                 android:id="@+id/edtSoDonToiDa"
                                 android:layout_width="match_parent"
-                                android:layout_height="44dp"
-                                android:layout_marginTop="4dp"
-                                android:background="#FAF7F2"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_input_outlined"
                                 android:hint="Mặc định: 5"
                                 android:inputType="number"
-                                android:paddingHorizontal="12dp"
+                                android:minHeight="@dimen/touch_target_min"
+                                android:paddingHorizontal="14dp"
+                                android:paddingVertical="12dp"
                                 android:text="5"
-                                android:textColor="#18181B"
-                                android:textColorHint="#A1A1AA"
-                                android:textSize="14sp" />
+                                android:textColor="@color/text_primary"
+                                android:textColorHint="@color/text_muted"
+                                android:textSize="@dimen/text_body" />
                         </LinearLayout>
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:text="Khu vực phụ trách *"
-                        android:textColor="#18181B"
-                        android:textSize="13sp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_caption"
                         android:textStyle="bold" />
 
                     <Spinner
                         android:id="@+id/spKhuVucShipper"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="4dp"
-                        android:background="#FAF7F2"
-                        android:paddingHorizontal="8dp" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_spinner_outlined"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="12dp" />
 
                     <!-- Chỉ hiện khi Sửa để khóa/mở nhận đơn (RANH / BAN / NGHI) -->
                     <LinearLayout
@@ -296,31 +310,30 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Trạng thái nhận đơn"
-                            android:textColor="#18181B"
-                            android:textSize="13sp"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/text_caption"
                             android:textStyle="bold" />
 
                         <Spinner
                             android:id="@+id/spTrangThaiShipper"
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
-                            android:layout_marginTop="4dp"
-                            android:background="#FAF7F2"
-                            android:paddingHorizontal="8dp" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_spinner_outlined"
+                            android:minHeight="@dimen/touch_target_min"
+                            android:paddingHorizontal="12dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLuuShipper"
+                style="@style/ChuotCon.PrimaryButton"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:backgroundTint="#F97316"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:text="Thêm Shipper"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                app:cornerRadius="12dp" />
+                android:textSize="@dimen/text_card_title" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

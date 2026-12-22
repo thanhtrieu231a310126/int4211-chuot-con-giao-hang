@@ -4,10 +4,7 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,6 +21,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.github.mikephil.charting.charts.PieChart;
@@ -73,6 +71,8 @@ public class BaoCaoFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        EdgeToEdgeUtil.apDungTopInset(view.findViewById(R.id.headerBaoCao));
 
         progressBarBaoCao = view.findViewById(R.id.progressBarBaoCao);
         scrollBaoCao = view.findViewById(R.id.scrollBaoCao);
@@ -238,9 +238,9 @@ public class BaoCaoFragment extends Fragment {
             String tyLeKv = (kv.ty_le_thanh_cong != null) ? (kv.ty_le_thanh_cong + "%") : "–";
             tv.setText("• " + kv.ten_khu_vuc + " (" + kv.phuong_xa + "): "
                     + kv.thanh_cong + "/" + kv.tong_don + " đơn (" + tyLeKv + ") • Trễ: " + kv.tre_hen);
-            tv.setTextColor(Color.parseColor("#18181B"));
-            tv.setTextSize(13f);
-            tv.setPadding(0, dp(3), 0, dp(3));
+            tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+            tv.setTextSize(13.5f);
+            tv.setPadding(0, dp(4), 0, dp(4));
             layoutHieuSuatKhuVuc.addView(tv);
         }
     }
@@ -268,10 +268,11 @@ public class BaoCaoFragment extends Fragment {
 
     private void hienThiDanhSachPhieuDoiSoat(List<ApiService.PhieuDoiSoatApi> ds) {
         layoutPhieuDoiSoat.removeAllViews();
+        Context ctx = requireContext();
         if (ds.isEmpty()) {
-            TextView tv = new TextView(requireContext());
+            TextView tv = new TextView(ctx);
             tv.setText("Chưa có phiếu đối soát COD nào. Bấm Lập phiếu để tạo.");
-            tv.setTextColor(Color.parseColor("#71717A"));
+            tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted));
             tv.setTextSize(13.5f);
             layoutPhieuDoiSoat.addView(tv);
             return;
@@ -285,82 +286,46 @@ public class BaoCaoFragment extends Fragment {
 
     private void themThePhieuDoiSoat(ApiService.PhieuDoiSoatApi p) {
         Context ctx = requireContext();
-        MaterialCardView card = new MaterialCardView(ctx);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = dp(8);
-        card.setLayoutParams(params);
-        card.setRadius(dp(14));
-        card.setCardElevation(0);
-        card.setStrokeWidth(dp(1));
-        card.setStrokeColor(Color.parseColor("#F0EBE1"));
-        card.setCardBackgroundColor(Color.parseColor("#FFFDF9"));
+        View itemView = LayoutInflater.from(ctx).inflate(R.layout.item_phieu_doi_soat, layoutPhieuDoiSoat, false);
 
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(14), dp(12), dp(14), dp(12));
+        TextView tvTen = itemView.findViewById(R.id.tvTenPhieuDoiSoat);
+        MaterialCardView cardTrangThai = itemView.findViewById(R.id.cardTrangThaiDoiSoat);
+        TextView tvBadge = itemView.findViewById(R.id.tvTrangThaiDoiSoat);
+        TextView tvTien = itemView.findViewById(R.id.tvTienDoiSoat);
+        MaterialButton btnXacNhan = itemView.findViewById(R.id.btnXacNhanThuCod);
 
-        LinearLayout hang1 = new LinearLayout(ctx);
-        hang1.setOrientation(LinearLayout.HORIZONTAL);
-
-        TextView tvTen = new TextView(ctx);
-        tvTen.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         tvTen.setText((p.ten_shipper != null ? p.ten_shipper : "Shipper #" + p.shipper_id) + " • " + p.ngay);
-        tvTen.setTextColor(Color.parseColor("#18181B"));
-        tvTen.setTextSize(14.5f);
-        tvTen.setTypeface(null, Typeface.BOLD);
-        hang1.addView(tvTen);
 
-        TextView tvBadge = new TextView(ctx);
-        tvBadge.setPadding(dp(8), dp(2), dp(8), dp(2));
-        tvBadge.setTextSize(11.5f);
-        tvBadge.setTypeface(null, Typeface.BOLD);
         if ("DA_KHOP".equals(p.trang_thai)) {
             tvBadge.setText("Đã khớp");
-            tvBadge.setTextColor(Color.parseColor("#15803D"));
-            tvBadge.setBackgroundColor(Color.parseColor("#DCFCE7"));
+            tvBadge.setTextColor(ContextCompat.getColor(ctx, R.color.success_text));
+            cardTrangThai.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.success_bg));
         } else if ("CO_CHENH_LECH".equals(p.trang_thai)) {
             tvBadge.setText("Có chênh lệch");
-            tvBadge.setTextColor(Color.parseColor("#B91C1C"));
-            tvBadge.setBackgroundColor(Color.parseColor("#FEE2E2"));
+            tvBadge.setTextColor(ContextCompat.getColor(ctx, R.color.danger_text));
+            cardTrangThai.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.danger_bg));
         } else {
             tvBadge.setText("Chờ đối soát");
-            tvBadge.setTextColor(Color.parseColor("#B45309"));
-            tvBadge.setBackgroundColor(Color.parseColor("#FEF3C7"));
+            tvBadge.setTextColor(ContextCompat.getColor(ctx, R.color.warning_text));
+            cardTrangThai.setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.warning_bg));
         }
-        hang1.addView(tvBadge);
-        box.addView(hang1);
 
         long tongCod = Math.round(docSoThuc(p.tong_cod));
         long daNop = Math.round(docSoThuc(p.da_nop));
         long chenhLech = Math.round(docSoThuc(p.chenh_lech));
 
-        TextView tvTien = new TextView(ctx);
         tvTien.setText("Phải thu: " + DieuPhoiUtil.dinhDangTien(tongCod)
                 + "  |  Đã nộp: " + DieuPhoiUtil.dinhDangTien(daNop)
                 + "\nChênh lệch: " + DieuPhoiUtil.dinhDangTien(chenhLech));
-        tvTien.setTextColor(Color.parseColor("#52525B"));
-        tvTien.setTextSize(13f);
-        tvTien.setPadding(0, dp(6), 0, dp(6));
-        box.addView(tvTien);
 
         if ("CHO_DOI_SOAT".equals(p.trang_thai)) {
-            MaterialButton btnXacNhan = new MaterialButton(ctx);
-            btnXacNhan.setText("Xác nhận đã thu COD");
-            btnXacNhan.setBackgroundColor(Color.parseColor("#F97316"));
-            btnXacNhan.setTextColor(Color.WHITE);
-            btnXacNhan.setTextSize(14f);
-            btnXacNhan.setTypeface(null, Typeface.BOLD);
-            LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(42));
-            lpBtn.topMargin = dp(4);
-            btnXacNhan.setLayoutParams(lpBtn);
+            btnXacNhan.setVisibility(View.VISIBLE);
             btnXacNhan.setOnClickListener(v -> moDialogXacNhanDoiSoat(p, tongCod));
-            box.addView(btnXacNhan);
+        } else {
+            btnXacNhan.setVisibility(View.GONE);
         }
 
-        card.addView(box);
-        layoutPhieuDoiSoat.addView(card);
+        layoutPhieuDoiSoat.addView(itemView);
     }
 
     private void moDialogLapPhieuDoiSoat() {
@@ -370,70 +335,47 @@ public class BaoCaoFragment extends Fragment {
             return;
         }
 
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundColor(Color.parseColor("#FFFDF9"));
-        box.setPadding(52, 40, 52, 16);
-
-        TextView tvTitle = new TextView(ctx);
-        tvTitle.setText("Lập phiếu đối soát COD");
-        tvTitle.setTextColor(Color.parseColor("#18181B"));
-        tvTitle.setTextSize(18f);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setPadding(0, 0, 0, 20);
-        box.addView(tvTitle);
+        View dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_lap_phieu_doi_soat, null);
+        Spinner spShipper = dialogView.findViewById(R.id.spShipperDoiSoat);
+        MaterialButton btnNgay = dialogView.findViewById(R.id.btnNgayDoiSoat);
 
         List<String> tenShippers = new ArrayList<>();
         for (ApiService.ShipperApi s : tatCaShipper) {
             tenShippers.add("#" + s.id + " - " + s.ho_ten);
         }
-        Spinner spShipper = new Spinner(ctx);
         ArrayAdapter<String> spAdapter = new ArrayAdapter<String>(
                 ctx, android.R.layout.simple_spinner_item, tenShippers) {
             @NonNull @Override
             public View getView(int p, @Nullable View v, @NonNull ViewGroup g) {
                 TextView tv = (TextView) super.getView(p, v, g);
-                tv.setTextColor(Color.parseColor("#18181B"));
+                tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+                tv.setTextSize(14f);
                 return tv;
             }
             @NonNull @Override
             public View getDropDownView(int p, @Nullable View v, @NonNull ViewGroup g) {
                 TextView tv = (TextView) super.getDropDownView(p, v, g);
-                tv.setTextColor(Color.parseColor("#18181B"));
-                tv.setBackgroundColor(Color.parseColor("#FFFDF9"));
-                tv.setPadding(24, 20, 24, 20);
+                tv.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
+                tv.setBackgroundColor(ContextCompat.getColor(ctx, R.color.bg_surface));
+                tv.setPadding(24, 22, 24, 22);
                 return tv;
             }
         };
         spAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spShipper.setAdapter(spAdapter);
-        spShipper.setBackgroundColor(Color.parseColor("#FAF7F2"));
-        spShipper.setPadding(16, 16, 16, 16);
-        box.addView(spShipper);
 
         Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("GMT+7"));
         final String[] ngayChon = {String.format(Locale.US, "%04d-%02d-%02d",
                 cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))};
 
-        MaterialButton btnNgay = new MaterialButton(ctx);
         btnNgay.setText("Ngày: " + ngayChon[0]);
-        btnNgay.setIconResource(R.drawable.ic_calendar_24);
-        btnNgay.setIconTint(android.content.res.ColorStateList.valueOf(Color.parseColor("#52525B")));
-        btnNgay.setBackgroundColor(Color.parseColor("#FAF7F2"));
-        btnNgay.setTextColor(Color.parseColor("#18181B"));
-        btnNgay.setTextSize(14f);
-        LinearLayout.LayoutParams lpNgay = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lpNgay.topMargin = 20;
-        btnNgay.setLayoutParams(lpNgay);
         btnNgay.setOnClickListener(v -> new DatePickerDialog(ctx, (view, y, m, d) -> {
             ngayChon[0] = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
             btnNgay.setText("Ngày: " + ngayChon[0]);
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show());
-        box.addView(btnNgay);
 
         AlertDialog dialog = new AlertDialog.Builder(ctx)
-                .setView(box)
+                .setView(dialogView)
                 .setPositiveButton("Lập phiếu", (d, w) -> {
                     int pos = spShipper.getSelectedItemPosition();
                     goiApiLapPhieuDoiSoat(tatCaShipper.get(pos).id, ngayChon[0]);
@@ -441,13 +383,7 @@ public class BaoCaoFragment extends Fragment {
                 .setNegativeButton("Hủy", null)
                 .create();
 
-        dialog.setOnShowListener(d -> {
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFDF9")));
-            }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#52525B"));
-        });
+        dialog.setOnShowListener(d -> styleDialogBoGoc(dialog, ctx));
         dialog.show();
     }
 
@@ -480,41 +416,18 @@ public class BaoCaoFragment extends Fragment {
 
     private void moDialogXacNhanDoiSoat(ApiService.PhieuDoiSoatApi p, long tongCod) {
         Context ctx = requireContext();
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundColor(Color.parseColor("#FFFDF9"));
-        box.setPadding(52, 40, 52, 16);
+        View dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_xac_nhan_doi_soat, null);
+        TextView tvInfo = dialogView.findViewById(R.id.tvThongTinXacNhanDoiSoat);
+        EditText edtDaNop = dialogView.findViewById(R.id.edtDaNopDoiSoat);
 
-        TextView tvTitle = new TextView(ctx);
-        tvTitle.setText("Xác nhận đối soát COD");
-        tvTitle.setTextColor(Color.parseColor("#18181B"));
-        tvTitle.setTextSize(18f);
-        tvTitle.setTypeface(null, Typeface.BOLD);
-        tvTitle.setPadding(0, 0, 0, 12);
-        box.addView(tvTitle);
-
-        TextView tvInfo = new TextView(ctx);
         tvInfo.setText("Shipper: " + p.ten_shipper + " (" + p.ngay + ")\n"
                 + "COD phải nộp: " + DieuPhoiUtil.dinhDangTien(tongCod));
-        tvInfo.setTextColor(Color.parseColor("#52525B"));
-        tvInfo.setTextSize(14f);
-        tvInfo.setPadding(0, 0, 0, 16);
-        box.addView(tvInfo);
-
-        EditText edtDaNop = new EditText(ctx);
-        edtDaNop.setInputType(InputType.TYPE_CLASS_NUMBER);
-        edtDaNop.setHint("Nhập số tiền thực nộp (đ)");
         edtDaNop.setText(String.valueOf(tongCod));
-        edtDaNop.setTextColor(Color.parseColor("#18181B"));
-        edtDaNop.setHintTextColor(Color.parseColor("#A1A1AA"));
-        edtDaNop.setBackgroundColor(Color.parseColor("#FAF7F2"));
-        edtDaNop.setPadding(24, 24, 24, 24);
-        box.addView(edtDaNop);
 
         AlertDialog dialog = new AlertDialog.Builder(ctx)
-                .setView(box)
+                .setView(dialogView)
                 .setPositiveButton("Chốt đối soát", (d, w) -> {
-                    String str = edtDaNop.getText().toString().trim();
+                    String str = edtDaNop.getText() != null ? edtDaNop.getText().toString().trim() : "";
                     double daNop;
                     try {
                         daNop = Double.parseDouble(str);
@@ -528,14 +441,22 @@ public class BaoCaoFragment extends Fragment {
                 .setNegativeButton("Hủy", null)
                 .create();
 
-        dialog.setOnShowListener(d -> {
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFDF9")));
-            }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#52525B"));
-        });
+        dialog.setOnShowListener(d -> styleDialogBoGoc(dialog, ctx));
         dialog.show();
+    }
+
+    private void styleDialogBoGoc(AlertDialog dialog, Context ctx) {
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(R.drawable.bg_dialog_surface);
+        }
+        if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(ContextCompat.getColor(ctx, R.color.brand_primary));
+        }
+        if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                    .setTextColor(ContextCompat.getColor(ctx, R.color.text_muted));
+        }
     }
 
     private void goiApiXacNhanDoiSoat(int phieuId, double daNop) {
@@ -622,17 +543,17 @@ public class BaoCaoFragment extends Fragment {
         pieChartDonHang.setDrawEntryLabels(false);
         pieChartDonHang.setHoleRadius(52f);
         pieChartDonHang.setTransparentCircleRadius(57f);
-        pieChartDonHang.setHoleColor(Color.parseColor("#FFFDF9"));
+        pieChartDonHang.setHoleColor(ContextCompat.getColor(requireContext(), R.color.bg_surface));
         pieChartDonHang.setCenterText(tatCaDon.size() + "\nĐơn hàng");
         pieChartDonHang.setCenterTextSize(15f);
-        pieChartDonHang.setCenterTextColor(Color.parseColor("#18181B"));
+        pieChartDonHang.setCenterTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
 
         Legend legend = pieChartDonHang.getLegend();
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
         legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
         legend.setWordWrapEnabled(true);
-        legend.setTextColor(Color.parseColor("#52525B"));
+        legend.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
         legend.setTextSize(12f);
 
         pieChartDonHang.animateY(800);
@@ -641,6 +562,7 @@ public class BaoCaoFragment extends Fragment {
 
     private void hienThiBangCodTheoShipper() {
         Context ctx = requireContext();
+        LayoutInflater inflater = LayoutInflater.from(ctx);
         layoutDanhSachCod.removeAllViews();
         for (ApiService.ShipperApi shipper : tatCaShipper) {
             int soDonDangGiao = 0, soDonThanhCong = 0;
@@ -662,45 +584,17 @@ public class BaoCaoFragment extends Fragment {
                 }
             }
 
-            MaterialCardView card = new MaterialCardView(ctx);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = dp(8);
-            card.setLayoutParams(params);
-            card.setRadius(dp(14));
-            card.setCardElevation(0);
-            card.setStrokeWidth(dp(1));
-            card.setStrokeColor(Color.parseColor("#F0EBE1"));
-            card.setCardBackgroundColor(Color.parseColor("#FFFDF9"));
+            View itemView = inflater.inflate(R.layout.item_cod_shipper, layoutDanhSachCod, false);
+            TextView tvTen = itemView.findViewById(R.id.tvTenShipperCod);
+            TextView tvDon = itemView.findViewById(R.id.tvSoDonCod);
+            TextView tvTien = itemView.findViewById(R.id.tvTienCodShipper);
 
-            LinearLayout box = new LinearLayout(ctx);
-            box.setOrientation(LinearLayout.VERTICAL);
-            box.setPadding(dp(14), dp(12), dp(14), dp(12));
-
-            TextView tvTen = new TextView(ctx);
             tvTen.setText(shipper.ho_ten + "  (" + shipper.bien_so + ")");
-            tvTen.setTextColor(Color.parseColor("#18181B"));
-            tvTen.setTextSize(14.5f);
-            tvTen.setTypeface(null, Typeface.BOLD);
-            box.addView(tvTen);
-
-            TextView tvDon = new TextView(ctx);
             tvDon.setText("Đang giao: " + soDonDangGiao + " đơn · Giao thành công: " + soDonThanhCong + " đơn");
-            tvDon.setTextColor(Color.parseColor("#71717A"));
-            tvDon.setTextSize(13f);
-            tvDon.setPadding(0, dp(4), 0, dp(4));
-            box.addView(tvDon);
-
-            TextView tvTien = new TextView(ctx);
             tvTien.setText("COD phải nộp: " + DieuPhoiUtil.dinhDangTien(codPhaiNop)
                     + "   |   Đang giao: " + DieuPhoiUtil.dinhDangTien(codDangGiao));
-            tvTien.setTextColor(Color.parseColor("#C2410C"));
-            tvTien.setTextSize(13.5f);
-            tvTien.setTypeface(null, Typeface.BOLD);
-            box.addView(tvTien);
 
-            card.addView(box);
-            layoutDanhSachCod.addView(card);
+            layoutDanhSachCod.addView(itemView);
         }
     }
 
