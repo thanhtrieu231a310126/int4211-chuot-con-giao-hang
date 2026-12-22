@@ -2,6 +2,7 @@ package vn.edu.vhu.ltdd.appadmin;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -60,6 +61,7 @@ public class ShipperFragment extends Fragment {
     private ShipperAdapter adapter;
 
     private String token;
+    private boolean laQuanLy = false;
     private String trangThaiDangChon = "TAT_CA";
     private String tuKhoaTimKiem = "";
 
@@ -85,10 +87,18 @@ public class ShipperFragment extends Fragment {
 
         view.findViewById(R.id.btnLamMoiShipper).setOnClickListener(v -> taiDanhSachShipper());
         view.findViewById(R.id.btnThuLaiShipper).setOnClickListener(v -> taiDanhSachShipper());
-        view.findViewById(R.id.btnThemShipper).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), TaoSuaShipperActivity.class)));
+        SharedPreferences pref = requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE);
+        token = pref.getString("TOKEN", null);
+        laQuanLy = "QUAN_LY".equals(pref.getString("VAI_TRO", "DIEU_PHOI"));
 
-        token = requireContext().getSharedPreferences("ChuotConPref", Context.MODE_PRIVATE).getString("TOKEN", null);
+        View btnThemShipper = view.findViewById(R.id.btnThemShipper);
+        if (laQuanLy) {
+            btnThemShipper.setVisibility(View.VISIBLE);
+            btnThemShipper.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), TaoSuaShipperActivity.class)));
+        } else {
+            btnThemShipper.setVisibility(View.GONE);
+        }
 
         rvShipper.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ShipperAdapter(danhSachHienThi, this::taiVaHienChiTietShipper);
@@ -315,30 +325,39 @@ public class ShipperFragment extends Fragment {
             box.addView(btnGoi);
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(ctx)
+        AlertDialog.Builder builder = new AlertDialog.Builder(ctx)
                 .setView(box)
-                .setPositiveButton("Sửa / Đổi TT", (d, w) -> {
-                    Intent i = new Intent(ctx, TaoSuaShipperActivity.class);
-                    i.putExtra("SHIPPER_ID", s.id);
-                    i.putExtra("HO_TEN", s.ho_ten);
-                    i.putExtra("SDT", s.sdt);
-                    i.putExtra("BIEN_SO", s.bien_so);
-                    i.putExtra("KHU_VUC_ID", s.khu_vuc_phu_trach != null ? s.khu_vuc_phu_trach : -1);
-                    i.putExtra("SO_DON_TOI_DA", s.so_don_toi_da);
-                    i.putExtra("TRANG_THAI", s.trang_thai);
-                    startActivity(i);
-                })
-                .setNeutralButton("+ Giấy tờ", (d, w) -> hienDialogThemGiayTo(s))
-                .setNegativeButton("Đóng", null)
-                .create();
+                .setNegativeButton("Đóng", null);
 
+        if (laQuanLy) {
+            builder.setPositiveButton("Sửa / Đổi TT", (d, w) -> {
+                Intent i = new Intent(ctx, TaoSuaShipperActivity.class);
+                i.putExtra("SHIPPER_ID", s.id);
+                i.putExtra("HO_TEN", s.ho_ten);
+                i.putExtra("SDT", s.sdt);
+                i.putExtra("BIEN_SO", s.bien_so);
+                i.putExtra("KHU_VUC_ID", s.khu_vuc_phu_trach != null ? s.khu_vuc_phu_trach : -1);
+                i.putExtra("SO_DON_TOI_DA", s.so_don_toi_da);
+                i.putExtra("TRANG_THAI", s.trang_thai);
+                startActivity(i);
+            });
+            builder.setNeutralButton("+ Giấy tờ", (d, w) -> hienDialogThemGiayTo(s));
+        }
+
+        AlertDialog dialog = builder.create();
         dialog.setOnShowListener(d -> {
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFDF9")));
             }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#2563EB"));
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#52525B"));
+            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
+            }
+            if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(Color.parseColor("#2563EB"));
+            }
+            if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.parseColor("#52525B"));
+            }
         });
         dialog.show();
     }

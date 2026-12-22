@@ -15,10 +15,12 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Kiểm tra phiên đăng nhập trước khi dựng giao diện 4 tab
+        // Kiểm tra phiên đăng nhập và vai trò trước khi dựng giao diện
         SharedPreferences pref = getSharedPreferences("ChuotConPref", MODE_PRIVATE);
         String token = pref.getString("TOKEN", null);
-        if (token == null || token.isEmpty()) {
+        String vaiTro = pref.getString("VAI_TRO", null);
+        if (token == null || token.isEmpty() || vaiTro == null || vaiTro.isEmpty()) {
+            pref.edit().clear().apply();
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
@@ -26,15 +28,21 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
+        boolean laQuanLy = "QUAN_LY".equals(vaiTro);
         setContentView(R.layout.activity_main);
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        // DIEU_PHOI không có quyền Đối soát COD & Báo cáo
+        if (!laQuanLy) {
+            bottomNav.getMenu().findItem(R.id.tabBaoCao).setVisible(false);
+        }
+
         bottomNav.setOnItemSelectedListener(item -> {
             Fragment f;
             int id = item.getItemId();
             if (id == R.id.tabGiamSat) f = new GiamSatFragment();
             else if (id == R.id.tabShipper) f = new ShipperFragment();
-            else if (id == R.id.tabBaoCao) f = new BaoCaoFragment();
+            else if (id == R.id.tabBaoCao && laQuanLy) f = new BaoCaoFragment();
             else f = new DieuPhoiFragment();
 
             getSupportFragmentManager().beginTransaction()
@@ -43,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        // Chỉ đặt tab mặc định khi khởi tạo lần đầu, tránh nạp chồng Fragment khi xoay màn hình (Lab A8)
+        // Chỉ đặt tab mặc định khi khởi tạo lần đầu
         if (savedInstanceState == null) {
             bottomNav.setSelectedItemId(R.id.tabDieuPhoi);
         }
