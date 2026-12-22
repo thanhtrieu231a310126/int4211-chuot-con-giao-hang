@@ -3,6 +3,8 @@ package vn.edu.vhu.ltdd.chuotcon.admin;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.widget.Toast;
 import android.util.Log;
 import androidx.appcompat.app.AlertDialog;
@@ -49,6 +51,8 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
         btnLogin.setOnClickListener(v -> xuLyDangNhap());
+        findViewById(R.id.tvQuenMatKhau).setOnClickListener(v -> hienThiHopThoaiQuenMatKhau());
+
         // Nhập mật khẩu xong bấm Enter -> Tự Đăng Nhập
         etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE ||
@@ -180,5 +184,26 @@ public class LoginActivity extends AppCompatActivity {
             Log.e(TAG, "Không đọc được errorBody", e);
         }
         return null;
+    }
+
+    private void hienThiHopThoaiQuenMatKhau() {
+        String emailDaNhap = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
+        String noiDung = emailDaNhap.isEmpty()
+                ? "Tài khoản Điều phối / Quản lý được cấp nội bộ trên hệ thống.\n\nVui lòng liên hệ Quản lý hoặc Quản trị viên để được cấp lại mật khẩu mới."
+                : "Tài khoản Điều phối / Quản lý được cấp nội bộ trên hệ thống.\n\nVui lòng liên hệ Quản lý hoặc Quản trị viên để cấp lại mật khẩu cho email:\n" + emailDaNhap;
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Quên mật khẩu?")
+                .setMessage(noiDung)
+                .setPositiveButton("Đã hiểu", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFDF9")));
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
+        });
+        dialog.show();
     }
 }

@@ -124,5 +124,21 @@
             app:rippleColor="#80FFFFFF"
             android:elevation="0dp" />
 
+        <!-- 4. Nút Quên mật khẩu -->
+        <TextView
+            android:id="@+id/tvQuenMatKhau"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:text="Quên mật khẩu?"
+            android:textColor="#C2410C"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
 </ScrollView>
