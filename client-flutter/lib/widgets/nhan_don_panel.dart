@@ -91,11 +91,19 @@ class _NhanDonPanelState extends State<NhanDonPanel> {
   Widget build(BuildContext context) => Card(
     margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
     elevation: 0,
-    color: Colors.white,
+    color: _loi != null
+        ? const Color(0xFFFFF3E8)
+        : _nhanDon == true
+        ? const Color(0xFFE6F3ED)
+        : const Color(0xFFE8EDF3),
     surfaceTintColor: Colors.transparent,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0xFFEAECF0)),
+      side: BorderSide(
+        color: _nhanDon == true
+            ? const Color(0xFFB8D8C8)
+            : const Color(0xFFCCD5E0),
+      ),
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
