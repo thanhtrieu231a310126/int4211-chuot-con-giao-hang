@@ -1,3 +1,5 @@
+import 'ly_do_hien_thi.dart';
+
 class MocGiaoHang {
   final String trangThai, nguoiCapNhat, ghiChu, lyDo, anhUrl;
   final DateTime thoiDiem;
@@ -8,6 +10,9 @@ class MocGiaoHang {
       lyDo = (j['ly_do'] ?? '').toString(),
       anhUrl = (j['anh_url'] ?? '').toString(),
       thoiDiem = DateTime.parse(j['thoi_diem'] as String);
+
+  String get lyDoHienThi => LyDoHienThi.moTa(lyDo);
+  String get ghiChuHienThi => LyDoHienThi.ghiChu(ghiChu);
 
   String get tenTrangThai => switch (trangThai) {
     'CHUA_GAN' => 'Chưa gán',
