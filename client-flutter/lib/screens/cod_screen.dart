@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../models/cod.dart';
 import '../services/api_service.dart';
 
+class _DuLieuCod {
+  final TongQuanCod ngay;
+  final CodDangGiu ton;
+  const _DuLieuCod(this.ngay, this.ton);
+}
+
 class CodScreen extends StatefulWidget {
   const CodScreen({super.key});
   @override
@@ -10,7 +16,7 @@ class CodScreen extends StatefulWidget {
 }
 
 class _CodScreenState extends State<CodScreen> {
-  late Future<TongQuanCod> _duLieu;
+  late Future<_DuLieuCod> _duLieu;
   String? _ngayChon;
   int _lanTai = 0;
 
@@ -20,10 +26,14 @@ class _CodScreenState extends State<CodScreen> {
     _duLieu = _lay();
   }
 
-  Future<TongQuanCod> _lay() async {
+  Future<_DuLieuCod> _lay() async {
     final lan = ++_lanTai;
     try {
-      return await ApiService.layCod(ngay: _ngayChon);
+      final results = await Future.wait<Object>([
+        ApiService.layCod(ngay: _ngayChon),
+        ApiService.layCodDangGiu(),
+      ]);
+      return _DuLieuCod(results[0] as TongQuanCod, results[1] as CodDangGiu);
     } on PhienDangNhapHetHan {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || lan != _lanTai) return;
@@ -189,104 +199,81 @@ class _CodScreenState extends State<CodScreen> {
     );
   }
 
+  Widget _tongTon(CodDangGiu ton) => _card(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Tổng COD còn giữ',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF93370D),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          tienCod(ton.tongDangGiu),
+          key: const ValueKey('tong-cod-con-giu'),
+          style: const TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF7A2E0E),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          ton.soNgay == 0
+              ? 'Bạn không còn COD cần nộp.'
+              : 'Cộng dồn ${ton.soNgay} ngày chưa nộp đủ',
+          style: const TextStyle(fontSize: 13, color: Color(0xFF93370D)),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Toàn kỳ · không phụ thuộc ngày đang xem',
+          style: TextStyle(fontSize: 12, color: _muted),
+        ),
+      ],
+    ),
+    color: const Color(0xFFFFF3E8),
+  );
+
+  Widget _ngayConGiu(CodConGiuNgay ngay) => _card(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          hienNgayCod(ngay.ngay),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        _moneyRow('Còn giữ', ngay.conGiu, bold: true),
+        Text(
+          '${ngay.soDon} đơn · ${ngay.trangThaiPhieu == null
+              ? 'Chưa có phiếu'
+              : ngay.trangThaiPhieu == 'CHO_DOI_SOAT'
+              ? 'Chờ đối soát'
+              : 'Có chênh lệch'}',
+          style: const TextStyle(fontSize: 12, color: _muted),
+        ),
+      ],
+    ),
+  );
+
   Widget _summary(TongQuanCod data) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      _section('Chi tiết ngày ${hienNgayCod(data.ngay)}'),
       _card(
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.account_balance_wallet_outlined,
-                  color: Color(0xFFB54708),
-                  size: 20,
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'COD đang giữ trong ngày',
-                    style: TextStyle(
-                      color: Color(0xFF93370D),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tienCod(data.dangGiu),
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF7A2E0E),
-                height: 1.2,
-              ),
-            ),
-            const SizedBox(height: 8),
+            _moneyRow('Đã thu', data.tong, bold: true),
             Text(
               '${data.soDon} đơn giao thành công',
-              style: const TextStyle(fontSize: 13, color: Color(0xFF93370D)),
+              style: const TextStyle(fontSize: 12, color: _muted),
             ),
-            const Divider(height: 28, color: Color(0xFFFED7AA)),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                Widget stat(String label, num amount) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(fontSize: 12, color: _muted),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tienCod(amount),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _ink,
-                      ),
-                    ),
-                  ],
-                );
-                final thu = stat('Đã thu', data.tong);
-                final nop = stat('Đã nộp · đã xác nhận', data.daNopXacNhan);
-                if (constraints.maxWidth < 280 ||
-                    MediaQuery.textScalerOf(context).scale(1) > 1.3) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [thu, const SizedBox(height: 12), nop],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: thu),
-                    const SizedBox(width: 16),
-                    Expanded(child: nop),
-                  ],
-                );
-              },
-            ),
-            if (data.nopDu > 0) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Nộp dư: ${tienCod(data.nopDu)}',
-                style: const TextStyle(fontSize: 13),
-              ),
-            ],
           ],
-        ),
-        color: const Color(0xFFFFF3E8),
-      ),
-      const Padding(
-        padding: EdgeInsets.fromLTRB(2, 0, 2, 16),
-        child: Text(
-          'Số tiền của ngày đang chọn, chưa gồm các ngày khác.',
-          style: TextStyle(fontSize: 12, color: _muted, height: 1.4),
         ),
       ),
       _section('Đối soát trong ngày'),
@@ -400,7 +387,7 @@ class _CodScreenState extends State<CodScreen> {
             ),
           ),
           Expanded(
-            child: FutureBuilder<TongQuanCod>(
+            child: FutureBuilder<_DuLieuCod>(
               future: _duLieu,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
@@ -429,19 +416,29 @@ class _CodScreenState extends State<CodScreen> {
                     ),
                   );
                 }
-                final data = snapshot.data!;
+                final data = snapshot.data!.ngay;
+                final ton = snapshot.data!.ton;
                 return RefreshIndicator(
                   onRefresh: _taiLai,
                   child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
-                    itemCount: 2 + data.don.length + data.lichSu.length,
+                    itemCount:
+                        3 +
+                        ton.theoNgay.length +
+                        data.don.length +
+                        data.lichSu.length,
                     itemBuilder: (context, index) {
-                      if (index == 0) return _summary(data);
-                      if (index <= data.don.length) {
-                        return _don(data.don[index - 1]);
+                      if (index == 0) return _tongTon(ton);
+                      if (index <= ton.theoNgay.length) {
+                        return _ngayConGiu(ton.theoNgay[index - 1]);
                       }
-                      if (index == data.don.length + 1) {
+                      final dailyIndex = index - ton.theoNgay.length - 1;
+                      if (dailyIndex == 0) return _summary(data);
+                      if (dailyIndex <= data.don.length) {
+                        return _don(data.don[dailyIndex - 1]);
+                      }
+                      if (dailyIndex == data.don.length + 1) {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -454,7 +451,9 @@ class _CodScreenState extends State<CodScreen> {
                           ],
                         );
                       }
-                      return _phieu(data.lichSu[index - data.don.length - 2]);
+                      return _phieu(
+                        data.lichSu[dailyIndex - data.don.length - 2],
+                      );
                     },
                   ),
                 );

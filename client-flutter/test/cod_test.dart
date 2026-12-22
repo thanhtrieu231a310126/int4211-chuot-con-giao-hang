@@ -60,6 +60,14 @@ Future<void> cuon(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+MockClient mockCod(Future<http.Response> Function(http.Request) handler) =>
+    MockClient((r) async {
+      if (r.url.path.endsWith('/cod/dang-giu')) {
+        return jsonTra({'tongDangGiu': 0, 'soNgay': 0, 'theoNgay': []});
+      }
+      return handler(r);
+    });
+
 void main() {
   setUp(() => ApiService.token = 'token-cod');
   tearDown(() async {
@@ -83,42 +91,8 @@ void main() {
     );
   });
 
-  test(
-    'COD con giu tru so da nop xac nhan, khong tru phieu cho hoac khac ngay',
-    () {
-      Map<String, dynamic> phieu(
-        num nop,
-        String state, {
-        String ngay = '2026-12-02',
-      }) => {
-        'ngay': ngay,
-        'tong_cod': 150000.25,
-        'da_nop': nop,
-        'chenh_lech': nop - 150000.25,
-        'trang_thai': state,
-      };
-      TongQuanCod doc(
-        num nop,
-        String state, {
-        bool chot = true,
-        String ngay = '2026-12-02',
-      }) => TongQuanCod.fromJson({
-        ...duLieu(),
-        'daDoiSoat': chot,
-        'phieu': phieu(nop, state, ngay: ngay),
-      });
-      expect(TongQuanCod.fromJson(duLieu()).dangGiu, 150000.25);
-      expect(doc(150000.25, 'DA_KHOP').dangGiu, 0);
-      expect(doc(100000, 'CO_CHENH_LECH').dangGiu, 50000.25);
-      expect(doc(160000, 'CO_CHENH_LECH').dangGiu, 0);
-      expect(doc(160000, 'CO_CHENH_LECH').nopDu, 9999.75);
-      expect(doc(100000, 'CHO_DOI_SOAT', chot: false).dangGiu, 150000.25);
-      expect(doc(100000, 'DA_KHOP', ngay: '2026-12-01').dangGiu, 150000.25);
-    },
-  );
-
   test('GET dung duong dan/query/Bearer, khong gui shipperId', () async {
-    ApiService.taoClientKiemThu = () => MockClient((req) async {
+    ApiService.taoClientKiemThu = () => mockCod((req) async {
       expect(req.method, 'GET');
       expect(req.url.path, '/shipper/toi/cod');
       expect(req.url.queryParameters, {'ngay': '2026-12-02'});
@@ -136,7 +110,7 @@ void main() {
       'chenh_lech': '0.00',
       'trang_thai': 'DA_KHOP',
     };
-    ApiService.taoClientKiemThu = () => MockClient(
+    ApiService.taoClientKiemThu = () => mockCod(
       (_) async => jsonTra({...duLieu(), 'daDoiSoat': true, 'phieu': phieu}),
     );
     await tester.pumpWidget(appTest());
@@ -163,8 +137,7 @@ void main() {
       {...duLieu(), 'tongCod': null},
       {...duLieu(), 'ngay': '2026-12-03'},
     ]) {
-      ApiService.taoClientKiemThu = () =>
-          MockClient((_) async => jsonTra(value));
+      ApiService.taoClientKiemThu = () => mockCod((_) async => jsonTra(value));
       await expectLater(ApiService.layCod(ngay: '2026-12-02'), throwsException);
     }
   });
@@ -177,7 +150,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final cho = Completer<http.Response>();
-      ApiService.taoClientKiemThu = () => MockClient((_) => cho.future);
+      ApiService.taoClientKiemThu = () => mockCod((_) => cho.future);
       await tester.pumpWidget(appTest());
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       cho.complete(jsonTra(duLieu()));
@@ -196,7 +169,7 @@ void main() {
   );
 
   testWidgets('Ngay rong hien 0 va thong bao ro rang', (tester) async {
-    ApiService.taoClientKiemThu = () => MockClient(
+    ApiService.taoClientKiemThu = () => mockCod(
       (_) async => jsonTra({...duLieu(rong: true), 'lichSuDoiSoat': []}),
     );
     await tester.pumpWidget(appTest());
@@ -210,7 +183,7 @@ void main() {
     tester,
   ) async {
     var lan = 0;
-    ApiService.taoClientKiemThu = () => MockClient(
+    ApiService.taoClientKiemThu = () => mockCod(
       (_) async => ++lan == 1
           ? jsonTra({'loi': 'Lỗi máy chủ thử nghiệm'}, 500)
           : jsonTra(duLieu()),
@@ -226,7 +199,7 @@ void main() {
 
   testWidgets('Chon ngay gui query va Hom nay bo query', (tester) async {
     final queries = <Map<String, String>>[];
-    ApiService.taoClientKiemThu = () => MockClient((req) async {
+    ApiService.taoClientKiemThu = () => mockCod((req) async {
       queries.add(req.url.queryParameters);
       return jsonTra(
         duLieu(
@@ -248,8 +221,7 @@ void main() {
   });
 
   testWidgets('401 xoa token va stack ve dang nhap', (tester) async {
-    ApiService.taoClientKiemThu = () =>
-        MockClient((_) async => jsonTra({}, 401));
+    ApiService.taoClientKiemThu = () => mockCod((_) async => jsonTra({}, 401));
     await tester.pumpWidget(appTest());
     await tester.pumpAndSettle();
     expect(find.byType(DangNhapScreen), findsOneWidget);
@@ -261,7 +233,7 @@ void main() {
   });
 
   testWidgets('Nut COD tren danh sach mo man va quay lai', (tester) async {
-    ApiService.taoClientKiemThu = () => MockClient((req) async {
+    ApiService.taoClientKiemThu = () => mockCod((req) async {
       if (req.url.path.endsWith('/cod')) return jsonTra(duLieu(rong: true));
       if (req.url.path == '/shipper/toi') return jsonTra({'nhan_don': true});
       return jsonTra([]);

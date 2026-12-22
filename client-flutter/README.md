@@ -78,8 +78,12 @@ Dịch vụ đã được tích hợp vào form kết quả: hỏi phục hồi 
 
 Kiểm thử dịch vụ: `flutter test test/ban_nhap_test.dart --no-pub`. Kiểm tra plugin Android thật với dữ liệu riêng: `flutter test integration_test/ban_nhap_android_test.dart -d emulator-5554 --no-pub`. Bài native không đăng nhập, không gọi backend và xóa dữ liệu kiểm thử khi kết thúc.
 
-## COD còn giữ theo ngày
-Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đã nộp trên phiếu cùng ngày đã chốt (DA_KHOP/CO_CHENH_LECH). Phiếu chờ hoặc khác ngày không được trừ. Số còn giữ tối thiểu0; nộp dư hiện riêng. Tổng đã thu và tiền đã nộp được xác nhận vẫn hiển thị riêng. Đây không phải số tồn cộng dồn mọi ngày: API hiện chỉ trả tổng thu theo ngày và tối đa14phiếu lịch sử. Muốn tổng tồn toàn kỳ cần backend cung cấp thống kê toàn kỳ đầy đủ, không cộng từ lịch sử bị giới hạn.
+## COD còn giữ toàn kỳ
+Màn COD gọi `GET /shipper/toi/cod/dang-giu` bằng Bearer token của shipper đang đăng nhập. Thẻ tổng dùng trực tiếp `tongDangGiu`; danh sách từng ngày dùng `theoNgay[].con_giu`. App không tự cộng từ 14 phiếu lịch sử, không lấy tiền ngày đang chọn làm tổng tồn và không trừ tiền tại client. Backend quyết định các trường hợp chưa có phiếu, chờ đối soát, nộp đủ/thiếu/dư.
+
+Bộ chọn ngày chỉ áp dụng cho chi tiết ngày qua `GET /shipper/toi/cod?ngay=YYYY-MM-DD`: tổng đã thu, đơn giao thành công, phiếu và lịch sử. Tổng còn giữ toàn kỳ không bị lọc theo ngày đang xem. Tải lại sẽ đọc lại cả hai API; nếu một API lỗi hoặc dữ liệu sai thì báo thử lại, không hiển thị số 0 hoặc số của ngày thay cho tổng còn giữ. Hai request là hai lần đọc độc lập, không phải snapshot giao dịch nguyên tử.
+
+Kiểm thử HTTP giả lập: `flutter test test/cod_test.dart test/cod_builder_test.dart test/cod_dang_giu_test.dart --no-pub`. Chưa xác nhận số dư thực tế trên backend triển khai trong lượt sửa này.
 
 ## Xác nhận địa chỉ trước khi chỉ đường
 Nút Tìm địa chỉ trên Google Maps hiện địa chỉ đơn gốc và câu tìm kiếm có thể sửa. Mặc định giữ đầy đủ khu vực trong câu tìm kiếm để tránh trùng đường. Người dùng có thể chủ động chọn tìm rút gọn theo số nhà/tên đường tại TP.HCM và phải đối chiếu kết quả. Android dùng geo URI chỉ định ứng dụng Google Maps; nếu không mở được ứng dụng thì dùng Google Maps trên web; nền tảng khác dùng Maps Search trên web. Google quyết định kết quả nên không bảo đảm mọi địa chỉ đều mở được thẻ duy nhất. Người dùng kiểm tra số nhà/tên đường, chọn đúng kết quả rồi bấm Chỉ đường trong Maps. Không tự chuyển địa chỉ thành tọa độ và không tự coi địa điểm Maps đoán là đích chính xác. Kiểm tra trên máy ảo: liên kết directions cũ gửi35NguyễnDu nhưng Maps chọnMUJI35-45LêThánhTôn; nguyên nhân nội bộ bộ tìm kiếm Google chưa xác định. Search cũng không bảo đảm đúng số nhà nếu dữ liệu thiếu.
