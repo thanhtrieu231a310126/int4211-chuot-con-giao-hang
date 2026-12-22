@@ -2,8 +2,6 @@ package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -17,11 +15,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -58,6 +56,8 @@ public class GiamSatFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        EdgeToEdgeUtil.apDungTopInset(view.findViewById(R.id.headerGiamSat));
+
         rvTheoDoiDon = view.findViewById(R.id.rvTheoDoiDon);
         tvTongSoDon = view.findViewById(R.id.tvTongSoDon);
         tvDanhSachRong = view.findViewById(R.id.tvDanhSachRong);
@@ -72,27 +72,6 @@ public class GiamSatFragment extends Fragment {
         rvTheoDoiDon.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new DonTheoDoiAdapter(danhSachHienThi, this::moChiTietDon);
         rvTheoDoiDon.setAdapter(adapter);
-
-        // Ép màu sáng dịu đồng bộ cho 10 chip trạng thái (tránh bị đen trên Xiaomi Dark Mode)
-        ColorStateList bgList = new ColorStateList(
-                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                new int[]{Color.parseColor("#F97316"), Color.parseColor("#FFFDF9")}
-        );
-        ColorStateList textList = new ColorStateList(
-                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                new int[]{Color.parseColor("#FFFFFF"), Color.parseColor("#18181B")}
-        );
-        ColorStateList strokeList = new ColorStateList(
-                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
-                new int[]{Color.parseColor("#F97316"), Color.parseColor("#E4DFD7")}
-        );
-        for (int i = 0; i < chipGroupTrangThai.getChildCount(); i++) {
-            Chip chip = (Chip) chipGroupTrangThai.getChildAt(i);
-            chip.setChipBackgroundColor(bgList);
-            chip.setTextColor(textList);
-            chip.setChipStrokeColor(strokeList);
-            chip.setChipStrokeWidth(2f);
-        }
 
         chipGroupTrangThai.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
@@ -151,12 +130,13 @@ public class GiamSatFragment extends Fragment {
                 } else {
                     tvTongSoDon.setText("Lỗi tải dữ liệu (Mã: " + response.code() + ")");
                     Log.e(TAG, "Lỗi từ máy chủ: " + response.code());
-                    new AlertDialog.Builder(requireContext())
+                    AlertDialog dialog = new AlertDialog.Builder(requireContext())
                             .setTitle("Lỗi máy chủ (" + response.code() + ")")
                             .setMessage("Không tải được danh sách đơn giám sát.")
                             .setPositiveButton("Thử lại", (d, w) -> goiApiLayTatCaDon())
                             .setNegativeButton("Đóng", null)
-                            .show();
+                            .create();
+                    hienThiDialogBoGoc(dialog);
                 }
             }
 
@@ -166,14 +146,30 @@ public class GiamSatFragment extends Fragment {
                 progressBarTheoDoi.setVisibility(View.GONE);
                 tvTongSoDon.setText("Mất kết nối mạng");
                 Log.e(TAG, "Lỗi mạng: " + t.getMessage(), t);
-                new AlertDialog.Builder(requireContext())
+                AlertDialog dialog = new AlertDialog.Builder(requireContext())
                         .setTitle("Không kết nối được máy chủ")
                         .setMessage("Vui lòng kiểm tra kết nối mạng rồi bấm Thử lại.")
                         .setPositiveButton("Thử lại", (d, w) -> goiApiLayTatCaDon())
                         .setNegativeButton("Đóng", null)
-                        .show();
+                        .create();
+                hienThiDialogBoGoc(dialog);
             }
         });
+    }
+
+    private void hienThiDialogBoGoc(AlertDialog dialog) {
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(R.drawable.bg_dialog_surface);
+        }
+        dialog.show();
+        if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_primary));
+        }
+        if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                    .setTextColor(ContextCompat.getColor(requireContext(), R.color.text_muted));
+        }
     }
 
     private void locDonTheoTrangThai() {

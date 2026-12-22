@@ -1,11 +1,10 @@
 package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -15,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -52,6 +52,9 @@ public class ChiTietDonActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chi_tiet_don);
+
+        EdgeToEdgeUtil.apDungTopInset(findViewById(R.id.headerChiTiet));
+        EdgeToEdgeUtil.apDungBottomInset(findViewById(R.id.scrollChiTietDon));
 
         token = getSharedPreferences("ChuotConPref", MODE_PRIVATE).getString("TOKEN", null);
         if (token == null || token.isEmpty()) {
@@ -119,7 +122,11 @@ public class ChiTietDonActivity extends AppCompatActivity {
         tvTrongLuong.setText(trongLuong + " kg");
         tvTienCod.setText(DonHang.dinhDangTien(docSoNguyen(tienCod)));
         tvShipper.setText(tenShipper);
-        ganMauTrangThai(trangThaiHienTai);
+        tvShipper.setTextColor(ContextCompat.getColor(
+                this,
+                "Chưa gán".equals(tenShipper) ? R.color.text_muted : R.color.info_blue
+        ));
+        TrangThaiUiUtil.apDungBadgeDonHang(this, cardTrangThaiChiTiet, tvTrangThaiChiTiet, trangThaiHienTai);
 
         if (sdt.isEmpty()) {
             btnGoiKhach.setVisibility(View.GONE);
@@ -249,56 +256,40 @@ public class ChiTietDonActivity extends AppCompatActivity {
             return;
         }
 
+        LayoutInflater inflater = LayoutInflater.from(this);
         for (int i = 0; i < lichSu.size(); i++) {
             ApiService.LichSuTrangThaiApi ls = lichSu.get(i);
+            View item = inflater.inflate(R.layout.item_lich_su_don, layoutLichSuDon, false);
 
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.VERTICAL);
-            item.setPadding(0, dp(8), 0, dp(8));
+            TextView tvDong1 = item.findViewById(R.id.tvLichSuTrangThai);
+            TextView tvDong2 = item.findViewById(R.id.tvLichSuNguoi);
+            TextView tvGhiChu = item.findViewById(R.id.tvLichSuGhiChu);
+            TextView tvAnh = item.findViewById(R.id.tvLichSuAnh);
+            View keNgang = item.findViewById(R.id.viewLichSuDivider);
 
-            TextView tvDong1 = new TextView(this);
-            tvDong1.setText("• " + tenTrangThai(ls.trang_thai) + "  (" + dinhDangGioVN(ls.thoi_diem) + ")");
-            tvDong1.setTextColor(Color.parseColor("#18181B"));
-            tvDong1.setTextSize(13.5f);
-            tvDong1.setTypeface(null, Typeface.BOLD);
-            item.addView(tvDong1);
+            String tenTrangThai = TrangThaiUiUtil.layThongTinDonHang(ls.trang_thai).nhan;
+            tvDong1.setText("• " + tenTrangThai + "  (" + dinhDangGioVN(ls.thoi_diem) + ")");
 
             String nguoi = chuoiAnToan(ls.ten_nguoi_cap_nhat, "Hệ thống");
-            TextView tvDong2 = new TextView(this);
             tvDong2.setText("Người thực hiện: " + nguoi);
-            tvDong2.setTextColor(Color.parseColor("#71717A"));
-            tvDong2.setTextSize(12.5f);
-            item.addView(tvDong2);
 
             if (ls.ghi_chu != null && !ls.ghi_chu.trim().isEmpty()) {
-                TextView tvGhiChu = new TextView(this);
+                tvGhiChu.setVisibility(View.VISIBLE);
                 tvGhiChu.setText("Ghi chú: " + ls.ghi_chu.trim());
-                tvGhiChu.setTextColor(Color.parseColor("#52525B"));
-                tvGhiChu.setTextSize(12.5f);
-                item.addView(tvGhiChu);
+            } else {
+                tvGhiChu.setVisibility(View.GONE);
             }
 
             if (ls.anh_url != null && !ls.anh_url.trim().isEmpty()) {
-                TextView tvAnh = new TextView(this);
-                tvAnh.setText("Xem ảnh bằng chứng");
-                tvAnh.setTextColor(Color.parseColor("#2563EB"));
-                tvAnh.setTextSize(13f);
-                tvAnh.setTypeface(null, Typeface.BOLD);
-                tvAnh.setPadding(0, dp(3), 0, 0);
                 String url = ls.anh_url.trim();
+                tvAnh.setVisibility(View.VISIBLE);
                 tvAnh.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
-                item.addView(tvAnh);
+            } else {
+                tvAnh.setVisibility(View.GONE);
             }
 
+            keNgang.setVisibility(i < lichSu.size() - 1 ? View.VISIBLE : View.GONE);
             layoutLichSuDon.addView(item);
-
-            if (i < lichSu.size() - 1) {
-                View keNgang = new View(this);
-                keNgang.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
-                keNgang.setBackgroundColor(Color.parseColor("#F0EBE1"));
-                layoutLichSuDon.addView(keNgang);
-            }
         }
     }
 
@@ -306,18 +297,33 @@ public class ChiTietDonActivity extends AppCompatActivity {
         layoutLichSuDon.removeAllViews();
         TextView tv = new TextView(this);
         tv.setText(msg);
-        tv.setTextColor(Color.parseColor("#71717A"));
-        tv.setTextSize(13f);
+        tv.setTextColor(ContextCompat.getColor(this, R.color.text_muted));
+        tv.setTextSize(13.5f);
         layoutLichSuDon.addView(tv);
     }
 
     private void xacNhanDoiTrangThai(String trangThaiMoi, String loiHoi) {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Xác nhận thao tác")
                 .setMessage(loiHoi)
                 .setPositiveButton("Đồng ý", (d, w) -> goiApiCapNhat(trangThaiMoi))
                 .setNegativeButton("Quay lại", null)
-                .show();
+                .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(R.drawable.bg_dialog_surface);
+        }
+        dialog.show();
+        if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+            int colorRes = ("DA_HUY".equals(trangThaiMoi) || "DA_HOAN_TRA".equals(trangThaiMoi))
+                    ? R.color.danger_text
+                    : R.color.brand_primary;
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(ContextCompat.getColor(this, colorRes));
+        }
+        if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                    .setTextColor(ContextCompat.getColor(this, R.color.text_muted));
+        }
     }
 
     private void goiApiCapNhat(String trangThaiMoi) {
@@ -364,50 +370,6 @@ public class ChiTietDonActivity extends AppCompatActivity {
         });
     }
 
-    private String tenTrangThai(String tt) {
-        if ("DA_GAN".equals(tt)) return "Đã gán";
-        if ("DA_LAY_HANG".equals(tt)) return "Đã lấy hàng";
-        if ("DANG_GIAO".equals(tt)) return "Đang giao";
-        if ("THANH_CONG".equals(tt)) return "Thành công";
-        if ("CHO_GIAO_LAI".equals(tt)) return "Chờ giao lại";
-        if ("THAT_BAI".equals(tt)) return "Thất bại";
-        if ("DA_HOAN_TRA".equals(tt)) return "Đã hoàn trả";
-        if ("DA_HUY".equals(tt)) return "Đã hủy";
-        return "Chưa gán";
-    }
-
-    private void ganMauTrangThai(String tt) {
-        tvTrangThaiChiTiet.setText(tenTrangThai(tt));
-        if ("DA_GAN".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#DBEAFE"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#1D4ED8"));
-        } else if ("DA_LAY_HANG".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#E0E7FF"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#4338CA"));
-        } else if ("DANG_GIAO".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#FEF3C7"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#B45309"));
-        } else if ("THANH_CONG".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#DCFCE7"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#15803D"));
-        } else if ("CHO_GIAO_LAI".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#FEF9C3"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#A16207"));
-        } else if ("THAT_BAI".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#B91C1C"));
-        } else if ("DA_HOAN_TRA".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#FCE7F3"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#9D174D"));
-        } else if ("DA_HUY".equals(tt)) {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#E4E4E7"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#3F3F46"));
-        } else {
-            cardTrangThaiChiTiet.setCardBackgroundColor(Color.parseColor("#FFEDD5"));
-            tvTrangThaiChiTiet.setTextColor(Color.parseColor("#C2410C"));
-        }
-    }
-
     private String dinhDangGioVN(String iso) {
         if (iso == null || iso.length() < 19) return "";
         try {
@@ -445,10 +407,6 @@ public class ChiTietDonActivity extends AppCompatActivity {
         } catch (Exception ignored) {
             return 0;
         }
-    }
-
-    private int dp(int giaTri) {
-        return Math.round(giaTri * getResources().getDisplayMetrics().density);
     }
 
     private void xuLyHetPhien() {
