@@ -3,14 +3,16 @@ package vn.edu.vhu.ltdd.chuotcon.admin;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
+import android.view.View;
 import android.widget.Toast;
 import android.util.Log;
 import androidx.appcompat.app.AlertDialog;
-import org.json.JSONObject;
-
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import org.json.JSONObject;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -44,6 +46,19 @@ public class LoginActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        // Bảo đảm nội dung cuộn an toàn trước thanh trạng thái, thanh điều hướng và bàn phím
+        View scrollLogin = findViewById(R.id.scrollLogin);
+        final int padL = scrollLogin.getPaddingLeft();
+        final int padT = scrollLogin.getPaddingTop();
+        final int padR = scrollLogin.getPaddingRight();
+        final int padB = scrollLogin.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(scrollLogin, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(padL + bars.left, padT + bars.top, padR + bars.right, padB + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(scrollLogin);
 
         tilUsername = findViewById(R.id.tilUsername);
         tilPassword = findViewById(R.id.tilPassword);
@@ -200,9 +215,13 @@ public class LoginActivity extends AppCompatActivity {
 
         dialog.setOnShowListener(d -> {
             if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#FFFDF9")));
+                dialog.getWindow().setBackgroundDrawable(
+                        ContextCompat.getDrawable(this, R.drawable.bg_dialog_surface));
             }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.parseColor("#C2410C"));
+            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(
+                        ContextCompat.getColor(this, R.color.brand_primary));
+            }
         });
         dialog.show();
     }
