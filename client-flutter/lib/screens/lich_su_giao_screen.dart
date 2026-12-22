@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
@@ -84,7 +86,13 @@ class _LichSuGiaoScreenState extends State<LichSuGiaoScreen> {
         }
         final ds = snapshot.data!;
         if (ds.isEmpty) {
-          return const Center(child: Text('Đơn chưa có lịch sử giao hàng.'));
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: InfoBand(
+              title: 'Đơn chưa có lịch sử giao hàng.',
+              icon: Icons.history,
+            ),
+          );
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -92,6 +100,11 @@ class _LichSuGiaoScreenState extends State<LichSuGiaoScreen> {
           itemBuilder: (context, i) {
             final moc = ds[i];
             return Card(
+              color: moc.trangThai == 'THAT_BAI'
+                  ? const Color(0xFFFFF0ED)
+                  : moc.trangThai == 'THANH_CONG'
+                  ? const Color(0xFFEAF5EF)
+                  : Colors.white,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -103,7 +116,11 @@ class _LichSuGiaoScreenState extends State<LichSuGiaoScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF3E8),
+                            color: moc.trangThai == 'THAT_BAI'
+                                ? const Color(0xFFFFDCD5)
+                                : moc.trangThai == 'THANH_CONG'
+                                ? const Color(0xFFCEE9DA)
+                                : const Color(0xFFDCE8F6),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
