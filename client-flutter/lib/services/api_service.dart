@@ -116,6 +116,17 @@ class ApiService {
     }
   }
 
+  static Future<CodDangGiu> layCodDangGiu() async {
+    if (token == null) throw PhienDangNhapHetHan();
+    final uri = Uri.parse('${ApiConfig.baseUrl}/shipper/toi/cod/dang-giu');
+    final res = await _goi(() => _request('GET', uri, headers: _header()));
+    try {
+      return CodDangGiu.fromJson(Map<String, dynamic>.from(_docJson(res)));
+    } catch (_) {
+      throw Exception('Chưa đọc được tổng COD còn giữ. Bạn hãy tải lại.');
+    }
+  }
+
   static Future<TongQuanCod> layCod({String? ngay}) async {
     if (token == null) throw PhienDangNhapHetHan();
     final uri = Uri.parse('${ApiConfig.baseUrl}/shipper/toi/cod')
