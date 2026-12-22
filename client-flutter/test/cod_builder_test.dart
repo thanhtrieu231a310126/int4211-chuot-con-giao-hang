@@ -21,27 +21,32 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       ApiService.token = 'test';
       ApiService.taoClientKiemThu = () => MockClient(
-        (_) async => http.Response(
-          jsonEncode({
-            'ngay': '2026-12-20',
-            'tongCod': 0,
-            'soDon': 0,
-            'daDoiSoat': false,
-            'phieu': null,
-            'don': [],
-            'lichSuDoiSoat': List.generate(
-              14,
-              (i) => {
-                'ngay': '2026-12-${(20 - i).toString().padLeft(2, '0')}',
-                'tong_cod': 1000 + i,
-                'da_nop': 0,
-                'chenh_lech': -1000 - i,
-                'trang_thai': 'CO_CHENH_LECH',
-              },
-            ),
-          }),
-          200,
-        ),
+        (req) async => req.url.path.endsWith('/cod/dang-giu')
+            ? http.Response(
+                jsonEncode({'tongDangGiu': 0, 'soNgay': 0, 'theoNgay': []}),
+                200,
+              )
+            : http.Response(
+                jsonEncode({
+                  'ngay': '2026-12-20',
+                  'tongCod': 0,
+                  'soDon': 0,
+                  'daDoiSoat': false,
+                  'phieu': null,
+                  'don': [],
+                  'lichSuDoiSoat': List.generate(
+                    14,
+                    (i) => {
+                      'ngay': '2026-12-${(20 - i).toString().padLeft(2, '0')}',
+                      'tong_cod': 1000 + i,
+                      'da_nop': 0,
+                      'chenh_lech': -1000 - i,
+                      'trang_thai': 'CO_CHENH_LECH',
+                    },
+                  ),
+                }),
+                200,
+              ),
       );
       await tester.pumpWidget(const MaterialApp(home: CodScreen()));
       await tester.pumpAndSettle();

@@ -89,30 +89,6 @@ class TongQuanCod {
   final List<DonCod> don;
   final List<PhieuCod> lichSu;
 
-  num get daNopXacNhan {
-    final p = phieu;
-    if (p == null ||
-        p.ngay != ngay ||
-        !daDoiSoat ||
-        !['DA_KHOP', 'CO_CHENH_LECH'].contains(p.trangThai)) {
-      return 0;
-    }
-    return p.daNop;
-  }
-
-  num get dangGiu =>
-      ((tong * 100).round() - (daNopXacNhan * 100).round()).clamp(
-        0,
-        900000000000000,
-      ) /
-      100;
-  num get nopDu =>
-      ((daNopXacNhan * 100).round() - (tong * 100).round()).clamp(
-        0,
-        900000000000000,
-      ) /
-      100;
-
   TongQuanCod.fromJson(Map<String, dynamic> j)
     : ngay = _ngay(j['ngay']),
       tong = _so(j['tongCod']),
@@ -129,6 +105,51 @@ class TongQuanCod {
           .toList() {
     if (soDon < 0 || tong < 0 || soDon != don.length) {
       throw const FormatException('Thống kê không hợp lệ');
+    }
+  }
+}
+
+// Số còn giữ là kết quả nghiệp vụ từ backend, không cộng/trừ lại tại client.
+class CodConGiuNgay {
+  final String ngay;
+  final num tong, conGiu;
+  final int soDon;
+  final String? trangThaiPhieu;
+  final num? daNop;
+  CodConGiuNgay.fromJson(Map<String, dynamic> j)
+    : ngay = _ngay(j['ngay']),
+      tong = _so(j['tong_cod']),
+      conGiu = _so(j['con_giu']),
+      soDon = j['so_don'] as int,
+      trangThaiPhieu = j['trang_thai_phieu'] as String?,
+      daNop = j['da_nop'] == null ? null : _so(j['da_nop']) {
+    if (tong < 0 ||
+        conGiu <= 0 ||
+        soDon < 0 ||
+        (daNop != null && daNop! < 0) ||
+        ![null, 'CHO_DOI_SOAT', 'CO_CHENH_LECH'].contains(trangThaiPhieu)) {
+      throw const FormatException('COD còn giữ theo ngày không hợp lệ');
+    }
+  }
+}
+
+class CodDangGiu {
+  final num tongDangGiu;
+  final int soNgay;
+  final List<CodConGiuNgay> theoNgay;
+  CodDangGiu.fromJson(Map<String, dynamic> j)
+    : tongDangGiu = _so(j['tongDangGiu']),
+      soNgay = j['soNgay'] as int,
+      theoNgay = (j['theoNgay'] as List)
+          .map((e) => CodConGiuNgay.fromJson(Map<String, dynamic>.from(e)))
+          .toList() {
+    if (tongDangGiu < 0 ||
+        soNgay < 0 ||
+        soNgay != theoNgay.length ||
+        theoNgay.map((e) => e.ngay).toSet().length != soNgay ||
+        (soNgay == 0 && tongDangGiu != 0) ||
+        (soNgay > 0 && tongDangGiu <= 0)) {
+      throw const FormatException('Tổng COD còn giữ không hợp lệ');
     }
   }
 }

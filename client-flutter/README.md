@@ -78,5 +78,9 @@ PR dịch vụ chỉ cung cấp thao tác lưu/đọc/xóa và kiểm thử, ch�
 
 Kiểm thử dịch vụ: `flutter test test/ban_nhap_test.dart --no-pub`. Kiểm tra plugin Android thật với dữ liệu riêng: `flutter test integration_test/ban_nhap_android_test.dart -d emulator-5554 --no-pub`. Bài native không đăng nhập, không gọi backend và xóa dữ liệu kiểm thử khi kết thúc.
 
-## COD còn giữ theo ngày
-Màn COD dùng tổng thu thành công của ngày đang chọn trừ tiền đã nộp trên phiếu cùng ngày đã chốt (DA_KHOP/CO_CHENH_LECH). Phiếu chờ hoặc khác ngày không được trừ. Số còn giữ tối thiểu0; nộp dư hiện riêng. Tổng đã thu và tiền đã nộp được xác nhận vẫn hiển thị riêng. Đây không phải số tồn cộng dồn mọi ngày: API hiện chỉ trả tổng thu theo ngày và tối đa14phiếu lịch sử. Muốn tổng tồn toàn kỳ cần backend cung cấp thống kê toàn kỳ đầy đủ, không cộng từ lịch sử bị giới hạn.
+## COD còn giữ toàn kỳ
+Màn COD gọi `GET /shipper/toi/cod/dang-giu` bằng Bearer token của shipper đang đăng nhập. Thẻ tổng dùng trực tiếp `tongDangGiu`; danh sách từng ngày dùng `theoNgay[].con_giu`. App không tự cộng từ 14 phiếu lịch sử, không lấy tiền ngày đang chọn làm tổng tồn và không trừ tiền tại client. Backend quyết định các trường hợp chưa có phiếu, chờ đối soát, nộp đủ/thiếu/dư.
+
+Bộ chọn ngày chỉ áp dụng cho chi tiết ngày qua `GET /shipper/toi/cod?ngay=YYYY-MM-DD`: tổng đã thu, đơn giao thành công, phiếu và lịch sử. Tổng còn giữ toàn kỳ không bị lọc theo ngày đang xem. Tải lại sẽ đọc lại cả hai API; nếu một API lỗi hoặc dữ liệu sai thì báo thử lại, không hiển thị số 0 hoặc số của ngày thay cho tổng còn giữ. Hai request là hai lần đọc độc lập, không phải snapshot giao dịch nguyên tử.
+
+Kiểm thử HTTP giả lập: `flutter test test/cod_test.dart test/cod_builder_test.dart test/cod_dang_giu_test.dart --no-pub`. Chưa xác nhận số dư thực tế trên backend triển khai trong lượt sửa này.
