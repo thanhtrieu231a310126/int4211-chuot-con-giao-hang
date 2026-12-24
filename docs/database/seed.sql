@@ -31,7 +31,9 @@ INSERT INTO "khu_vuc" ("ten", "phuong_xa") VALUES
   ('shipper7@chuotcon.vn',  crypt('123456', gen_salt('bf', 10)), 'Đặng Minh Hải',    '0901234507', 'SHIPPER'),   
   ('shipper8@chuotcon.vn',  crypt('123456', gen_salt('bf', 10)), 'Bùi Thị Kim',      '0901234508', 'SHIPPER'),   
   ('shipper9@chuotcon.vn',  crypt('123456', gen_salt('bf', 10)), 'Đỗ Văn Long',      '0901234509', 'SHIPPER'),   
-  ('shipper10@chuotcon.vn', crypt('123456', gen_salt('bf', 10)), 'Ngô Thị Mai',      '0901234510', 'SHIPPER'); 
+  ('shipper10@chuotcon.vn', crypt('123456', gen_salt('bf', 10)), 'Ngô Thị Mai',      '0901234510', 'SHIPPER'),
+  -- 1 Quản lý
+  ('quanly@chuotcon.vn',  crypt('123456', gen_salt('bf', 10)), 'Nguyễn Tuấn Vũ',    '0909000000', 'QUAN_LY');
 
   INSERT INTO "shipper" ("nguoi_dung_id", "bien_so", "khu_vuc_phu_trach", "trang_thai", "so_don_toi_da") VALUES
   (3,  '59P1-123.45', 1,  'RANH', 2), 
