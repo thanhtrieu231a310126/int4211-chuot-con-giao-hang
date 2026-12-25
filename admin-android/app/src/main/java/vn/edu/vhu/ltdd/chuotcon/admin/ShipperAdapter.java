@@ -1,19 +1,18 @@
 package vn.edu.vhu.ltdd.chuotcon.admin;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.List;
-
-
 
 public class ShipperAdapter extends RecyclerView.Adapter<ShipperAdapter.ViewHolder> {
 
@@ -40,41 +39,25 @@ public class ShipperAdapter extends RecyclerView.Adapter<ShipperAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ApiService.ShipperApi s = danhSach.get(position);
+        Context ctx = holder.itemView.getContext();
 
         String hoTen = (s.ho_ten != null && !s.ho_ten.isEmpty()) ? s.ho_ten : "Shipper #" + s.id;
         String sdt = (s.sdt != null && !s.sdt.isEmpty()) ? s.sdt : "Chưa có SĐT";
         String bienSo = (s.bien_so != null && !s.bien_so.isEmpty()) ? s.bien_so : "Chưa có biển số";
 
         holder.tvTenShipper.setText(hoTen);
-        holder.tvSdtBienSo.setText("SĐT: " + sdt + "  •  Biển số: " + bienSo);
+        holder.tvSdtBienSo.setText(sdt + "  •  " + bienSo);
 
-        // Hiển thị tải trọng đang cầm / tối đa
+        // Phân cấp tải trọng rõ ràng: đầy tải nổi màu cam, bình thường gọn dễ quét
         if (s.so_don_toi_da > 0 && s.so_don_dang_cam >= s.so_don_toi_da) {
-            holder.tvTaiTrong.setText("Đang cầm: " + s.so_don_dang_cam + " / " + s.so_don_toi_da + " đơn (Đầy tải)");
-            holder.tvTaiTrong.setTextColor(Color.parseColor("#C2410C"));
+            holder.tvTaiTrong.setText(s.so_don_dang_cam + "/" + s.so_don_toi_da + " đơn (Đầy)");
+            holder.tvTaiTrong.setTextColor(ContextCompat.getColor(ctx, R.color.brand_orange));
         } else {
-            holder.tvTaiTrong.setText("Đang cầm: " + s.so_don_dang_cam + " / " + s.so_don_toi_da + " đơn");
-            holder.tvTaiTrong.setTextColor(Color.parseColor("#2563EB"));
+            holder.tvTaiTrong.setText(s.so_don_dang_cam + "/" + s.so_don_toi_da + " đơn");
+            holder.tvTaiTrong.setTextColor(ContextCompat.getColor(ctx, R.color.info_blue));
         }
 
-        // Gắn màu Soft Badge cho 3 trạng thái RANH / BAN / NGHI
-        String tt = s.trang_thai != null ? s.trang_thai : "";
-        if ("NGHI".equals(tt)) {
-            holder.tvTrangThaiShipper.setText("Nghỉ");
-            holder.tvTrangThaiShipper.setTextColor(Color.parseColor("#B91C1C"));
-            holder.cardTrangThaiShipper.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
-            holder.cardTrangThaiShipper.setStrokeColor(Color.parseColor("#FCA5A5"));
-        } else if ("BAN".equals(tt)) {
-            holder.tvTrangThaiShipper.setText("Bận");
-            holder.tvTrangThaiShipper.setTextColor(Color.parseColor("#B45309"));
-            holder.cardTrangThaiShipper.setCardBackgroundColor(Color.parseColor("#FEF3C7"));
-            holder.cardTrangThaiShipper.setStrokeColor(Color.parseColor("#FCD34D"));
-        } else {
-            holder.tvTrangThaiShipper.setText("Rảnh");
-            holder.tvTrangThaiShipper.setTextColor(Color.parseColor("#15803D"));
-            holder.cardTrangThaiShipper.setCardBackgroundColor(Color.parseColor("#DCFCE7"));
-            holder.cardTrangThaiShipper.setStrokeColor(Color.parseColor("#86EFAC"));
-        }
+        TrangThaiUiUtil.apDungBadgeShipper(ctx, holder.cardTrangThaiShipper, holder.tvTrangThaiShipper, s.trang_thai);
 
         holder.itemView.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();

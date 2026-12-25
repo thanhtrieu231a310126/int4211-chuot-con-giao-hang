@@ -1,12 +1,13 @@
 package vn.edu.vhu.ltdd.chuotcon.admin;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -53,54 +54,17 @@ public class DonTheoDoiAdapter extends RecyclerView.Adapter<DonTheoDoiAdapter.Vi
         holder.tvTrongLuong.setText((don.trong_luong != null ? don.trong_luong : "0") + " kg");
 
         // Hiển thị tên Shipper phụ trách
+        Context ctx = holder.itemView.getContext();
         if (don.ten_shipper != null && !don.ten_shipper.isEmpty()) {
             holder.tvShipper.setText("Shipper: " + don.ten_shipper);
-            holder.tvShipper.setTextColor(Color.parseColor("#2563EB")); // Xanh dương
+            holder.tvShipper.setTextColor(ContextCompat.getColor(ctx, R.color.info_blue));
         } else {
             holder.tvShipper.setText("Chưa có Shipper phụ trách");
-            holder.tvShipper.setTextColor(Color.parseColor("#71717A")); // Xám
+            holder.tvShipper.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted));
         }
 
-        // Đổi màu Soft Badge đủ cả 9 trạng thái theo backend/api.md
-        String tt = don.trang_thai != null ? don.trang_thai : "CHUA_GAN";
-        if ("THANH_CONG".equals(tt)) {
-            holder.tvTrangThai.setText("Thành công");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#DCFCE7"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#15803D"));
-        } else if ("DANG_GIAO".equals(tt)) {
-            holder.tvTrangThai.setText("Đang giao");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEF3C7"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#B45309"));
-        } else if ("DA_LAY_HANG".equals(tt)) {
-            holder.tvTrangThai.setText("Đã lấy hàng");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#EDE9FE"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#6D28D9"));
-        } else if ("DA_GAN".equals(tt)) {
-            holder.tvTrangThai.setText("Đã gán");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#DBEAFE"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#1D4ED8"));
-        } else if ("CHO_GIAO_LAI".equals(tt)) {
-            holder.tvTrangThai.setText("Chờ giao lại");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEF9C3"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#A16207"));
-        } else if ("THAT_BAI".equals(tt)) {
-            holder.tvTrangThai.setText("Thất bại");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#B91C1C"));
-        } else if ("DA_HOAN_TRA".equals(tt)) {
-            holder.tvTrangThai.setText("Đã hoàn trả");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FCE7F3"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#9D174D"));
-        } else if ("DA_HUY".equals(tt)) {
-            holder.tvTrangThai.setText("Đã hủy");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#E4E4E7"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#3F3F46"));
-        } else {
-            // Mặc định: Chưa gán
-            holder.tvTrangThai.setText("Chưa gán");
-            holder.cardTrangThai.setCardBackgroundColor(Color.parseColor("#FFEDD5"));
-            holder.tvTrangThai.setTextColor(Color.parseColor("#C2410C"));
-        }
+        // Badge 9 trạng thái đồng bộ toàn hệ thống
+        TrangThaiUiUtil.apDungBadgeDonHang(ctx, holder.cardTrangThai, holder.tvTrangThai, don.trang_thai);
 
         // Bắt sự kiện chạm vào ô đơn hàng
         holder.itemView.setOnClickListener(v -> {

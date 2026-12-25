@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="58dp">
+
+    <TextView
+        android:id="@+id/tvChonShipperTen"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="11dp"
+        android:layout_marginEnd="@dimen/space_12"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Nguyễn Văn An"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/cardChonShipperTrangThai"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvChonShipperTai"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="11dp"
+        android:text="Đang cầm: 0/2 đơn"
+        android:textColor="@color/text_secondary"
+        android:textSize="12.5sp"
+        app:layout_constraintBottom_toTopOf="@id/dividerChonShipper"
+        app:layout_constraintEnd_toEndOf="@id/tvChonShipperTen"
+        app:layout_constraintStart_toStartOf="@id/tvChonShipperTen"
+        app:layout_constraintTop_toBottomOf="@id/tvChonShipperTen" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardChonShipperTrangThai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="20dp"
+        app:cardBackgroundColor="@color/success_bg"
+        app:cardCornerRadius="6dp"
+        app:cardElevation="0dp"
+        app:layout_constraintBottom_toTopOf="@id/dividerChonShipper"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="@color/success_border"
+        app:strokeWidth="1dp">
+
+        <TextView
+            android:id="@+id/tvChonShipperTrangThai"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:text="Rảnh"
+            android:textColor="@color/success_text"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:id="@+id/dividerChonShipper"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:background="@color/border_card"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
