@@ -11,13 +11,13 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "vn.edu.vhu.ltdd.appadmin"
+    namespace = "vn.edu.vhu.ltdd.chuotcon.admin"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "vn.edu.vhu.ltdd.appadmin"
+        applicationId = "vn.edu.vhu.ltdd.chuotcon.admin"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

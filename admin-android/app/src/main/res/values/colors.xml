@@ -2,4 +2,56 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Chuột Con Brand Palette (WCAG AA checked) -->
+    <color name="brand_primary">#C2410C</color>
+    <color name="brand_orange">#F97316</color>
+    <color name="brand_soft">#FFEDD5</color>
+    <color name="brand_soft_border">#FDBA74</color>
+
+    <!-- Canvas & Surface -->
+    <color name="bg_canvas">#FAF7F2</color>
+    <color name="bg_surface">#FFFDF9</color>
+    <color name="bg_surface_alt">#F4EFE6</color>
+
+    <!-- Borders & Dividers -->
+    <color name="border_subtle">#E4DFD7</color>
+    <color name="border_card">#EDE7DC</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#18181B</color>
+    <color name="text_secondary">#52525B</color>
+    <color name="text_muted">#71717A</color>
+
+    <!-- Semantic / Feedback -->
+    <color name="info_blue">#1D4ED8</color>
+    <color name="success_bg">#DCFCE7</color>
+    <color name="success_text">#15803D</color>
+    <color name="success_border">#86EFAC</color>
+    <color name="warning_bg">#FEF3C7</color>
+    <color name="warning_text">#B45309</color>
+    <color name="warning_border">#FCD34D</color>
+    <color name="danger_bg">#FEE2E2</color>
+    <color name="danger_text">#B91C1C</color>
+    <color name="danger_border">#FCA5A5</color>
+
+    <!-- 9 Order Status Pairs -->
+    <color name="status_chua_gan_bg">#FFEDD5</color>
+    <color name="status_chua_gan_text">#C2410C</color>
+    <color name="status_cho_giao_lai_bg">#FEF9C3</color>
+    <color name="status_cho_giao_lai_text">#A16207</color>
+    <color name="status_da_gan_bg">#DBEAFE</color>
+    <color name="status_da_gan_text">#1D4ED8</color>
+    <color name="status_da_lay_hang_bg">#EDE9FE</color>
+    <color name="status_da_lay_hang_text">#6D28D9</color>
+    <color name="status_dang_giao_bg">#FEF3C7</color>
+    <color name="status_dang_giao_text">#B45309</color>
+    <color name="status_thanh_cong_bg">#DCFCE7</color>
+    <color name="status_thanh_cong_text">#15803D</color>
+    <color name="status_that_bai_bg">#FEE2E2</color>
+    <color name="status_that_bai_text">#B91C1C</color>
+    <color name="status_da_hoan_tra_bg">#FCE7F3</color>
+    <color name="status_da_hoan_tra_text">#9D174D</color>
+    <color name="status_da_huy_bg">#E4E4E7</color>
+    <color name="status_da_huy_text">#3F3F46</color>
 </resources>

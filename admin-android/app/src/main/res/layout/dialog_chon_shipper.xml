@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/bg_surface"
+    android:orientation="vertical"
+    android:paddingTop="20dp">
+
+    <TextView
+        android:id="@+id/tvChonShipperTieuDe"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:text="Chọn Shipper gán đơn"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_title_section"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvChonShipperMaDon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:paddingHorizontal="20dp"
+        android:text="#VD0001"
+        android:textColor="@color/text_muted"
+        android:textSize="@dimen/text_caption" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/border_card" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChonShipper"
+        android:layout_width="match_parent"
+        android:layout_height="360dp"
+        android:scrollbars="vertical" />
+
+</LinearLayout>
