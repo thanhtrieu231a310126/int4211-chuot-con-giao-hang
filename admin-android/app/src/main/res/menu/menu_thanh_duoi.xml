@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tabDieuPhoi"
+        android:icon="@drawable/ic_nav_dieu_phoi_24"
+        android:title="Điều phối" />
+    <item
+        android:id="@+id/tabGiamSat"
+        android:icon="@drawable/ic_nav_giam_sat_24"
+        android:title="Giám sát" />
+    <item
+        android:id="@+id/tabShipper"
+        android:icon="@drawable/ic_nav_shipper_24"
+        android:title="Shipper" />
+    <item
+        android:id="@+id/tabBaoCao"
+        android:icon="@drawable/ic_nav_bao_cao_24"
+        android:title="Báo cáo" />
+</menu>

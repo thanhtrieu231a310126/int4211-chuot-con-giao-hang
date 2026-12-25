@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:orientation="vertical">
+
+    <!-- Header tiêu đề + nút Thêm (QUAN_LY) + nút Làm mới -->
+    <LinearLayout
+        android:id="@+id/headerShipper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingTop="@dimen/space_12"
+        android:paddingBottom="@dimen/space_12">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_12"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/ChuotCon.ScreenTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Quản Lý Shipper" />
+
+            <TextView
+                android:id="@+id/tvThongKeShipper"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Đang tải danh sách shipper..."
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnThemShipper"
+            style="@style/ChuotCon.PrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginEnd="@dimen/space_8"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="Thêm"
+            app:icon="@drawable/ic_add_24"
+            app:iconGravity="textStart"
+            app:iconPadding="4dp"
+            app:iconSize="18dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLamMoiShipper"
+            style="@style/ChuotCon.TonalIconButton"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="Làm mới danh sách shipper"
+            app:icon="@drawable/ic_refresh_24" />
+    </LinearLayout>
+
+    <!-- Ô tìm kiếm theo tên, SĐT hoặc biển số -->
+    <EditText
+        android:id="@+id/edtTimShipper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_16"
+        android:layout_marginBottom="@dimen/space_8"
+        android:background="@drawable/bg_input_outlined"
+        android:drawableStart="@drawable/ic_search_24"
+        android:drawablePadding="10dp"
+        android:hint="Tìm tên, SĐT hoặc biển số..."
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:minHeight="@dimen/touch_target_min"
+        android:paddingHorizontal="14dp"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_muted"
+        android:textSize="@dimen/text_body" />
+
+    <!-- Nhóm nút lọc trạng thái Shipper -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_8"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupTrangThaiShipper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/space_8"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipShipperTatCa"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Tất cả" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipShipperRanh"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rảnh" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipShipperBan"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Bận" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipShipperNghi"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nghỉ" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <!-- Viền phân tách vùng lọc với danh bạ shipper -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_subtle" />
+
+    <ProgressBar
+        android:id="@+id/progressBarShipper"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginVertical="@dimen/space_24"
+        android:indeterminateTint="@color/brand_orange"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/layoutLoiShipper"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_24"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvThongBaoLoiShipper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:text="Không kết nối được máy chủ"
+            android:textColor="@color/danger_text"
+            android:textSize="@dimen/text_body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnThuLaiShipper"
+            style="@style/ChuotCon.PrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginTop="@dimen/space_12"
+            android:paddingHorizontal="@dimen/space_20"
+            android:text="Thử lại" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTrongShipper"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="@dimen/space_24"
+        android:text="Không có shipper nào phù hợp"
+        android:textColor="@color/text_muted"
+        android:textSize="@dimen/text_card_title"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvShipper"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/bg_surface"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_12" />
+
+</LinearLayout>

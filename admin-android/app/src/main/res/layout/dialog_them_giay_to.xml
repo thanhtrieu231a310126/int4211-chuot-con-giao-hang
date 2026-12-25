@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/bg_surface"
+    android:scrollbars="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tvTieuDeThemGiayTo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Thêm giấy tờ"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_title_section"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/ChuotCon.SectionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="LOẠI GIẤY TỜ" />
+
+        <Spinner
+            android:id="@+id/spLoaiGiayToDialog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_spinner_outlined"
+            android:minHeight="@dimen/touch_target_min"
+            android:paddingStart="12dp"
+            android:paddingEnd="36dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/ChuotCon.OutlinedInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Số giấy tờ (bắt buộc)">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtSoGiayToDialog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:minHeight="@dimen/touch_target_min"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/ChuotCon.OutlinedInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Ngày hết hạn YYYY-MM-DD (không bắt buộc)">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtHanGiayToDialog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="date"
+                android:minHeight="@dimen/touch_target_min"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

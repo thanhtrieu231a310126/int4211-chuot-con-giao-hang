@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootMain"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:orientation="vertical">
+
+    <!-- Vùng chứa nội dung của 4 Fragment -->
+    <FrameLayout
+        android:id="@+id/khungNoiDung"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Đường kẻ ngăn cách thanh điều hướng -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_subtle" />
+
+    <!-- Thanh điều hướng dưới cùng chuẩn Material BottomNavigationView -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_surface"
+        app:elevation="0dp"
+        app:itemActiveIndicatorStyle="@style/ChuotConBottomNavIndicator"
+        app:itemIconSize="22dp"
+        app:itemIconTint="@color/selector_tab_duoi"
+        app:itemRippleColor="@color/brand_soft"
+        app:itemTextAppearanceActive="@style/ChuotConBottomNavTextActive"
+        app:itemTextAppearanceInactive="@style/ChuotConBottomNavTextInactive"
+        app:itemTextColor="@color/selector_tab_duoi"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_thanh_duoi" />
+
+</LinearLayout>
