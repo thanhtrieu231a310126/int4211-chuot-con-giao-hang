@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="20dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Lập phiếu đối soát COD"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_title_section"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Shipper đối soát *"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_caption"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spShipperDoiSoat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_spinner_outlined"
+        android:minHeight="@dimen/touch_target_min"
+        android:paddingHorizontal="12dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Ngày đối soát *"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_caption"
+        android:textStyle="bold" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNgayDoiSoat"
+        style="@style/ChuotCon.SecondaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="start|center_vertical"
+        android:paddingHorizontal="14dp"
+        app:icon="@drawable/ic_calendar_24"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="18dp"
+        app:iconTint="@color/text_secondary" />
+</LinearLayout>

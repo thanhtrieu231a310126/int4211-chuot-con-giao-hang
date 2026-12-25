@@ -1,128 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn hình Đăng nhập Chuột Con-->
+<!-- Màn hình Đăng nhập Chuột Con -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scrollLogin"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7F2"
-    android:fillViewport="true">
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="28dp"
-        android:gravity="center_horizontal">
+        android:paddingHorizontal="@dimen/space_24"
+        android:paddingVertical="@dimen/space_20">
 
-        <!-- Khoảng cách phía trên -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="20dp" />
-
-        <!-- Logo -->
+        <!-- Khối nhận diện Chuột Con -->
         <ImageView
-            android:layout_width="190dp"
-            android:layout_height="190dp"
-            android:src="@drawable/logo_chuot_con"
+            android:layout_width="164dp"
+            android:layout_height="164dp"
+            android:contentDescription="Logo Chuột Con - Điều Phối"
             android:scaleType="fitCenter"
-            android:contentDescription="Logo Chuột Con - Điều Phối" />
+            android:src="@drawable/logo_chuot_con" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="@dimen/space_4"
+            android:gravity="center"
             android:text="Hệ thống quản lý &amp; phân công giao hàng"
-            android:textColor="#71717A"
-            android:textSize="13sp" />
-
-        <!-- Khoảng cách giữa logo và form nhập -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="24dp" />
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/text_caption" />
 
         <!-- 1. Ô nhập Email -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilUsername"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/ChuotCon.OutlinedInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_24"
             android:hint="Email"
-            android:textColorHint="#71717A"
-            app:hintTextColor="#F97316"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="#E4DFD7"
-            app:boxStrokeWidth="1dp"
-            app:boxStrokeWidthFocused="1.5dp"
-            app:boxBackgroundColor="#FFFDF9"
+            app:errorEnabled="true"
             app:startIconDrawable="@drawable/ic_mail_24"
-            app:startIconTint="#71717A"
-            app:errorEnabled="true">
+            app:startIconTint="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="52dp"
                 android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
-                android:textColor="#18181B"
-                android:textSize="14sp"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:minHeight="52dp"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- 2. Ô nhập Mật khẩu  -->
+        <!-- 2. Ô nhập Mật khẩu -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilPassword"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/ChuotCon.OutlinedInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/space_4"
             android:hint="Mật khẩu"
-            android:textColorHint="#71717A"
-            app:hintTextColor="#F97316"
-            app:boxCornerRadiusBottomEnd="14dp"
-            app:boxCornerRadiusBottomStart="14dp"
-            app:boxCornerRadiusTopEnd="14dp"
-            app:boxCornerRadiusTopStart="14dp"
-            app:boxStrokeColor="#E4DFD7"
-            app:boxStrokeWidth="1dp"
-            app:boxStrokeWidthFocused="1.5dp"
-            app:boxBackgroundColor="#FFFDF9"
-            app:startIconDrawable="@drawable/ic_lock_24"
-            app:startIconTint="#71717A"
             app:endIconMode="password_toggle"
-            app:endIconTint="#71717A"
-            app:errorEnabled="true">
+            app:endIconTint="@color/text_muted"
+            app:errorEnabled="true"
+            app:startIconDrawable="@drawable/ic_lock_24"
+            app:startIconTint="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="52dp"
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
-                android:textColor="#18181B"
-                android:textSize="14sp"
-                android:maxLines="1" />
+                android:maxLines="1"
+                android:minHeight="52dp"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/text_body" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- 3. Nút Đăng nhập -->
+        <!-- 3. Nút Đăng nhập (giữ màu cam thương hiệu #F97316) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"
+            style="@style/ChuotCon.PrimaryButton"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="18dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="@dimen/space_12"
+            android:elevation="0dp"
             android:text="ĐĂNG NHẬP"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#F97316"
-            app:cornerRadius="14dp"
-            app:rippleColor="#80FFFFFF"
-            android:elevation="0dp" />
+            android:textSize="15.5sp"
+            app:cornerRadius="@dimen/radius_control"
+            app:rippleColor="#80FFFFFF" />
+
+        <!-- 4. Nút Quên mật khẩu (đạt vùng chạm tối thiểu 48dp) -->
+        <TextView
+            android:id="@+id/tvQuenMatKhau"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="@dimen/touch_target_min"
+            android:paddingHorizontal="@dimen/space_16"
+            android:text="Quên mật khẩu?"
+            android:textColor="@color/brand_primary"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
 
     </LinearLayout>
 </ScrollView>

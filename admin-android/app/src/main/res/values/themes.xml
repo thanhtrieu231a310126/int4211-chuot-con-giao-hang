@@ -1,13 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.AppAdmin" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">#F97316</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#FFEDD5</item>
-        <item name="colorOnPrimaryContainer">#C2410C</item>
-        <item name="colorSecondary">#F97316</item>
-        <item name="colorSecondaryContainer">#FFEDD5</item>
-        <item name="colorOnSecondaryContainer">#C2410C</item>
-        <item name="android:statusBarColor">#FAF7F2</item>
+        <item name="colorPrimary">@color/brand_orange</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/brand_primary</item>
+        <item name="colorSecondary">@color/brand_orange</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/brand_primary</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
+        <item name="android:statusBarColor">@color/bg_canvas</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowDisablePreview">true</item>
     </style>
@@ -15,7 +16,7 @@
     <style name="Theme.AppAdmin" parent="Base.Theme.AppAdmin" />
 
     <style name="ChuotConBottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#FFEDD5</item>
+        <item name="android:color">@color/brand_soft</item>
     </style>
 
     <style name="ChuotConBottomNavTextActive" parent="TextAppearance.Material3.LabelMedium">
