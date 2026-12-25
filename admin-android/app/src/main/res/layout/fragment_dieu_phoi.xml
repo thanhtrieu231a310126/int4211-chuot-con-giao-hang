@@ -3,159 +3,143 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7F2"
+    android:background="@color/bg_canvas"
     android:orientation="vertical">
 
     <!-- Header tiêu đề + nút Tạo đơn + nút Đăng xuất -->
     <LinearLayout
+        android:id="@+id/headerDieuPhoi"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingTop="@dimen/space_12"
+        android:paddingBottom="@dimen/space_12">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_8"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
+                style="@style/ChuotCon.ScreenTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Bàn Điều Phối"
-                android:textColor="#18181B"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="Bàn Điều Phối" />
 
             <TextView
                 android:id="@+id/tvSoLuongDon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:text="Đơn chưa gán: 0"
-                android:textColor="#71717A"
-                android:textSize="14sp" />
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTaoDon"
+            style="@style/ChuotCon.PrimaryButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginEnd="6dp"
-            android:backgroundTint="#F97316"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingHorizontal="12dp"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginEnd="@dimen/space_4"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
             android:text="Tạo đơn"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:cornerRadius="10dp"
             app:icon="@drawable/ic_add_24"
             app:iconGravity="textStart"
             app:iconPadding="4dp"
-            app:iconSize="18dp"
-            app:iconTint="#FFFFFF" />
+            app:iconSize="18dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDangXuat"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="@dimen/touch_target_min"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="10dp"
             android:text="Đăng xuất"
-            android:textColor="#52525B"
+            android:textColor="@color/text_secondary"
             android:textSize="13.5sp"
             android:textStyle="bold"
+            app:cornerRadius="@dimen/radius_chip"
             app:icon="@drawable/ic_logout_24"
             app:iconGravity="textStart"
             app:iconPadding="4dp"
             app:iconSize="17dp"
-            app:iconTint="#52525B" />
+            app:iconTint="@color/text_secondary" />
     </LinearLayout>
 
-    <!-- Hộp tìm kiếm lọc theo Phường/Xã -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Ô tìm kiếm lọc theo Phường/Xã hoặc địa chỉ -->
+    <EditText
+        android:id="@+id/edtLocPhuong"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="10dp"
-        app:cardBackgroundColor="#FFFDF9"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeColor="#E4DFD7"
-        app:strokeWidth="1dp">
-
-        <EditText
-            android:id="@+id/edtLocPhuong"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:background="@null"
-            android:drawableStart="@drawable/ic_search_24"
-            android:drawablePadding="10dp"
-            android:hint="Lọc theo Phường/Xã hoặc địa chỉ..."
-            android:inputType="text"
-            android:paddingHorizontal="14dp"
-            android:textColor="#18181B"
-            android:textColorHint="#A1A1AA"
-            android:textSize="14sp" />
-    </com.google.android.material.card.MaterialCardView>
+        android:layout_marginHorizontal="@dimen/space_16"
+        android:layout_marginBottom="@dimen/space_8"
+        android:background="@drawable/bg_input_outlined"
+        android:drawableStart="@drawable/ic_search_24"
+        android:drawablePadding="10dp"
+        android:hint="Lọc theo Phường/Xã hoặc địa chỉ..."
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:minHeight="@dimen/touch_target_min"
+        android:paddingHorizontal="14dp"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_muted"
+        android:textSize="@dimen/text_body" />
 
     <!-- Hàng nút lọc theo Trọng lượng -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="@dimen/space_4"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="@dimen/space_16"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupTrongLuong"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingHorizontal="@dimen/space_8"
             app:selectionRequired="true"
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTatCa"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/ChuotCon.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Tất cả"
-                android:textSize="13.5sp" />
+                android:text="Tất cả" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipNhe"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/ChuotCon.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Dưới 2kg"
-                android:textSize="13.5sp" />
+                android:text="Dưới 2kg" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipVua"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/ChuotCon.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="2 - 5kg"
-                android:textSize="13.5sp" />
+                android:text="2 - 5kg" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipNang"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/ChuotCon.FilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Trên 5kg"
-                android:textSize="13.5sp" />
+                android:text="Trên 5kg" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
@@ -164,8 +148,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginVertical="24dp"
-        android:indeterminateTint="#F97316"
+        android:layout_marginVertical="@dimen/space_24"
+        android:indeterminateTint="@color/brand_orange"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -174,7 +158,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="12dp" />
+        android:paddingTop="@dimen/space_4"
+        android:paddingBottom="@dimen/space_12" />
 
     <TextView
         android:id="@+id/tvDanhSachRong"
@@ -182,9 +167,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
+        android:padding="@dimen/space_24"
         android:text="Không có đơn hàng nào phù hợp"
-        android:textColor="#A1A1AA"
-        android:textSize="15sp"
+        android:textColor="@color/text_muted"
+        android:textSize="@dimen/text_card_title"
         android:visibility="gone" />
 
 </LinearLayout>

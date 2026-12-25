@@ -1,7 +1,6 @@
 package vn.edu.vhu.ltdd.chuotcon.admin;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Patterns;
@@ -17,6 +16,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -53,6 +53,9 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tao_sua_shipper);
+
+        EdgeToEdgeUtil.apDungTopInset(findViewById(R.id.headerTaoSuaShipper));
+        EdgeToEdgeUtil.apDungBottomInset(findViewById(R.id.scrollTaoSuaShipper));
 
         android.content.SharedPreferences pref = getSharedPreferences("ChuotConPref", MODE_PRIVATE);
         token = pref.getString("TOKEN", null);
@@ -115,7 +118,7 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
-                tv.setTextColor(Color.parseColor("#18181B"));
+                tv.setTextColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.text_primary));
                 tv.setTextSize(14f);
                 return tv;
             }
@@ -123,8 +126,8 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
             @Override
             public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
                 TextView tv = (TextView) super.getDropDownView(position, convertView, parent);
-                tv.setTextColor(Color.parseColor("#18181B"));
-                tv.setBackgroundColor(Color.parseColor("#FFFDF9"));
+                tv.setTextColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.text_primary));
+                tv.setBackgroundColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.bg_surface));
                 tv.setPadding(24, 24, 24, 24);
                 return tv;
             }
@@ -138,7 +141,7 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
-                tv.setTextColor(Color.parseColor("#18181B"));
+                tv.setTextColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.text_primary));
                 tv.setTextSize(14f);
                 return tv;
             }
@@ -146,8 +149,8 @@ public class TaoSuaShipperActivity extends AppCompatActivity {
             @Override
             public View getDropDownView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
                 TextView tv = (TextView) super.getDropDownView(position, convertView, parent);
-                tv.setTextColor(Color.parseColor("#18181B"));
-                tv.setBackgroundColor(Color.parseColor("#FFFDF9"));
+                tv.setTextColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.text_primary));
+                tv.setBackgroundColor(ContextCompat.getColor(TaoSuaShipperActivity.this, R.color.bg_surface));
                 tv.setPadding(24, 24, 24, 24);
                 return tv;
             }

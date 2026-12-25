@@ -3,12 +3,16 @@ package vn.edu.vhu.ltdd.chuotcon.admin;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 import android.util.Log;
 import androidx.appcompat.app.AlertDialog;
-import org.json.JSONObject;
-
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import org.json.JSONObject;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -43,12 +47,27 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        // Bảo đảm nội dung cuộn an toàn trước thanh trạng thái, thanh điều hướng và bàn phím
+        View scrollLogin = findViewById(R.id.scrollLogin);
+        final int padL = scrollLogin.getPaddingLeft();
+        final int padT = scrollLogin.getPaddingTop();
+        final int padR = scrollLogin.getPaddingRight();
+        final int padB = scrollLogin.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(scrollLogin, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(padL + bars.left, padT + bars.top, padR + bars.right, padB + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(scrollLogin);
+
         tilUsername = findViewById(R.id.tilUsername);
         tilPassword = findViewById(R.id.tilPassword);
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
         btnLogin.setOnClickListener(v -> xuLyDangNhap());
+        findViewById(R.id.tvQuenMatKhau).setOnClickListener(v -> hienThiHopThoaiQuenMatKhau());
+
         // Nhập mật khẩu xong bấm Enter -> Tự Đăng Nhập
         etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE ||
@@ -180,5 +199,30 @@ public class LoginActivity extends AppCompatActivity {
             Log.e(TAG, "Không đọc được errorBody", e);
         }
         return null;
+    }
+
+    private void hienThiHopThoaiQuenMatKhau() {
+        String emailDaNhap = etUsername.getText() != null ? etUsername.getText().toString().trim() : "";
+        String noiDung = emailDaNhap.isEmpty()
+                ? "Tài khoản Điều phối / Quản lý được cấp nội bộ trên hệ thống.\n\nVui lòng liên hệ Quản lý hoặc Quản trị viên để được cấp lại mật khẩu mới."
+                : "Tài khoản Điều phối / Quản lý được cấp nội bộ trên hệ thống.\n\nVui lòng liên hệ Quản lý hoặc Quản trị viên để cấp lại mật khẩu cho email:\n" + emailDaNhap;
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Quên mật khẩu?")
+                .setMessage(noiDung)
+                .setPositiveButton("Đã hiểu", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(
+                        ContextCompat.getDrawable(this, R.drawable.bg_dialog_surface));
+            }
+            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(
+                        ContextCompat.getColor(this, R.color.brand_primary));
+            }
+        });
+        dialog.show();
     }
 }
