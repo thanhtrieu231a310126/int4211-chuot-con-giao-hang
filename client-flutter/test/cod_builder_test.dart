@@ -48,7 +48,16 @@ void main() {
                 200,
               ),
       );
-      await tester.pumpWidget(const MaterialApp(home: CodScreen()));
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: const CodScreen(),
+        ),
+      );
       await tester.pumpAndSettle();
       final list = tester.widget<ListView>(find.byType(ListView));
       expect(list.childrenDelegate, isA<SliverChildBuilderDelegate>());

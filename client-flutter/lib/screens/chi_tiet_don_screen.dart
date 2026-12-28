@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 
@@ -216,7 +218,11 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen>
         ),
         bottomNavigationBar: don.trangThai == 'DANG_GIAO'
             ? SafeArea(
-                child: Padding(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Color(0xFFD3DDE8))),
+                  ),
                   padding: const EdgeInsets.all(16),
                   child: Wrap(
                     spacing: 12,
@@ -246,7 +252,11 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen>
             : _buocTiep == null
             ? null
             : SafeArea(
-                child: Padding(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Color(0xFFD3DDE8))),
+                  ),
                   padding: const EdgeInsets.all(16),
                   child: FilledButton(
                     onPressed: _dangCapNhat || _dangDongBo || _loiDongBo != null
@@ -299,19 +309,15 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen>
             ),
             const SizedBox(height: 8),
             Card(
+              color: const Color(0xFFE6EDF7),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    const RegionTitle(
                       'ĐỊA CHỈ GIAO HÀNG',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
-                        color: Color(0xFF667085),
-                      ),
+                      icon: Icons.location_on_outlined,
                     ),
                     const SizedBox(height: 8),
                     SelectableText(
@@ -369,15 +375,16 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen>
               ),
             ),
             Card(
-              color: const Color(0xFFFFF3E8),
+              color: const Color(0xFFFFEAD8),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    const RegionTitle(
                       'Tiền thu hộ (COD)',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF93370D)),
+                      icon: Icons.payments_outlined,
+                      tint: Color(0xFF93370D),
                     ),
                     const SizedBox(height: 6),
                     SelectableText(
@@ -398,11 +405,21 @@ class _ChiTietDonScreenState extends State<ChiTietDonScreen>
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: _thongTin(
-                  'Ghi chú giao hàng',
-                  don.ghiChu.trim().isEmpty
-                      ? 'Không có ghi chú giao hàng'
-                      : don.ghiChu,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const RegionTitle(
+                      'Ghi chú giao hàng',
+                      icon: Icons.edit_note_outlined,
+                    ),
+                    const SizedBox(height: 12),
+                    SelectableText(
+                      don.ghiChu.trim().isEmpty
+                          ? 'Không có ghi chú giao hàng'
+                          : don.ghiChu,
+                      style: const TextStyle(fontSize: 15, height: 1.5),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -97,11 +97,21 @@ void main() {
       '300.000,75 đ',
     );
     expect(find.text('28/11/2026'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byIcon(Icons.calendar_today_outlined),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byIcon(Icons.calendar_today_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xem'));
     await tester.pumpAndSettle();
     expect(dailyQueries.last.containsKey('ngay'), true);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('tong-cod-con-giu')),
+      -350,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('tong-cod-con-giu'))).data,
       '300.000,75 đ',

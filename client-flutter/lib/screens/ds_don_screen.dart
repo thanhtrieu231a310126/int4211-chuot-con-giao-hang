@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/don_hang.dart';
@@ -206,13 +208,9 @@ class _DsDonScreenState extends State<DsDonScreen> with WidgetsBindingObserver {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              '${tatCa.length} đơn đang phụ trách',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1D2939),
-              ),
+            child: InfoBand(
+              title: '${tatCa.length} đơn đang phụ trách',
+              icon: Icons.inventory_2_outlined,
             ),
           ),
           if (states.length > 1) ...[
@@ -273,7 +271,7 @@ class _DsDonScreenState extends State<DsDonScreen> with WidgetsBindingObserver {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFEAECF0)),
+        side: BorderSide(color: color.withValues(alpha: .35)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -327,6 +325,12 @@ class _DsDonScreenState extends State<DsDonScreen> with WidgetsBindingObserver {
               const SizedBox(height: 12),
               Row(
                 children: [
+                  const Icon(
+                    Icons.location_on_outlined,
+                    size: 20,
+                    color: Color(0xFFB54708),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       don.diaChiHienThi,

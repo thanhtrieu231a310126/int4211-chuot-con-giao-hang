@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -272,7 +274,11 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Bản đồ giao hàng')),
     bottomNavigationBar: SafeArea(
-      child: Padding(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFD3DDE8))),
+        ),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: FilledButton.icon(
           onPressed: _coDiaChi && !_dangMo ? _chiDuong : null,
@@ -285,22 +291,17 @@ class _BanDoDonScreenState extends State<BanDoDonScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            'Đơn ${widget.don.maDon}',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+          InfoBand(
+            title: 'Đơn ${widget.don.maDon}',
+            subtitle: _coDiaChi
+                ? widget.don.diaChiHienThi
+                : 'Chưa có địa chỉ giao hàng',
+            icon: Icons.location_on_outlined,
           ),
-          const SizedBox(height: 8),
-          SelectableText(
-            _coDiaChi ? widget.don.diaChiHienThi : 'Chưa có địa chỉ giao hàng',
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1D2939),
-              height: 1.4,
-            ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(padding: const EdgeInsets.all(12), child: _banDo()),
           ),
-          const SizedBox(height: 16),
-          _banDo(),
           const SizedBox(height: 12),
           const Text(
             'Đối chiếu địa chỉ trong Google Maps trước khi chọn Chỉ đường.',

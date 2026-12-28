@@ -82,7 +82,10 @@ class _CodScreenState extends State<CodScreen> {
     elevation: 0,
     color: color,
     surfaceTintColor: Colors.transparent,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Color(0xFFDDE3EB)),
+    ),
     child: Padding(padding: const EdgeInsets.all(16), child: child),
   );
 
@@ -126,26 +129,52 @@ class _CodScreenState extends State<CodScreen> {
   );
 
   Widget _section(String text) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 12),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: _ink,
-      ),
+    padding: const EdgeInsets.only(top: 16, bottom: 12),
+    child: Row(
+      children: [
+        Container(
+          width: 4,
+          height: 20,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE66300),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: _ink,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 
-  Widget _empty(IconData icon, String text) => _card(
-    Row(
+  Widget _empty(IconData icon, String text) => Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFFE8EDF3),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: const Color(0xFFD9E1EB)),
+    ),
+    child: Row(
       children: [
-        Icon(icon, color: _muted, size: 22),
+        Icon(icon, color: const Color(0xFF64748B), size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 13, height: 1.5, color: _muted),
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: Color(0xFF526176),
+            ),
           ),
         ),
       ],
@@ -199,63 +228,206 @@ class _CodScreenState extends State<CodScreen> {
     );
   }
 
-  Widget _tongTon(CodDangGiu ton) => _card(
-    Column(
+  Widget _tongTon(CodDangGiu ton) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF9C3900), Color(0xFFC54C00)],
+      ),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Tổng COD còn giữ',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF93370D),
-          ),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: Colors.white,
+                size: 21,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Tổng COD còn giữ',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         Text(
           tienCod(ton.tongDangGiu),
           key: const ValueKey('tong-cod-con-giu'),
           style: const TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF7A2E0E),
+            color: Colors.white,
+            height: 1.2,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           ton.soNgay == 0
               ? 'Bạn không còn COD cần nộp.'
               : 'Cộng dồn ${ton.soNgay} ngày chưa nộp đủ',
-          style: const TextStyle(fontSize: 13, color: Color(0xFF93370D)),
+          style: const TextStyle(fontSize: 13, color: Color(0xFFFFE9DB)),
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Toàn kỳ · không phụ thuộc ngày đang xem',
-          style: TextStyle(fontSize: 12, color: _muted),
+        const Divider(height: 26, color: Color(0xFFDD8855)),
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.layers_outlined, size: 16, color: Color(0xFFFFE9DB)),
+            SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                'Toàn kỳ · không phụ thuộc ngày đang xem',
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: Color(0xFFFFE9DB),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     ),
-    color: const Color(0xFFFFF3E8),
   );
 
   Widget _ngayConGiu(CodConGiuNgay ngay) => _card(
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          hienNgayCod(ngay.ngay),
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFEAD9),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.event_note_outlined,
+                color: Color(0xFFAA4400),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hienNgayCod(ngay.ngay),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${ngay.soDon} đơn giao thành công',
+                    style: const TextStyle(fontSize: 12, color: _muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const Divider(height: 24, color: Color(0xFFE4E9F0)),
         _moneyRow('Còn giữ', ngay.conGiu, bold: true),
-        Text(
-          '${ngay.soDon} đơn · ${ngay.trangThaiPhieu == null
-              ? 'Chưa có phiếu'
-              : ngay.trangThaiPhieu == 'CHO_DOI_SOAT'
-              ? 'Chờ đối soát'
-              : 'Có chênh lệch'}',
-          style: const TextStyle(fontSize: 12, color: _muted),
+        const SizedBox(height: 6),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _badge(
+            ngay.trangThaiPhieu == null
+                ? 'Chưa có phiếu'
+                : ngay.trangThaiPhieu == 'CHO_DOI_SOAT'
+                ? 'Chờ đối soát'
+                : 'Có chênh lệch',
+            const Color(0xFF9B4700),
+            const Color(0xFFFFF0DD),
+          ),
         ),
+      ],
+    ),
+  );
+
+  Widget _boLocNgay(TongQuanCod data) => Container(
+    margin: const EdgeInsets.only(top: 16, bottom: 12),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: const Color(0xFFDDE7F3),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFC2D1E4)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.manage_search_rounded, color: Color(0xFF294B73)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Chi tiết theo ngày',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF294B73),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Chọn ngày để xem tiền thu và đối soát bên dưới',
+          style: TextStyle(fontSize: 12, height: 1.4, color: Color(0xFF486384)),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _chonNgay,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF294B73),
+            side: const BorderSide(color: Color(0xFFB3C4DA)),
+          ),
+          icon: const Icon(Icons.calendar_today_outlined, size: 17),
+          label: Text(
+            _ngayChon == null
+                ? 'Hôm nay · ${hienNgayCod(data.ngay)}'
+                : hienNgayCod(data.ngay),
+          ),
+        ),
+        if (_ngayChon != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () {
+                _ngayChon = null;
+                _taiLai();
+              },
+              child: const Text('Hôm nay'),
+            ),
+          ),
       ],
     ),
   );
@@ -263,7 +435,7 @@ class _CodScreenState extends State<CodScreen> {
   Widget _summary(TongQuanCod data) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _section('Chi tiết ngày ${hienNgayCod(data.ngay)}'),
+      _boLocNgay(data),
       _card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -333,7 +505,7 @@ class _CodScreenState extends State<CodScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF6F7F9),
+    backgroundColor: const Color(0xFFEDF1F6),
     appBar: AppBar(
       title: const Text('COD của tôi'),
       actions: [
@@ -347,45 +519,6 @@ class _CodScreenState extends State<CodScreen> {
     body: SafeArea(
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _chonNgay,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE4E7EC)),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                    label: Text(
-                      _ngayChon == null
-                          ? 'Hôm nay · ${hienNgayCod(ngayCod(ApiService.gioHienTai.toUtc().add(const Duration(hours: 7))))}'
-                          : hienNgayCod(_ngayChon!),
-                    ),
-                  ),
-                ),
-                if (_ngayChon != null) ...[
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () {
-                      _ngayChon = null;
-                      _taiLai();
-                    },
-                    child: const Text('Hôm nay'),
-                  ),
-                ],
-              ],
-            ),
-          ),
           Expanded(
             child: FutureBuilder<_DuLieuCod>(
               future: _duLieu,
@@ -431,7 +564,13 @@ class _CodScreenState extends State<CodScreen> {
                     itemBuilder: (context, index) {
                       if (index == 0) return _tongTon(ton);
                       if (index <= ton.theoNgay.length) {
-                        return _ngayConGiu(ton.theoNgay[index - 1]);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (index == 1) _section('Các ngày còn giữ'),
+                            _ngayConGiu(ton.theoNgay[index - 1]),
+                          ],
+                        );
                       }
                       final dailyIndex = index - ton.theoNgay.length - 1;
                       if (dailyIndex == 0) return _summary(data);

@@ -1,3 +1,5 @@
+import '../widgets/phan_vung.dart';
+
 import 'package:flutter/material.dart';
 
 import 'ds_don_screen.dart';
@@ -49,82 +51,108 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.delivery_dining,
-                        size: 80,
-                        color: Colors.orange,
+                      const InfoBand(
+                        title: 'Chuột Con Giao Hàng',
+                        subtitle: 'Ứng dụng dành cho nhân viên giao hàng',
+                        icon: Icons.local_shipping_outlined,
+                        strong: true,
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Chuột Con Giao Hàng',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFD3DDE8)),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Ứng dụng dành cho nhân viên giao hàng',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.black54),
-                      ),
-                      const SizedBox(height: 32),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email),
-                        ),
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? 'Vui lòng nhập email'
-                            : null,
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _matKhauController,
-                        obscureText: _anMatKhau,
-                        decoration: InputDecoration(
-                          labelText: 'Mật khẩu',
-                          prefixIcon: const Icon(Icons.lock),
-
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _anMatKhau
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                        child: Column(
+                          children: [
+                            const RegionTitle(
+                              'Tài khoản đăng nhập',
+                              icon: Icons.lock_outline,
                             ),
-                            onPressed: () =>
-                                setState(() => _anMatKhau = !_anMatKhau),
-                          ),
-                        ),
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? 'Vui lòng nhập mật khẩu'
-                            : null,
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: _dangTai ? null : _dangNhap,
-                          child: _dangTai
-                              ? const CircularProgressIndicator()
-                              : const Text('ĐĂNG NHẬP'),
+                            const SizedBox(height: 20),
+                            TextFormField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(
+                                labelText: 'Email',
+                                prefixIcon: Icon(Icons.email),
+                              ),
+                              validator: (v) {
+                                final email = v?.trim() ?? '';
+                                if (email.isEmpty) return 'Vui lòng nhập email';
+                                if (email.length > 255 ||
+                                    !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                        .hasMatch(email)) {
+                                  return 'Email chưa đúng định dạng, ví dụ ban@example.com';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: _matKhauController,
+                              obscureText: _anMatKhau,
+                              decoration: InputDecoration(
+                                labelText: 'Mật khẩu',
+                                prefixIcon: const Icon(Icons.lock),
+
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _anMatKhau
+                                        ? Icons.visibility
+                                        : Icons.visibility_off,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _anMatKhau = !_anMatKhau),
+                                ),
+                              ),
+                              validator: (v) => (v == null || v.isEmpty)
+                                  ? 'Vui lòng nhập mật khẩu'
+                                  : null,
+                            ),
+                            const SizedBox(height: 24),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 52,
+                              child: ElevatedButton(
+                                onPressed: _dangTai ? null : _dangNhap,
+                                child: _dangTai
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'ĐĂNG NHẬP',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -135,6 +163,6 @@ class _DangNhapScreenState extends State<DangNhapScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
