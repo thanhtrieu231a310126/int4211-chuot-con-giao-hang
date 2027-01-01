@@ -526,7 +526,7 @@ flowchart LR
 | `ds_don_screen`: đơn đang cầm, sắp theo hạn giao + công tắc nhận đơn | UC-08, UC-18 | `GET /shipper/toi/don`, `GET /shipper/toi`, `PATCH /shipper/toi/trang-thai` | Đã có |
 | `chi_tiet_don_screen`, `ban_do_don_screen`: thông tin đơn, chỉ đường Google Maps, bản đồ OpenStreetMap trong app | UC-09 | dữ liệu từ danh sách | Đã có |
 | `ket_qua_giao_screen`: cập nhật trạng thái, chụp ảnh, chọn lý do thất bại | UC-10, UC-11, UC-12, UC-17 | `PATCH /don-giao/:id/trang-thai`, `POST /upload/anh`, `GET /ly-do-that-bai` | Đã có |
-| `cod_screen`: COD theo ngày + lịch sử đối soát + tổng còn giữ | UC-14 | `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu` | Theo ngày đã có; tổng còn giữ: backend sẵn |
+| `cod_screen`: COD theo ngày + lịch sử đối soát + tổng còn giữ | UC-14 | `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu` | Đã có (app gọi cả hai API) |
 
 ```mermaid
 flowchart LR
@@ -558,7 +558,7 @@ flowchart LR
 | `GET /danh-muc` (trạng thái, lý do thất bại, khu vực) | Đã đăng nhập | dùng chung | ✅ Chạy trên Render |
 | `GET /don-giao/:id` (kèm lịch sử), `POST`, `PUT /don-giao` | Điều phối | UC-02, UC-07 | ✅ Chạy trên Render |
 | `POST`, `PUT /shipper`, `GET /shipper/:id`, `POST /shipper/:id/giay-to` | Điều phối | UC-04 | ✅ Chạy trên Render |
-| `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Quản lý | UC-14, UC-15 | ✅ Chạy trên Render (`/cod/dang-giu` chờ deploy) |
+| `GET /shipper/toi/cod`, `GET /shipper/toi/cod/dang-giu`, `GET`, `POST /doi-soat`, `POST /doi-soat/:id/xac-nhan` | Shipper / Quản lý | UC-14, UC-15 | ✅ Chạy trên Render |
 | `GET /bao-cao/hieu-suat?tu=&den=` | Điều phối | UC-16 | ✅ Chạy trên Render |
 
 ## 10. Điểm nhấn kỹ thuật
