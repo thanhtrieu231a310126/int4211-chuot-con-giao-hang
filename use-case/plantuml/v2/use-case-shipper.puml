@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #375672
+skinparam usecaseBackgroundColor #E5F1FC
+skinparam stateBackgroundColor #E5F1FC
+left to right direction
+title Ứng dụng Shipper · Từ nhận đơn đến báo kết quả
+actor "Shipper" as S
+actor "Google Maps" as G
+rectangle "Chuột Con" {
+  usecase "UC-01\nĐăng nhập" as U0 #e5f1fc
+  usecase "UC-08\nXem đơn của mình" as U1 #e5f1fc
+  usecase "UC-09\nXem chi tiết và bản đồ" as U2 #e5f1fc
+  usecase "UC-10\nBáo lấy hàng, bắt đầu giao" as U3 #e5f1fc
+  usecase "UC-11\nBáo thành công" as U4 #e5f1fc
+  usecase "UC-12\nBáo thất bại kèm lý do" as U5 #e5f1fc
+  usecase "UC-14\nXem COD đang giữ và theo ngày" as U6 #e5f1fc
+  usecase "UC-18\nBật hoặc tắt nhận đơn" as U7 #e5f1fc
+  usecase "UC-09b\nMở Google Maps" as U8 #e5f1fc
+  usecase "UC-17\nCung cấp ảnh bằng chứng" as U9 #fff1ce
+}
+S -- U0
+S -- U1
+S -- U2
+S -- U3
+S -- U4
+S -- U5
+S -- U6
+S -- U7
+U8 -- G
+U8 ..> U2 : <<extend>>
+U4 ..> U9 : <<include>>
+U5 ..> U9 : <<include>>
+@enduml
