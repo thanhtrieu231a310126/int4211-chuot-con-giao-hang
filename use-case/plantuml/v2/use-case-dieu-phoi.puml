@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #375672
+skinparam usecaseBackgroundColor #E5F1FC
+skinparam stateBackgroundColor #E5F1FC
+left to right direction
+title Ứng dụng Admin · Điều phối và Quản lý
+actor "Điều phối" as D
+actor "Quản lý" as Q
+Q --|> D
+rectangle "Chuột Con" {
+  usecase "UC-01\nĐăng nhập" as U0 #e5f1fc
+  usecase "UC-02\nTạo, sửa hoặc hủy đơn" as U1 #e5f1fc
+  usecase "UC-03\nLọc đơn chờ gán" as U2 #e5f1fc
+  usecase "UC-05\nXem tải shipper" as U3 #e5f1fc
+  usecase "UC-06\nGán hoặc gán lại đơn" as U4 #e5f1fc
+  usecase "UC-07\nGiám sát và xem lịch sử đơn" as U5 #e5f1fc
+  usecase "UC-13\nChọn giao lại hoặc hoàn trả" as U6 #e5f1fc
+  usecase "UC-04\nQuản lý shipper và giấy tờ" as U7 #daf5ec
+  usecase "UC-15\nLập và xác nhận phiếu COD" as U8 #daf5ec
+  usecase "UC-16\nXem báo cáo hiệu suất" as U9 #daf5ec
+  usecase "Kiểm tra nội bộ\nKiểm tra điều kiện gán" as U10 #fff1ce
+}
+D -- U0
+D -- U1
+D -- U2
+D -- U3
+D -- U4
+D -- U5
+D -- U6
+Q -- U7
+Q -- U8
+Q -- U9
+U4 ..> U10 : <<include>>
+@enduml
