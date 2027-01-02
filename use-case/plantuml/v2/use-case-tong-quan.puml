@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #375672
+skinparam usecaseBackgroundColor #E5F1FC
+skinparam stateBackgroundColor #E5F1FC
+left to right direction
+title Tổng quan hệ thống giao hàng
+actor "Điều phối" as D
+actor "Quản lý" as Q
+actor "Shipper" as S
+actor "Google Maps" as G
+Q --|> D
+rectangle "Chuột Con" {
+  usecase "UC-01\nĐăng nhập" as U0 #e5f1fc
+  usecase "UC-02 · 03 · 07\nQuản lý và theo dõi đơn" as U1 #e5f1fc
+  usecase "UC-05 · 06 · 13\nXem tải, gán và xử lý thất bại" as U2 #e5f1fc
+  usecase "UC-04\nQuản lý hồ sơ shipper" as U3 #daf5ec
+  usecase "UC-15 · 16\nĐối soát COD và xem báo cáo" as U4 #daf5ec
+  usecase "UC-08 · 09\nTra cứu đơn được giao" as U5 #e5f1fc
+  usecase "UC-10–12 · 17\nGiao hàng và gửi bằng chứng" as U6 #e5f1fc
+  usecase "UC-14\nXem COD của mình" as U7 #e5f1fc
+  usecase "UC-18\nBật hoặc tắt nhận đơn" as U8 #e5f1fc
+  usecase "UC-09b\nMở Google Maps" as U9 #e5f1fc
+}
+D -- U0
+U0 -- S
+D -- U1
+D -- U2
+Q -- U3
+Q -- U4
+U5 -- S
+U6 -- S
+U7 -- S
+U8 -- S
+U9 -- S
+U9 -- G
+@enduml
