@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam backgroundColor white
+skinparam ArrowColor #375672
+skinparam usecaseBackgroundColor #E5F1FC
+skinparam stateBackgroundColor #E5F1FC
+title Vòng đời đơn hàng\nĐP = Điều phối hoặc Quản lý, S = shipper của đơn
+state "Chưa gán\nCHUA_GAN" as T0 #e5f1fc
+state "Đã gán\nDA_GAN" as T1 #e5f1fc
+state "Đã lấy hàng\nDA_LAY_HANG" as T2 #e5f1fc
+state "Đang giao\nDANG_GIAO" as T3 #e5f1fc
+state "Giao thành công\nTHANH_CONG" as T4 #d4f6e7
+state "Giao thất bại\nTHAT_BAI" as T5 #ffe4da
+state "Chờ giao lại\nCHO_GIAO_LAI" as T6 #fff1ce
+state "Đã hoàn trả\nDA_HOAN_TRA" as T7 #edf0f4
+state "Đã hủy\nDA_HUY" as T8 #edf0f4
+[*] --> T0 : ĐP tạo đơn
+T0 --> T1 : ĐP gán shipper\n[không nghỉ, còn suất]
+T1 --> T2 : S xác nhận lấy
+T2 --> T3 : S bắt đầu giao
+T3 --> T4 : S báo thành công\n[có ảnh]
+T3 --> T5 : S báo thất bại\n[ảnh + lý do hợp lệ]
+T5 --> T6 : ĐP chọn giao lại\n/ bỏ shipper cũ
+T6 --> T1 : ĐP gán lại\n[cùng điều kiện]
+T5 --> T7 : ĐP hoàn trả
+T0 --> T8 : ĐP hủy [ghi lý do]
+T1 --> T8 : ĐP hủy [ghi lý do]
+T4 --> [*]
+T7 --> [*]
+T8 --> [*]
+note bottom of T4 : COD tính từ đơn thành công, đối soát riêng.
+legend
+Tạo, gán và đổi trạng thái đều thêm lịch sử.
+endlegend
+@enduml
