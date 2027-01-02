@@ -98,4 +98,28 @@ public class DieuPhoiUtilTest {
         assertEquals("150.000 đ", DieuPhoiUtil.dinhDangTien(150000));
         assertEquals("-50.000 đ", DieuPhoiUtil.dinhDangTien(-50000));
     }
+
+    @Test
+    public void dinhDangKhuVuc_duHoacThieu_hopLe() {
+        assertEquals("Quận 1 - Phường Bến Thành", DieuPhoiUtil.dinhDangKhuVuc("Quận 1", "Phường Bến Thành"));
+        assertEquals("Quận 1", DieuPhoiUtil.dinhDangKhuVuc("Quận 1", ""));
+        assertEquals("Chưa rõ khu vực", DieuPhoiUtil.dinhDangKhuVuc(null, "  "));
+    }
+
+    @Test
+    public void layNgayVN_doiUtcVaOffsetSangGioVN() {
+        // 2026-11-26T18:30:00.000Z (UTC) = 2026-11-27 01:30:00 GMT+7 -> ngày 2026-11-27
+        assertEquals("2026-11-27", DieuPhoiUtil.layNgayVN("2026-11-26T18:30:00.000Z"));
+        assertEquals("27/11 01:30", DieuPhoiUtil.dinhDangNgayGioNganVN("2026-11-26T18:30:00.000Z"));
+        assertEquals("2026-11-26", DieuPhoiUtil.layNgayVN("2026-11-26T09:15:00+07:00"));
+        assertEquals("26/11/2026", DieuPhoiUtil.chuyenNgayHienThi("2026-11-26"));
+        assertNull(DieuPhoiUtil.layNgayVN(null));
+    }
+
+    @Test
+    public void khopKhuVuc_trungTenPhuongKhacQuan_khongGopNhau() {
+        assertFalse(DieuPhoiUtil.khopKhuVuc(7, "Quận Phú Nhuận", "Phường 2", 4, "Quận 3", "Phường 2"));
+        assertTrue(DieuPhoiUtil.khopKhuVuc(7, "Quận Phú Nhuận", "Phường 2", 7, "Quận Phú Nhuận", "Phường 2"));
+        assertFalse(DieuPhoiUtil.khopKhuVuc(null, "Quận Phú Nhuận", "Phường 2", null, "Quận 3", "Phường 2"));
+    }
 }

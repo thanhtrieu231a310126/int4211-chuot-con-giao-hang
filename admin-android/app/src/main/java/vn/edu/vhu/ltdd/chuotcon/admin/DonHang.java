@@ -9,6 +9,8 @@ public class DonHang {
     private String phuongXa;    // Phường/Xã
     private double trongLuong;  // Cân nặng theo kg
     private int tienCod;        // Tiền thu hộ COD
+    private Integer khuVucId;
+    private String tenKhuVuc;
 
     public DonHang(int id, String maDon, String nguoiNhan, String soDienThoai,
                    String diaChi, String phuongXa, double trongLuong, int tienCod) {
@@ -22,6 +24,11 @@ public class DonHang {
         this.tienCod = tienCod;
     }
 
+    public void setKhuVuc(Integer khuVucId, String tenKhuVuc) {
+        this.khuVucId = khuVucId;
+        this.tenKhuVuc = tenKhuVuc;
+    }
+
     // Các hàm lấy thông tin (Getter)
     public int getId() { return id; }
     public String getMaDon() { return maDon; }
@@ -31,6 +38,8 @@ public class DonHang {
     public String getPhuongXa() { return phuongXa; }
     public double getTrongLuong() { return trongLuong; }
     public int getTienCod() { return tienCod; }
+    public Integer getKhuVucId() { return khuVucId; }
+    public String getTenKhuVuc() { return tenKhuVuc; }
 
     public static String dinhDangTien(int gia) {
         String s = String.valueOf(gia);
