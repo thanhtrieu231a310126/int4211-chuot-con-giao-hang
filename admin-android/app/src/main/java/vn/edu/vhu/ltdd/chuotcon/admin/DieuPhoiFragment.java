@@ -169,10 +169,12 @@ public class DieuPhoiFragment extends Fragment {
                 if (apiItem.tien_cod != null) cod = (int) Double.parseDouble(apiItem.tien_cod);
             } catch (Exception ignored) {}
 
-            danhSachGoc.add(new DonHang(
+            DonHang don = new DonHang(
                     apiItem.id, apiItem.ma_van_don, apiItem.nguoi_nhan,
                     apiItem.sdt_nhan, apiItem.dia_chi, apiItem.phuong_xa, kg, cod
-            ));
+            );
+            don.setKhuVuc(apiItem.khu_vuc_id, apiItem.ten_khu_vuc);
+            danhSachGoc.add(don);
         }
         locDonHang();
     }
@@ -244,7 +246,12 @@ public class DieuPhoiFragment extends Fragment {
                     View dialogView = LayoutInflater.from(ctx).inflate(R.layout.dialog_chon_shipper, null);
                     TextView tvMaDon = dialogView.findViewById(R.id.tvChonShipperMaDon);
                     RecyclerView rvShipper = dialogView.findViewById(R.id.rvChonShipper);
-                    tvMaDon.setText("Đơn #" + donHang.getMaDon() + "  •  " + donHang.getTrongLuong() + " kg");
+                    String khuVucDon = DieuPhoiUtil.dinhDangKhuVuc(donHang.getTenKhuVuc(), donHang.getPhuongXa());
+                    String thongTinDon = "Đơn #" + donHang.getMaDon() + "  •  " + donHang.getTrongLuong() + " kg";
+                    if (!"Chưa rõ khu vực".equals(khuVucDon)) {
+                        thongTinDon += "  •  " + khuVucDon;
+                    }
+                    tvMaDon.setText(thongTinDon);
 
                     AlertDialog dialog = new AlertDialog.Builder(ctx)
                             .setView(dialogView)
@@ -266,11 +273,25 @@ public class DieuPhoiFragment extends Fragment {
                             ApiService.ShipperApi s = danhSachShipper.get(position);
                             TextView tvTen = row.findViewById(R.id.tvChonShipperTen);
                             TextView tvTai = row.findViewById(R.id.tvChonShipperTai);
+                            TextView tvKhuVuc = row.findViewById(R.id.tvChonShipperKhuVuc);
                             MaterialCardView cardTt = row.findViewById(R.id.cardChonShipperTrangThai);
                             TextView tvTt = row.findViewById(R.id.tvChonShipperTrangThai);
 
                             tvTen.setText(s.ho_ten);
                             tvTai.setText("Đang cầm: " + s.so_don_dang_cam + "/" + s.so_don_toi_da + " đơn");
+
+                            String khuVucText = DieuPhoiUtil.dinhDangKhuVuc(s.ten_khu_vuc, s.phuong_xa);
+                            boolean cungKhuVuc = DieuPhoiUtil.khopKhuVuc(
+                                    donHang.getKhuVucId(), donHang.getTenKhuVuc(), donHang.getPhuongXa(),
+                                    s.khu_vuc_phu_trach, s.ten_khu_vuc, s.phuong_xa
+                            );
+                            if (cungKhuVuc) {
+                                tvKhuVuc.setText("Khu vực: " + khuVucText + " • Cùng khu vực");
+                                tvKhuVuc.setTextColor(ContextCompat.getColor(ctx, R.color.info_blue));
+                            } else {
+                                tvKhuVuc.setText("Khu vực: " + khuVucText);
+                                tvKhuVuc.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted));
+                            }
 
                             if ("NGHI".equals(s.trang_thai)) {
                                 TrangThaiUiUtil.apDungBadgeShipper(ctx, cardTt, tvTt, "NGHI");

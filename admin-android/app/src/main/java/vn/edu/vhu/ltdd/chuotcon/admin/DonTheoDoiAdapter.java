@@ -51,7 +51,9 @@ public class DonTheoDoiAdapter extends RecyclerView.Adapter<DonTheoDoiAdapter.Vi
             if (don.tien_cod != null) cod = (int) Double.parseDouble(don.tien_cod);
         } catch (Exception ignored) {}
         holder.tvTienCod.setText("COD: " + DonHang.dinhDangTien(cod));
-        holder.tvTrongLuong.setText((don.trong_luong != null ? don.trong_luong : "0") + " kg");
+        String ngayGioNgan = DieuPhoiUtil.dinhDangNgayGioNganVN(don.han_giao);
+        String trongLuong = (don.trong_luong != null ? don.trong_luong : "0") + " kg";
+        holder.tvTrongLuong.setText(!ngayGioNgan.isEmpty() ? ngayGioNgan + " · " + trongLuong : trongLuong);
 
         // Hiển thị tên Shipper phụ trách
         Context ctx = holder.itemView.getContext();

@@ -6,7 +6,7 @@
     android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
-    android:minHeight="58dp">
+    android:minHeight="68dp">
 
     <TextView
         android:id="@+id/tvChonShipperTen"
@@ -30,14 +30,28 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:layout_marginBottom="11dp"
         android:text="Đang cầm: 0/2 đơn"
         android:textColor="@color/text_secondary"
+        android:textSize="12.5sp"
+        app:layout_constraintEnd_toEndOf="@id/tvChonShipperTen"
+        app:layout_constraintStart_toStartOf="@id/tvChonShipperTen"
+        app:layout_constraintTop_toBottomOf="@id/tvChonShipperTen" />
+
+    <TextView
+        android:id="@+id/tvChonShipperKhuVuc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="11dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="Khu vực: Quận 1 - Phường Bến Thành"
+        android:textColor="@color/text_muted"
         android:textSize="12.5sp"
         app:layout_constraintBottom_toTopOf="@id/dividerChonShipper"
         app:layout_constraintEnd_toEndOf="@id/tvChonShipperTen"
         app:layout_constraintStart_toStartOf="@id/tvChonShipperTen"
-        app:layout_constraintTop_toBottomOf="@id/tvChonShipperTen" />
+        app:layout_constraintTop_toBottomOf="@id/tvChonShipperTai" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardChonShipperTrangThai"

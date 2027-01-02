@@ -48,6 +48,51 @@
             app:icon="@drawable/ic_refresh_24" />
     </LinearLayout>
 
+    <!-- Bộ lọc theo ngày -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupNgay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipNgayTatCa"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Tất cả ngày" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipNgayHomNay"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hôm nay" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipChonNgay"
+                style="@style/ChuotCon.FilterChip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chọn ngày..."
+                app:chipIcon="@drawable/ic_calendar_24"
+                app:chipIconSize="16dp"
+                app:chipIconTint="@color/selector_chip_text"
+                app:chipIconVisible="true" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
     <!-- Hàng nút lọc theo 9 Trạng thái -->
     <HorizontalScrollView
         android:id="@+id/hsvTrangThai"
